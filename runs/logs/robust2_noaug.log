@@ -1,0 +1,14 @@
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/nigesh/Deepfake/.venv/lib/python3.14/site-packages/open_clip/factory.py:450: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+clean        AUC 0.986  bal.acc 0.920  TPR 0.880  TNR 0.960
+h264_crf35   AUC 0.972  bal.acc 0.730  TPR 0.460  TNR 1.000
+h264_crf28   AUC 0.974  bal.acc 0.860  TPR 0.740  TNR 0.980
+resize_0.5x  AUC 0.982  bal.acc 0.900  TPR 0.820  TNR 0.980
+crop_80%     AUC 0.983  bal.acc 0.850  TPR 0.720  TNR 0.980
+blur         AUC 0.985  bal.acc 0.920  TPR 0.880  TNR 0.960
+noise        AUC 0.976  bal.acc 0.930  TPR 0.920  TNR 0.940
+double_comp  AUC 0.976  bal.acc 0.760  TPR 0.520  TNR 1.000

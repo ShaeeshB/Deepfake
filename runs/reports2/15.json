@@ -1,0 +1,67 @@
+{
+ "verdict": "no strong evidence of full AI generation (not proof of authenticity)",
+ "probability": 0.0016,
+ "suspicious_ranges": [
+  {
+   "t0": 0.5,
+   "t1": 0.625,
+   "detail": "frame 4 P(synthetic)=0.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.5,
+   "t1": 1.625,
+   "detail": "frame 12 P(synthetic)=0.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.625,
+   "t1": 1.75,
+   "detail": "frame 13 P(synthetic)=0.000",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The calibrated fusion probability of full AI generation is 0.002.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "The synth_video detector assigns a synthetic probability of 0.002 with full confidence.",
+   "evidence_ids": [
+    "synth_video#2"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "text": "The clip_univfd score is 0.000 with a synthetic probability of 0.000 across all frames evaluated.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ],
+   "reason": "overgeneralisation"
+  }
+ ],
+ "n_claims_raw": 3,
+ "unsupported_rate_before_guardrail": 0.3333333333333333,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.002",
+  "clip_univfd#1": "clip_univfd score=0.000 confidence=1.00; clip_univfd P(synthetic)=0.000; frame 13 P(synthetic)=0.000; frame 12 P(synthetic)=0.000; frame 4 P(synthetic)=0.000",
+  "synth_video#2": "synth_video score=0.002 confidence=1.00; synth_video P(synthetic)=0.002",
+  "ml_univfd#3": "ml_univfd score=0.000 confidence=1.00; ml_univfd P(synthetic)=0.000",
+  "fail-recompression": "Failure mode: recompression and resizing: Social-media recompression, downscaling and cropping reduce many artifacts. Scores from detectors trained on clean files can drift toward the real class after heavy compression. Report robustness separately and treat borderline scores on recompressed media with extra caution.",
+  "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
+  "fail-single-real-source": "Failure mode: a single real-video source: All real clips in our evaluation come from the GenVideo collection. A high score therefore shows separability from that source and does not prove that every kind of real video is classified correctly."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.002",
+  "final p=0.002 calls=3 wall=0.0s"
+ ],
+ "tool_calls": 3,
+ "wall_s": 0.0,
+ "truth": 0,
+ "generator": "real"
+}

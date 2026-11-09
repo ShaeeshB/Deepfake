@@ -1,0 +1,21 @@
+windows ['w0', 'w2'] aug True
+seed 0 (241s): fusion_all AUC 0.991 bal 0.909 tpr 0.828  fusion_v1tools AUC 0.989 bal 0.917 tpr 0.857  fusion_clip_ml AUC 0.991 bal 0.909 tpr 0.828  fusion_deployed AUC 0.991 bal 0.909 tpr 0.828
+  ablation clip_univfd: full AUC 0.959 bal 0.884 | no-aug AUC 0.920 bal 0.854 | w0-only AUC 0.959 bal 0.880
+  ablation synth_video: full AUC 0.986 bal 0.900 | no-aug AUC 0.985 bal 0.879 | w0-only AUC 0.983 bal 0.896
+  ablation ml_univfd: full AUC 0.959 bal 0.874 | no-aug AUC 0.954 bal 0.841 | w0-only AUC 0.959 bal 0.874
+seed 1 (613s): fusion_all AUC 0.991 bal 0.908 tpr 0.832  fusion_v1tools AUC 0.989 bal 0.918 tpr 0.862  fusion_clip_ml AUC 0.991 bal 0.908 tpr 0.832  fusion_deployed AUC 0.991 bal 0.908 tpr 0.832
+seed 2 (1030s): fusion_all AUC 0.991 bal 0.907 tpr 0.826  fusion_v1tools AUC 0.989 bal 0.918 tpr 0.864  fusion_clip_ml AUC 0.991 bal 0.907 tpr 0.826  fusion_deployed AUC 0.991 bal 0.907 tpr 0.826
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.959±0.000  bal.acc 0.884±0.000
+  synth_video     AUC 0.986±0.000  bal.acc 0.903±0.002
+  temporal_head   AUC 0.942±0.002  bal.acc 0.902±0.003
+  ml_univfd       AUC 0.959±0.000  bal.acc 0.874±0.000
+  ml_head         AUC 0.940±0.003  bal.acc 0.890±0.002
+  temporal        AUC 0.747±0.000  bal.acc 0.688±0.000
+  frequency       AUC 0.640±0.000  bal.acc 0.603±0.000
+  fusion_all      AUC 0.991±0.000  bal.acc 0.908±0.001
+  fusion_v1tools  AUC 0.989±0.000  bal.acc 0.918±0.000
+  fusion_clip_ml  AUC 0.991±0.000  bal.acc 0.908±0.001
+  fusion_deployed AUC 0.991±0.000  bal.acc 0.908±0.001
+PEAK_RSS_GB 7.694432

@@ -1,0 +1,83 @@
+{
+ "verdict": "likely fully AI-generated",
+ "probability": 0.7337,
+ "suspicious_ranges": [
+  {
+   "t0": 0.0,
+   "t1": 0.125,
+   "detail": "frame 0 P(synthetic)=0.979",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.5,
+   "t1": 1.625,
+   "detail": "frame 12 P(synthetic)=0.988",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.75,
+   "t1": 1.875,
+   "detail": "frame 14 P(synthetic)=0.962",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The calibrated fusion probability of full AI generation is 0.734, as indicated by fusion#1.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "Frame 12 has a synthetic probability of 0.988, frame 0 has a synthetic probability of 0.979, and frame 14 has a synthetic probability of 0.962, as reported in clip_univfd#1.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ]
+  },
+  {
+   "text": "The temporal_head tool assigns a synthetic probability of 0.999, as recorded in temporal_head#4.",
+   "evidence_ids": [
+    "temporal_head#4"
+   ]
+  },
+  {
+   "text": "The frequency tool assigns a synthetic probability of 0.953, as recorded in frequency#5.",
+   "evidence_ids": [
+    "frequency#5"
+   ]
+  }
+ ],
+ "dropped_claims": [],
+ "n_claims_raw": 4,
+ "unsupported_rate_before_guardrail": 0.0,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.734",
+  "clip_univfd#1": "clip_univfd score=0.709 confidence=0.42; clip_univfd P(synthetic)=0.709; frame 12 P(synthetic)=0.988; frame 0 P(synthetic)=0.979; frame 14 P(synthetic)=0.962",
+  "synth_video#2": "synth_video score=0.215 confidence=0.57; synth_video P(synthetic)=0.215",
+  "ml_univfd#3": "ml_univfd score=0.101 confidence=0.80; ml_univfd P(synthetic)=0.101",
+  "temporal_head#4": "temporal_head score=0.999 confidence=1.00; temporal_head P(synthetic)=0.999",
+  "frequency#5": "frequency score=0.953 confidence=0.91; frequency P(synthetic)=0.953",
+  "ml_head#6": "ml_head score=0.081 confidence=0.84; ml_head P(synthetic)=0.081",
+  "temporal#7": "temporal score=0.479 confidence=0.04; temporal P(synthetic)=0.479",
+  "policy-uncertain": "Policy: uncertain scores and escalation: When the fused probability lies near 0.5, or the tools disagree strongly, run another analysis window, run the remaining tools, or inspect keyframes with the vision-language model before concluding. Do not raise confidence by repeating the same evidence.",
+  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
+  "policy-calibration": "Policy: calibration: The final probability comes from a calibrated fusion model, not from a language model. The fusion model was fitted on scores from generators that the tools had not been trained on, so its 0.5 threshold reflects behaviour on unseen generators."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.354",
+  "act: run_tool:temporal_head (Temporal head analysis is likely to reveal synthetic patterns in motion dynamics, which are often missed by frequency or)",
+  "act: run_tool:frequency (Frequency domain analysis can reveal synthetic artifacts (e.g., unnatural spectral patterns) that are often missed in sp)",
+  "act: run_tool:ml_head (ml_head is a low-cost, high-impact tool that targets a key synthetic signature (ML-generated patterns) not well covered,)",
+  "act: second_window (The high scores from temporal_head (1.00) and frequency (0.95) suggest strong synthetic patterns; extending analysis toa)",
+  "next window unavailable (clip too short)",
+  "act: query_kb (The high scores from temporal_head (1.00) and frequency (0.95) suggest strong synthetic patterns; querying knowledgebase)",
+  "act: run_tool:temporal (The temporal_head tool already scored 1.00, indicating strong evidence of AI generation, but the current fused score of )",
+  "act: finish (The fused probability of 0.734 is high and well-supported by strong tool scores (e.g., temporal_head: 1.00, frequency: 0)",
+  "final p=0.734 calls=8 wall=12.1s"
+ ],
+ "tool_calls": 8,
+ "wall_s": 12.1,
+ "truth": 1,
+ "generator": "Latte"
+}

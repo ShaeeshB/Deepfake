@@ -1,0 +1,13 @@
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5237.19it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  tools_only_2win 0/200  0s
+  tools_only_2win 100/200  1s
+tools_only_2win  AUC 0.989 [0.978,0.996]  bal.acc 0.925  TPR 0.870 TNR 0.980  calls 9.6  esc 0.00  0.01s/video
+  scripted_agent 0/200  0s
+  scripted_agent 100/200  2s
+scripted_agent   AUC 0.987 [0.976,0.995]  bal.acc 0.925  TPR 0.870 TNR 0.980  calls 3.7  esc 0.14  0.03s/video
+  full_agent 0/200  0s
+  full_agent 100/200  267s
+full_agent       AUC 0.988 [0.977,0.995]  bal.acc 0.925  TPR 0.870 TNR 0.980  calls 3.9  esc 0.14  1.66s/video

@@ -1,0 +1,67 @@
+{
+ "verdict": "likely fully AI-generated",
+ "probability": 0.9996,
+ "suspicious_ranges": [
+  {
+   "t0": 0.0,
+   "t1": 0.125,
+   "detail": "frame 0 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 0.125,
+   "t1": 0.25,
+   "detail": "frame 1 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.25,
+   "t1": 1.375,
+   "detail": "frame 10 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The fusion probability of full AI generation is 1.000, as indicated by fusion#1.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "The ml_univfd detector reports a 1.000 probability of synthetic content with 1.00 confidence, as stated in ml_univfd#3.",
+   "evidence_ids": [
+    "ml_univfd#3"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "text": "The clip_univfd detector assigns a 1.000 probability of synthetic content across all frames, including frame 0, 1, and 10, as per clip_univfd#1.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ],
+   "reason": "overgeneralisation"
+  }
+ ],
+ "n_claims_raw": 3,
+ "unsupported_rate_before_guardrail": 0.3333333333333333,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 1.000",
+  "clip_univfd#1": "clip_univfd score=1.000 confidence=1.00; clip_univfd P(synthetic)=1.000; frame 0 P(synthetic)=1.000; frame 10 P(synthetic)=1.000; frame 1 P(synthetic)=1.000",
+  "synth_video#2": "synth_video score=0.937 confidence=0.87; synth_video P(synthetic)=0.937",
+  "ml_univfd#3": "ml_univfd score=1.000 confidence=1.00; ml_univfd P(synthetic)=1.000",
+  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
+  "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
+  "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=1.000",
+  "final p=1.000 calls=3 wall=0.0s"
+ ],
+ "tool_calls": 3,
+ "wall_s": 0.0,
+ "truth": 1,
+ "generator": "Veo3"
+}

@@ -1,0 +1,73 @@
+{
+ "verdict": "likely fully AI-generated",
+ "probability": 0.997,
+ "suspicious_ranges": [
+  {
+   "t0": 0.625,
+   "t1": 0.75,
+   "detail": "frame 5 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.125,
+   "t1": 1.25,
+   "detail": "frame 9 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.75,
+   "t1": 1.875,
+   "detail": "frame 14 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The fusion probability of full AI generation is 0.997, as indicated by fusion#1.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "The synth_video detector assigns a synthetic probability of 0.960 with 92% confidence, as reported in synth_video#2.",
+   "evidence_ids": [
+    "synth_video#2"
+   ]
+  },
+  {
+   "text": "The ml_univfd detector confirms 100% synthetic probability with 100% confidence, as stated in ml_univfd#3.",
+   "evidence_ids": [
+    "ml_univfd#3"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "text": "All frames in the video are detected as synthetic with 100% confidence, as shown in clip_univfd#1 with frame 9, frame 5, and frame 14 each having P(synthetic)=1.000.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ],
+   "reason": "overgeneralisation"
+  }
+ ],
+ "n_claims_raw": 4,
+ "unsupported_rate_before_guardrail": 0.25,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.997",
+  "clip_univfd#1": "clip_univfd score=1.000 confidence=1.00; clip_univfd P(synthetic)=1.000; frame 9 P(synthetic)=1.000; frame 5 P(synthetic)=1.000; frame 14 P(synthetic)=1.000",
+  "synth_video#2": "synth_video score=0.960 confidence=0.92; synth_video P(synthetic)=0.960",
+  "ml_univfd#3": "ml_univfd score=1.000 confidence=1.00; ml_univfd P(synthetic)=1.000",
+  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
+  "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
+  "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.997",
+  "final p=0.997 calls=3 wall=0.0s"
+ ],
+ "tool_calls": 3,
+ "wall_s": 0.0,
+ "truth": 1,
+ "generator": "Sora2"
+}

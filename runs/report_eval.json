@@ -1,0 +1,11 @@
+{
+ "videos": 30,
+ "raw": 93,
+ "kept": 72,
+ "dropped": 21,
+ "dropped_invalid_citation": 0,
+ "dropped_number": 0,
+ "no_claim_videos": 0,
+ "dropped_overgeneralisation": 21,
+ "unsupported_rate_before_guardrail": 0.22580645161290322
+}

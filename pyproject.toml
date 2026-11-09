@@ -1,0 +1,20 @@
+[project]
+name = "deepfake"
+version = "0.1.0"
+description = "Agentic video deepfake detector (forensic tools + LLM/RAG orchestration)"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "opencv-python-headless",
+    "pandas",
+    "pillow",
+    "pyyaml",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,81 @@
+{
+ "verdict": "likely fully AI-generated",
+ "probability": 0.8429,
+ "suspicious_ranges": [
+  {
+   "t0": 0.25,
+   "t1": 0.375,
+   "detail": "frame 2 P(synthetic)=0.491",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 0.375,
+   "t1": 0.5,
+   "detail": "frame 3 P(synthetic)=0.525",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.0,
+   "t1": 1.125,
+   "detail": "frame 8 P(synthetic)=0.775",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The fusion probability of full AI generation is 0.843, as indicated by fusion#1.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "The synth_video detector assigns a synthetic probability of 0.979 to frame 8, with a confidence of 0.96, as reported in synth_video#2.",
+   "evidence_ids": [
+    "synth_video#2"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "text": "The temporal_head detector reports a synthetic probability of 1.000 for the entire video, as shown in temporal_head#4.",
+   "evidence_ids": [
+    "temporal_head#4"
+   ],
+   "reason": "overgeneralisation"
+  }
+ ],
+ "n_claims_raw": 3,
+ "unsupported_rate_before_guardrail": 0.3333333333333333,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.843",
+  "clip_univfd#1": "clip_univfd score=0.148 confidence=0.70; clip_univfd P(synthetic)=0.148; frame 8 P(synthetic)=0.775; frame 3 P(synthetic)=0.525; frame 2 P(synthetic)=0.491",
+  "synth_video#2": "synth_video score=0.979 confidence=0.96; synth_video P(synthetic)=0.979",
+  "ml_univfd#3": "ml_univfd score=0.060 confidence=0.88; ml_univfd P(synthetic)=0.060",
+  "temporal_head#4": "temporal_head score=1.000 confidence=1.00; temporal_head P(synthetic)=1.000",
+  "frequency#5": "frequency score=0.549 confidence=0.10; frequency P(synthetic)=0.549",
+  "temporal#6": "temporal score=0.613 confidence=0.23; temporal P(synthetic)=0.613",
+  "clip_univfd#7": "clip_univfd score=0.033 confidence=0.93; clip_univfd P(synthetic)=0.033; frame 14 P(synthetic)=0.977; frame 3 P(synthetic)=0.971; frame 15 P(synthetic)=0.933",
+  "synth_video#8": "synth_video score=0.907 confidence=0.81; synth_video P(synthetic)=0.907",
+  "temporal_head#9": "temporal_head score=0.507 confidence=0.01; temporal_head P(synthetic)=0.507",
+  "ml_head#10": "ml_head score=0.031 confidence=0.94; ml_head P(synthetic)=0.031",
+  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
+  "fail-recompression": "Failure mode: recompression and resizing: Social-media recompression, downscaling and cropping reduce many artifacts. Scores from detectors trained on clean files can drift toward the real class after heavy compression. Report robustness separately and treat borderline scores on recompressed media with extra caution.",
+  "tool-temporal-stats": "Tool: temporal consistency statistics: The temporal tool summarises optical flow magnitude, warp residual, flicker and flow jerk. On its own it is weak (AUC about 0.75 in our evaluation) and has a high false-positive rate on real clips, so it should only shift confidence modestly."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.896",
+  "act: run_tool:temporal_head (temporal_head provides insight into motion consistency over time, which can reveal synthetic artifacts not captured by P)",
+  "act: run_tool:frequency (Frequency domain analysis can detect synthetic patterns in video textures that are not apparent in temporal or spatial f)",
+  "act: run_tool:temporal (The temporal_head tool scored 1.00, indicating strong synthetic patterns; running temporal_head again on a new window (1)",
+  "act: second_window (The high score from temporal_head (1.00) suggests strong synthetic patterns; extending analysis to a second window could)",
+  "act: run_tool:ml_head (ml_head is the only tool not yet run and has potential to provide orthogonal evidence about synthetic content, given its)",
+  "act: query_kb (The high scores from synth_video and temporal_head suggest strong AI-generated characteristics, but the uncertainty band)",
+  "act: finish (The fused probability of AI-generated content is already high (0.843) with a narrow uncertainty band, and the tool score)",
+  "final p=0.843 calls=11 wall=10.8s"
+ ],
+ "tool_calls": 11,
+ "wall_s": 10.8,
+ "truth": 1,
+ "generator": "Sora2"
+}

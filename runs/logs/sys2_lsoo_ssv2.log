@@ -1,0 +1,21 @@
+windows ['w0', 'w2'] aug True train reals by source {'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'pexels': np.int64(317)} excluded ['ssv2']
+  new-source test reals FPR (deployed fusion): hmdb51 0.4%  pexels 34.1%  ssv2 24.5%  all 16.8%
+seed 0 (302s): fusion_all AUC 0.984 bal 0.884 tpr 0.783  fusion_v1tools AUC 0.983 bal 0.882 tpr 0.786  fusion_clip_ml AUC 0.984 bal 0.884 tpr 0.783  fusion_deployed AUC 0.984 bal 0.884 tpr 0.783  fusion_selected AUC 0.983 bal 0.883 tpr 0.780  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head+temporal
+  ablation clip_univfd: full AUC 0.960 bal 0.850 | no-aug AUC 0.950 bal 0.833 | w0-only AUC 0.958 bal 0.846
+  ablation synth_video: full AUC 0.975 bal 0.845 | no-aug AUC 0.974 bal 0.824 | w0-only AUC 0.972 bal 0.839
+  ablation ml_univfd: full AUC 0.926 bal 0.845 | no-aug AUC 0.938 bal 0.842 | w0-only AUC 0.926 bal 0.845
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.960±0.000  bal.acc 0.850±0.000
+  synth_video     AUC 0.975±0.000  bal.acc 0.845±0.000
+  temporal_head   AUC 0.919±0.000  bal.acc 0.870±0.000
+  ml_univfd       AUC 0.926±0.000  bal.acc 0.845±0.000
+  ml_head         AUC 0.910±0.000  bal.acc 0.865±0.000
+  temporal        AUC 0.744±0.000  bal.acc 0.689±0.000
+  frequency       AUC 0.633±0.000  bal.acc 0.591±0.000
+  fusion_all      AUC 0.984±0.000  bal.acc 0.884±0.000
+  fusion_v1tools  AUC 0.983±0.000  bal.acc 0.882±0.000
+  fusion_clip_ml  AUC 0.984±0.000  bal.acc 0.884±0.000
+  fusion_deployed AUC 0.984±0.000  bal.acc 0.884±0.000
+  fusion_selected AUC 0.983±0.000  bal.acc 0.883±0.000
+PEAK_RSS_GB 8.376768

@@ -1,0 +1,100 @@
+{
+ "aug": {
+  "genvideo_test_reals": {
+   "n": 1159,
+   "fpr": 0.010353753235547885
+  },
+  "hmdb51": {
+   "n": 1000,
+   "fpr": 0.047,
+   "median_p": 0.049960000000000004,
+   "auc_vs_heldout_fakes": 0.937603835978836,
+   "bal_acc_vs_heldout_fakes": 0.890521164021164
+  },
+  "pexels": {
+   "n": 575,
+   "fpr": 0.9634782608695652,
+   "median_p": 0.99832,
+   "auc_vs_heldout_fakes": 0.4288417299286864,
+   "bal_acc_vs_heldout_fakes": 0.4322820335863814
+  },
+  "ssv2": {
+   "n": 1000,
+   "fpr": 0.354,
+   "median_p": 0.193255,
+   "auc_vs_heldout_fakes": 0.8582156084656085,
+   "bal_acc_vs_heldout_fakes": 0.737021164021164
+  },
+  "all_new": {
+   "n": 2575,
+   "fpr": 0.37087378640776697,
+   "median_p": 0.1493,
+   "auc_vs_heldout_fakes": 0.7931663841372579,
+   "bal_acc_vs_heldout_fakes": 0.7285842708172805
+  },
+  "per_tool_fpr": {
+   "hmdb51": {
+    "clip_univfd": 0.132,
+    "synth_video": 0.351,
+    "ml_univfd": 0.019,
+    "temporal_head": 0.164,
+    "ml_head": 0.03,
+    "temporal": 0.47,
+    "frequency": 0.541
+   },
+   "pexels": {
+    "clip_univfd": 0.9217391304347826,
+    "synth_video": 0.9617391304347827,
+    "ml_univfd": 0.8973913043478261,
+    "temporal_head": 0.9217391304347826,
+    "ml_head": 0.9391304347826087,
+    "temporal": 0.8330434782608696,
+    "frequency": 0.4991304347826087
+   },
+   "ssv2": {
+    "clip_univfd": 0.352,
+    "synth_video": 0.277,
+    "ml_univfd": 0.322,
+    "temporal_head": 0.266,
+    "ml_head": 0.368,
+    "temporal": 0.391,
+    "frequency": 0.535
+   }
+  }
+ },
+ "noaug": {
+  "genvideo_test_reals": {
+   "n": 1159,
+   "fpr": 0.008628127696289905
+  },
+  "hmdb51": {
+   "n": 1000,
+   "fpr": 0.014,
+   "median_p": 0.021385,
+   "auc_vs_heldout_fakes": 0.9499060846560847,
+   "bal_acc_vs_heldout_fakes": 0.8947857142857143
+  },
+  "pexels": {
+   "n": 575,
+   "fpr": 0.9895652173913043,
+   "median_p": 0.99976,
+   "auc_vs_heldout_fakes": 0.31619737750172533,
+   "bal_acc_vs_heldout_fakes": 0.40700310559006214
+  },
+  "ssv2": {
+   "n": 1000,
+   "fpr": 0.217,
+   "median_p": 0.084265,
+   "auc_vs_heldout_fakes": 0.8751779100529101,
+   "bal_acc_vs_heldout_fakes": 0.7932857142857144
+  },
+  "all_new": {
+   "n": 2575,
+   "fpr": 0.3106796116504854,
+   "median_p": 0.05911,
+   "auc_vs_heldout_fakes": 0.7793776647660142,
+   "bal_acc_vs_heldout_fakes": 0.7464459084604715
+  },
+  "per_tool_fpr": null
+ }
+}

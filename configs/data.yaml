@@ -1,0 +1,58 @@
+# Data + preprocessing configuration.
+# Relative paths are resolved against the project root (the folder holding this configs/ dir).
+
+paths:
+  lists_dir: lists                                  # DeeperForensics-1.0 metadata lists
+  # Root of the downloaded DeeperForensics-1.0 release; must contain
+  # manipulated_videos/<variant>/*.mp4 and source_videos/<actor>/...
+  deeperforensics_root: data/raw/DeeperForensics-1.0
+  # FaceForensics++ original (real) target videos: <dir>/000.mp4 ... 999.mp4
+  ffpp_originals_dir: data/raw/FaceForensics++/original_sequences/youtube/c23/videos
+  manifest: data/manifest/videos.csv
+  processed_dir: data/processed
+  models_dir: models
+
+manifest:
+  seed: 1337
+  # Fake variants to include (subset of the 11 in lists/manipulated_videos_lists).
+  # 'end_to_end' is the clean benchmark set; the others are perturbed copies of it.
+  fake_variants:
+    - end_to_end
+    - reenact_postprocess
+    - end_to_end_level_1
+    - end_to_end_level_2
+    - end_to_end_level_3
+    - end_to_end_level_4
+    - end_to_end_level_5
+    - end_to_end_mix_2_distortions
+    - end_to_end_mix_3_distortions
+    - end_to_end_mix_4_distortions
+    - end_to_end_random_level
+  real_sources:
+    # FF++ target videos the fakes were built on; split follows the fake that uses them.
+    ffpp_originals: true
+    # DeeperForensics studio recordings of the 100 source actors; split follows the actor
+    # (the official splits are actor-disjoint, so this does not leak identities).
+    source_videos:
+      enabled: true
+      max_per_actor: 20          # stratified sample over lighting/expression/camera; null = all
+      include_blendshape: false
+
+preprocess:
+  frames_per_video: 32           # uniformly spaced over the whole clip
+  detector:
+    backend: yunet
+    model: models/face_detection_yunet_2023mar.onnx
+    score_threshold: 0.6
+    nms_threshold: 0.3
+    max_side: 640                # frames are downscaled to this for detection only
+  min_face_size: 40              # px, in original frame coordinates
+  crop:
+    margin: 1.3                  # square crop side = margin * max(face w, h)
+    size: 256
+    format: png                  # png avoids adding compression artifacts; jpg is ~5x smaller
+    jpeg_quality: 95
+  audio:
+    extract: true                # 16 kHz mono wav, only when the video has an audio stream
+    sample_rate: 16000
+  workers: 6

@@ -1,0 +1,13 @@
+{
+ "videos": 30,
+ "raw": 93,
+ "kept": 93,
+ "dropped": 0,
+ "dropped_invalid_citation": 0,
+ "dropped_number": 0,
+ "no_claim_videos": 0,
+ "unsupported_rate_before_guardrail": 0.0,
+ "overgeneralisation_claims": 21,
+ "overgeneralisation_rate": 0.22580645161290322,
+ "note_direction_heuristic": "keyword heuristic produced mostly false positives (e.g. 'synthetic probability of 0.000'); not used as a result"
+}

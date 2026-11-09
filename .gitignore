@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+models/*.onnx
+.~lock.*
+models/llm/
+models/*.joblib
+runs/analyze*/
+runs/reports/
+runs/*.npy
+runs/**/*.npy

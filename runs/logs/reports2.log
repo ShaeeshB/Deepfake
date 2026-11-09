@@ -1,0 +1,47 @@
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7143.24it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0 p=1.00 truth=1 raw=4 kept=4 llm=8.9s
+1 p=0.97 truth=1 raw=3 kept=2 llm=5.3s
+2 p=0.04 truth=1 raw=4 kept=4 llm=8.3s
+3 p=1.00 truth=1 raw=4 kept=3 llm=8.8s
+4 p=0.99 truth=1 raw=4 kept=4 llm=8.2s
+5 p=0.02 truth=1 raw=4 kept=3 llm=8.1s
+6 p=0.84 truth=1 raw=3 kept=2 llm=6.2s
+7 p=1.00 truth=1 raw=4 kept=3 llm=7.6s
+8 p=1.00 truth=1 raw=4 kept=3 llm=7.5s
+9 p=1.00 truth=1 raw=3 kept=2 llm=6.6s
+10 p=1.00 truth=1 raw=4 kept=4 llm=9.1s
+11 p=1.00 truth=1 raw=4 kept=4 llm=9.5s
+12 p=1.00 truth=1 raw=4 kept=3 llm=8.7s
+13 p=1.00 truth=1 raw=4 kept=3 llm=7.6s
+14 p=1.00 truth=1 raw=4 kept=3 llm=8.0s
+15 p=0.00 truth=0 raw=3 kept=2 llm=6.7s
+16 p=0.00 truth=0 raw=4 kept=3 llm=8.4s
+17 p=0.00 truth=0 raw=4 kept=3 llm=6.6s
+18 p=0.00 truth=0 raw=4 kept=3 llm=8.3s
+19 p=0.00 truth=0 raw=3 kept=2 llm=5.2s
+20 p=0.00 truth=0 raw=4 kept=3 llm=7.4s
+21 p=0.00 truth=0 raw=3 kept=2 llm=5.1s
+22 p=0.00 truth=0 raw=4 kept=3 llm=8.9s
+23 p=0.04 truth=0 raw=4 kept=4 llm=7.4s
+24 p=0.00 truth=0 raw=4 kept=3 llm=8.4s
+25 p=0.00 truth=0 raw=3 kept=2 llm=6.2s
+26 p=0.00 truth=0 raw=4 kept=4 llm=7.3s
+27 p=0.01 truth=0 raw=3 kept=2 llm=5.6s
+28 p=0.00 truth=0 raw=3 kept=2 llm=6.2s
+29 p=0.00 truth=0 raw=4 kept=4 llm=8.6s
+{
+ "videos": 30,
+ "raw": 111,
+ "kept": 89,
+ "dropped": 22,
+ "dropped_invalid_citation": 0,
+ "dropped_number": 0,
+ "dropped_overgeneralisation": 22,
+ "no_claim_videos": 0,
+ "llm_seconds": 224.81059908866882,
+ "unsupported_rate_before_guardrail": 0.1981981981981982,
+ "mean_report_seconds": 7.4936866362889605
+}
