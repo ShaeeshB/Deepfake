@@ -56,6 +56,7 @@ class Agent:
         s.update(t0=time.time(), scores={}, results=[], trace=[], calls=0, cost=0, done=False, kb=[], vlm=None, taken=[], llm_failures=0)
         s["provider"] = s.get("provider") or (lambda k: self.suite.window_features(s["path"], 2.0 * k))
         s["windows"] = [s["cached"] if s.get("cached") is not None else s["provider"](0)]
+        if s["windows"][0] is None: raise ValueError(f"no decodable video frames in {s['path']}")
         s["cm"] = self.suite.case_similarity(s["windows"][0]) if self.use_cm else None
         s["trace"].append(f"plan: policy={self.policy} cm={'on' if self.use_cm else 'off'} vlm={'on' if self.use_vlm else 'off'}")
         return s

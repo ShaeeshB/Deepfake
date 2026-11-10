@@ -1,0 +1,61 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+train 13197 clips (6771 fake), held 2671, extra 3502, trainable params 51.2M
+epoch 0 step 0/1649 loss 0.7182 6s
+epoch 0 step 200/1649 loss 0.5233 281s
+epoch 0 step 400/1649 loss 0.3352 575s
+epoch 0 step 600/1649 loss 0.2563 871s
+epoch 0 step 800/1649 loss 0.2164 1163s
+epoch 0 step 1000/1649 loss 0.1860 1459s
+epoch 0 step 1200/1649 loss 0.1639 1757s
+epoch 0 step 1400/1649 loss 0.1470 2061s
+epoch 0 step 1600/1649 loss 0.1346 2365s
+epoch 1 step 0/1649 loss 0.0021 2440s
+epoch 1 step 200/1649 loss 0.0327 2729s
+epoch 1 step 400/1649 loss 0.0356 3033s
+epoch 1 step 600/1649 loss 0.0346 3334s
+epoch 1 step 800/1649 loss 0.0321 3636s
+epoch 1 step 1000/1649 loss 0.0291 3940s
+epoch 1 step 1200/1649 loss 0.0295 4247s
+epoch 1 step 1400/1649 loss 0.0271 4549s
+epoch 1 step 1600/1649 loss 0.0262 4852s
+{
+ "finetuned": {
+  "auc": 0.979,
+  "bal_acc": 0.826,
+  "tpr": 0.662,
+  "tnr": 0.991
+ },
+ "epochs": 2,
+ "train_clips": 13197,
+ "frozen_blocks": 20,
+ "finetuned_new_source_fpr": {
+  "charades": 0.0,
+  "dashcam": 0.0,
+  "davis": 0.18421052631578946,
+  "epic": 0.0,
+  "hmdb51": 0.0,
+  "mixkit": 0.17419354838709677,
+  "pexels": 0.13953488372093023,
+  "ssv2": 0.012145748987854251
+ },
+ "finetuned_ext_tpr": {
+  "GVB-Kling": 0.7546468401486989,
+  "GVB-Mora": 0.958,
+  "GVB-Sora": 0.7450980392156863,
+  "ModelScope": 0.9876543209876543
+ },
+ "frozen_clip_univfd": {
+  "auc": 0.963,
+  "bal_acc": 0.839,
+  "tpr": 0.694,
+  "tnr": 0.984
+ },
+ "frozen_fusion": {
+  "auc": 0.982,
+  "bal_acc": 0.868,
+  "tpr": 0.745,
+  "tnr": 0.991
+ },
+ "reference": "system2_scores_final_seed0.npz"
+}

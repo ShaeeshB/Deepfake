@@ -1,13 +1,16 @@
 {
  "videos": 30,
- "raw": 116,
+ "raw": 117,
  "kept": 101,
- "dropped": 15,
+ "dropped": 16,
  "dropped_invalid_citation": 0,
  "dropped_number": 0,
- "dropped_overgeneralisation": 15,
+ "dropped_overgeneralisation": 13,
+ "dropped_qualifier": 0,
+ "dropped_binding": 2,
+ "dropped_overreach": 1,
  "no_claim_videos": 0,
- "llm_seconds": 231.99793243408203,
- "unsupported_rate_before_guardrail": 0.12931034482758622,
- "mean_report_seconds": 7.733264414469401
+ "llm_seconds": 250.54549074172974,
+ "unsupported_rate_before_guardrail": 0.13675213675213677,
+ "mean_report_seconds": 8.351516358057658
 }

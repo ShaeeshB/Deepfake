@@ -1,0 +1,32 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(290), 'pexels': np.int64(317), 'ssv2': np.int64(506)} excluded []
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+DynamicCrafter fusion_all AUC 0.999 TPR 0.998 TNR 0.984 bal 0.991 | v1tools bal 0.986 | 341s
+HunyuanVideo  fusion_all AUC 0.996 TPR 0.950 TNR 0.983 bal 0.966 | v1tools bal 0.965 | 646s
+Kling         fusion_all AUC 0.999 TPR 0.980 TNR 0.983 bal 0.981 | v1tools bal 0.985 | 991s
+Latte         fusion_all AUC 0.965 TPR 0.423 TNR 0.987 bal 0.705 | v1tools bal 0.716 | 1325s
+ModelScope    fusion_all AUC 0.999 TPR 0.996 TNR 0.983 bal 0.989 | v1tools bal 0.960 | 1671s
+OpenSora      fusion_all AUC 0.997 TPR 0.978 TNR 0.984 bal 0.981 | v1tools bal 0.940 | 2010s
+Pika          fusion_all AUC 0.998 TPR 0.978 TNR 0.984 bal 0.981 | v1tools bal 0.968 | 2347s
+SEINE         fusion_all AUC 0.999 TPR 0.997 TNR 0.986 bal 0.991 | v1tools bal 0.989 | 2686s
+SVD           fusion_all AUC 0.999 TPR 0.998 TNR 0.984 bal 0.991 | v1tools bal 0.986 | 3026s
+Sora2         fusion_all AUC 0.997 TPR 0.977 TNR 0.983 bal 0.980 | v1tools bal 0.970 | 3371s
+Veo3          fusion_all AUC 1.000 TPR 1.000 TNR 0.987 bal 0.994 | v1tools bal 0.988 | 3715s
+VideoCrafter  fusion_all AUC 0.999 TPR 1.000 TNR 0.984 bal 0.992 | v1tools bal 0.989 | 4057s
+Wan2          fusion_all AUC 0.999 TPR 0.993 TNR 0.985 bal 0.989 | v1tools bal 0.977 | 4401s
+ZeroScope     fusion_all AUC 0.999 TPR 0.992 TNR 0.984 bal 0.988 | v1tools bal 0.971 | 4741s
+cog           fusion_all AUC 0.994 TPR 0.892 TNR 0.984 bal 0.938 | v1tools bal 0.934 | 5081s
+st2v          fusion_all AUC 0.999 TPR 1.000 TNR 0.983 bal 0.991 | v1tools bal 0.984 | 5426s
+
+MEAN over generators (macro):
+  clip_univfd     AUC 0.987  TPR 0.884  TNR 0.980  bal.acc 0.932  ECE 0.041
+  synth_video     AUC 0.990  TPR 0.898  TNR 0.975  bal.acc 0.936  ECE 0.057
+  temporal_head   AUC 0.975  TPR 0.905  TNR 0.981  bal.acc 0.943  ECE 0.044
+  ml_univfd       AUC 0.979  TPR 0.890  TNR 0.990  bal.acc 0.940  ECE 0.042
+  ml_head         AUC 0.979  TPR 0.914  TNR 0.988  bal.acc 0.951  ECE 0.036
+  temporal        AUC 0.743  TPR 0.780  TNR 0.580  bal.acc 0.680  ECE 0.153
+  frequency       AUC 0.651  TPR 0.532  TNR 0.689  bal.acc 0.610  ECE 0.154
+  fusion_all      AUC 0.996  TPR 0.947  TNR 0.984  bal.acc 0.966  ECE 0.037
+  fusion_v1tools  AUC 0.994  TPR 0.935  TNR 0.978  bal.acc 0.957  ECE 0.040
+  fusion_clip_ml  AUC 0.996  TPR 0.947  TNR 0.984  bal.acc 0.966  ECE 0.037
+  fusion_deployed AUC 0.996  TPR 0.947  TNR 0.984  bal.acc 0.966  ECE 0.037
+  fusion_selected AUC 0.995  TPR 0.945  TNR 0.984  bal.acc 0.965  ECE 0.039

@@ -50,6 +50,21 @@ class DS(Dataset):
         return torch.from_numpy(fr), n
 
 
+REAL2 = ("pexels", "hmdb51", "ssv2"); REAL3 = ("epic", "charades", "mixkit", "dashcam", "davis"); LATER = REAL3 + ("genvidbench",)
+
+
+def aug_rows(df, variant):
+    """Manifest rows that get an augmented copy, frozen so that re-running never shifts existing chunks:
+    base  = training rows with MD5(video_id) even, excluding every real source appended after it was extracted (real2, real3);
+    noise = training rows with MD5 odd and (MD5 >> 8) % 3 == 0 (disjoint from base), excluding the sources appended later
+            (real3 sources and GenVidBench / ModelScope clips)."""
+    train = ((df.label == 1) & ~df.split.isin(["test", "ext_test"])) | ((df.label == 0) & (df.split == "train"))
+    train &= ~df.source_dataset.isin(LATER + (REAL2 if variant != "noise" else ()))
+    hs = {i: int(hashlib.md5(df.video_id.values[i].encode()).hexdigest(), 16) for i in np.where(train)[0]}
+    if variant == "noise": return np.array([i for i, h in hs.items() if h % 2 == 1 and (h >> 8) % 3 == 0], dtype=int)
+    return np.array([i for i, h in hs.items() if h % 2 == 0], dtype=int)
+
+
 def main():
     import open_clip
     m, _, _ = open_clip.create_model_and_transforms("ViT-L-14", pretrained="openai"); m = m.half().cuda().eval()
@@ -58,14 +73,7 @@ def main():
     grab = {}
     for L in LAYERS: m.visual.transformer.resblocks[L].register_forward_hook(lambda mod, i, o, L=L: grab.__setitem__(L, o))
     df = pd.read_csv("data/manifest/synthetic.csv")
-    train = ((df.label == 1) & (df.split != "test")) | ((df.label == 0) & (df.split == "train"))
-    if VARIANT != "noise":       # base copies were extracted before non-GenVideo reals were appended: keep their row set fixed
-        train &= ~df.source_dataset.isin(["pexels", "hmdb51", "ssv2"])
-    hs = {i: int(hashlib.md5(df.video_id.values[i].encode()).hexdigest(), 16) for i in np.where(train)[0]}
-    if VARIANT == "noise":       # the other half of the training rows, one in three of them (disjoint from the base copies)
-        sub = np.array([i for i, h in hs.items() if h % 2 == 1 and (h >> 8) % 3 == 0]); out = Path("data/features/v2/augml_noise")
-    else:
-        sub = np.array([i for i, h in hs.items() if h % 2 == 0]); out = Path("data/features/v2/augml")
+    sub = aug_rows(df, VARIANT); out = Path("data/features/v2/augml_noise" if VARIANT == "noise" else "data/features/v2/augml")
     print("variant", VARIANT, "augmented rows:", len(sub), flush=True)
     out.mkdir(parents=True, exist_ok=True)
     for c0 in range(0, len(sub), 400):

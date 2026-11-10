@@ -69,8 +69,9 @@ def test_load_frames_window_start_beyond_clip_returns_none_frames(tmp_path):
 # ---------------------------------------------------------------- knowledge base
 def test_kb_parses_every_chunk():
     chunks = G and __import__("deepfake.rag.kb", fromlist=["load_chunks"]).load_chunks()
-    assert len(chunks) == 25                                                          # a regex bug once loaded 1 of 25
-    assert len({c["id"] for c in chunks}) == 25 and all(len(c["text"]) > 80 and "\n## [" not in c["text"] for c in chunks)
+    n = Path("docs/kb/chunks.md").read_text().count("\n## [") + Path("docs/kb/chunks.md").read_text().startswith("## [")
+    assert n >= 25 and len(chunks) == n                                               # a regex bug once loaded 1 of 25
+    assert len({c["id"] for c in chunks}) == n and all(len(c["text"]) > 80 and "\n## [" not in c["text"] for c in chunks)
 
 
 # ---------------------------------------------------------------- guardrail
@@ -152,6 +153,13 @@ def test_run_all_policy_runs_every_tool_and_never_escalates():
     suite, ag = _agent(dict(a=0.5, b=0.5, c=0.5, d=0.5, ml_head=0.5), policy="run_all")
     out = ag.analyze("x.mp4", cached=dict(start=0.0), provider=lambda k: None)
     assert sorted(suite.ran) == ["a", "b", "c", "d", "ml_head"] and out["taken"] == []
+
+
+def test_agent_rejects_undecodable_video_with_a_clear_error():
+    suite, ag = _agent(dict(a=0.5, b=0.5, c=0.5, d=0.5, ml_head=0.5))
+    with pytest.raises(ValueError, match="no decodable video frames"):
+        ag.analyze("broken.mp4", provider=lambda k: None)
+    assert suite.ran == []
 
 
 # ---------------------------------------------------------------- manifest / splits

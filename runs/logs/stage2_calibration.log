@@ -1,0 +1,8 @@
+charades {'n_heldout_reals': 221, 'fpr_default': 0.018, 'tpr_default': 0.738, 'k10': (0.0, 0.0), 'k20': (0.046, 0.78), 'k50': (0.038, 0.78), 'k100': (0.046, 0.813)}
+dashcam {'n_heldout_reals': 66, 'fpr_default': 0.061, 'tpr_default': 0.733, 'k10': (0.0, 0.0), 'k20': (0.052, 0.706), 'k50': (0.036, 0.707)}
+davis {'n_heldout_reals': 38, 'fpr_default': 0.289, 'tpr_default': 0.757, 'k10': (0.0, 0.0), 'k20': (0.045, 0.402)}
+epic {'n_heldout_reals': 307, 'fpr_default': 0.003, 'tpr_default': 0.737, 'k10': (0.0, 0.0), 'k20': (0.047, 0.872), 'k50': (0.041, 0.887), 'k100': (0.05, 0.894)}
+hmdb51 {'n_heldout_reals': 502, 'fpr_default': 0.046, 'tpr_default': 0.771, 'k10': (0.0, 0.0), 'k20': (0.049, 0.703), 'k50': (0.036, 0.725), 'k100': (0.05, 0.769)}
+mixkit {'n_heldout_reals': 310, 'fpr_default': 0.565, 'tpr_default': 0.77, 'k10': (0.0, 0.0), 'k20': (0.044, 0.225), 'k50': (0.041, 0.224), 'k100': (0.051, 0.265)}
+pexels {'n_heldout_reals': 258, 'fpr_default': 0.531, 'tpr_default': 0.768, 'k10': (0.0, 0.0), 'k20': (0.047, 0.303), 'k50': (0.042, 0.312), 'k100': (0.05, 0.353)}
+ssv2 {'n_heldout_reals': 494, 'fpr_default': 0.16, 'tpr_default': 0.755, 'k10': (0.0, 0.0), 'k20': (0.042, 0.524), 'k50': (0.04, 0.559), 'k100': (0.051, 0.602)}

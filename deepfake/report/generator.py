@@ -1,9 +1,14 @@
 """Cited report generation + guardrail.
 
 The verdict and probability are filled by a template from the fusion output; the LLM only writes claims.
-Guardrail: every claim must cite existing evidence ids (tool results, `fusion#1`, knowledge-base chunk ids), and every decimal
-number or percentage in the claim must match a number in the cited evidence (tolerance 0.006). Failing claims are removed
-and counted, so the unsupported-claim rate BEFORE the guardrail is logged (RQ4).
+Guardrail, applied in order (the first failing rule is the recorded reason):
+  1 invalid citation     every cited id must exist (tool results, `fusion#1`, knowledge-base chunk ids)
+  2 number mismatch      every decimal / percentage must match a number in the cited evidence (tolerance 0.006)
+  3 overgeneralisation   no universal wording ("all frames"): the evidence lists only a few frames
+  4 qualifier mismatch   "high" / "low" must agree with the quoted values
+  5 binding mismatch     numbers must be bound to the right thing: frame N's value, a tool's score vs its confidence, a cited tool
+  6 verdict overreach    no "confirms", "proves" or definitive "the video is fake / real": only fusion#1 states the verdict
+Failing claims are removed and counted, so the unsupported-claim rate BEFORE the guardrail is logged (RQ4).
 """
 import json, re
 
@@ -34,6 +39,65 @@ def _qualifier_ok(claim, ev):
     return True
 
 
+TOOL_NAMES = ("clip_univfd", "synth_video", "ml_univfd", "temporal_head", "ml_head", "temporal", "frequency")
+OVERREACH = re.compile(r"\b(confirm(s|ed|ing)?|prove[sn]?|proof|definitely|certainly|conclusively|undeniabl[ey]|"
+                       r"(is|was) (an? )?(ai[- ]generated|fake|synthetic|real|authentic|genuine|manipulated))\b", re.I)
+_EV_TOOL = re.compile(r"^(\w+) score=(\d+\.\d+) confidence=(\d+\.\d+)")
+_EV_FRAME = re.compile(r"frame (\d+) P\(synthetic\)=(\d+\.\d+)")
+_FRAMES = re.compile(r"\bframes? ((?:\d+(?:,\s*|\s*,?\s*and\s+|\s+))*\d+)", re.I)
+_CONF = re.compile(r"(?:confidence (?:of |is |=\s*)?(\d+(?:\.\d+)?)(%?))|(?:(\d+(?:\.\d+)?)(%?) confidence)", re.I)
+_PROB = re.compile(r"(?:probability|score|P\(synthetic\))\s*(?:of|=|is|at)?\s*(\d+\.\d+)", re.I)
+
+
+def _parse(ev, ids):
+    """Structured view of the cited evidence: tool -> (score, confidence), frame -> value, plus the fusion probability."""
+    tools, frames, fusion = {}, {}, None
+    for i in ids:
+        t = ev.get(i, {}).get("text", "")
+        if i == "fusion#1": fusion = ev[i]["nums"][0]
+        m = _EV_TOOL.match(t)
+        if m: tools[m.group(1)] = (float(m.group(2)), float(m.group(3)))
+        for f, v in _EV_FRAME.findall(t): frames[int(f)] = float(v)
+    return tools, frames, fusion
+
+
+def _overreach(text):
+    """Verdict language outside fusion#1. 'probability / likelihood that the video is synthetic' describes a score, not a verdict."""
+    for m in OVERREACH.finditer(text):
+        if m.group(0).lower().startswith(("is ", "was ")) and re.search(r"\b(probability|likelihood|chance|odds)\s+that\s+(the\s+)?(video|clip)?\s*$", text[:m.start()], re.I):
+            continue
+        return True
+    return False
+
+
+def _close(v, pool, pct=False):
+    return any(abs(v - x) <= 0.006 or (pct and abs(v / 100 - x) <= 0.006) for x in pool)
+
+
+def _binding_ok(claim, ev):
+    """Semantic binding check (beyond 'the number appears somewhere in the evidence'):
+    (i) a tool named in the claim must be one whose result is cited; (ii) a value given for frame N must be frame N's value;
+    (iii) a number presented as a confidence must be a cited confidence, and a number presented as a probability / score must be a
+    cited score, frame value or the fusion probability (not a confidence)."""
+    text = claim["text"]; tools, frames, fusion = _parse(ev, claim["evidence_ids"])
+    named = {t for t in TOOL_NAMES if re.search(rf"\b{t}\b", text)}
+    if named - set(tools): return False
+    for m in _FRAMES.finditer(text):
+        fr = [int(x) for x in re.findall(r"\d+", m.group(1))]
+        if any(f not in frames for f in fr): return False
+        tail = text[m.end():]; nxt = re.search(r"\bframes?\b", tail); seg = tail[:nxt.start()] if nxt else tail
+        num = re.search(r"(\d+\.\d+)", seg)
+        if num and any(abs(frames[f] - float(num.group(1))) > 0.006 for f in fr): return False
+    confs = [c for _, c in tools.values()]
+    for m in _CONF.finditer(text):
+        v, pct = (float(m.group(1)), bool(m.group(2))) if m.group(1) else (float(m.group(3)), bool(m.group(4)))
+        if confs and not _close(v, confs, pct or v > 1): return False
+    probs = [s for s, _ in tools.values()] + list(frames.values()) + ([fusion] if fusion is not None else [])
+    for m in _PROB.finditer(text):
+        if probs and not _close(float(m.group(1)), probs): return False
+    return True
+
+
 def verdict(p):
     if p >= 0.65: return "likely fully AI-generated"
     if p <= 0.35: return "no strong evidence of full AI generation (not proof of authenticity)"
@@ -59,7 +123,8 @@ def _numbers_ok(claim, ev):
     return True
 
 
-def generate(res: dict, use_llm=True) -> dict:
+def generate(res: dict, use_llm=True, calibration=None) -> dict:
+    """calibration: optional per-domain calibration (deepfake.calibrate); the verdict is then taken from the domain-adjusted probability."""
     p = res["p"]; ev = _evidence_table(res, p)
     listing = "\n".join(f"[{k}] {v['text'][:260]}" for k, v in ev.items())
     raw = []
@@ -69,18 +134,27 @@ def generate(res: dict, use_llm=True) -> dict:
     kept, dropped = [], []
     for c in raw:
         bad_ids = [i for i in c["evidence_ids"] if i not in ev]
-        reason = ("invalid citation" if bad_ids else ("number mismatch" if not _numbers_ok(c, ev) else ("overgeneralisation" if UNIVERSAL.search(c["text"]) else
-                  ("qualifier mismatch" if not _qualifier_ok(c, ev) else None))))
+        reason = ("invalid citation" if bad_ids else "number mismatch" if not _numbers_ok(c, ev) else "overgeneralisation" if UNIVERSAL.search(c["text"])
+                  else "qualifier mismatch" if not _qualifier_ok(c, ev) else "binding mismatch" if not _binding_ok(c, ev)
+                  else "verdict overreach" if _overreach(c["text"]) else None)
         (dropped if reason else kept).append(c | ({"reason": reason} if reason else {}))
     susp = sorted([(e.t0, e.t1, e.detail, r.id) for r in res["results"] for e in r.evidence if e.kind == "frame_range" and r.tool == "clip_univfd"])[:3]
-    return dict(verdict=verdict(p), probability=round(p, 4), suspicious_ranges=[dict(t0=a, t1=b, detail=d, evidence_id=i) for a, b, d, i in susp],
+    from deepfake.calibrate import adjust
+    p_dom = adjust(p, calibration)
+    cal = None if calibration is None else dict(name=calibration["name"], alpha=calibration["alpha"], n_real=calibration["n_real"],
+                                                 domain_adjusted_probability=round(p_dom, 4))
+    return dict(verdict=verdict(p_dom), probability=round(p, 4), calibration=cal, suspicious_ranges=[dict(t0=a, t1=b, detail=d, evidence_id=i) for a, b, d, i in susp],
                 claims=kept, dropped_claims=dropped, n_claims_raw=len(raw), unsupported_rate_before_guardrail=(len(dropped) / len(raw) if raw else None),
                 evidence={k: v["text"] for k, v in ev.items()}, trace=res["trace"], tool_calls=res["calls"], wall_s=round(res.get("wall_s", 0.0), 1))
 
 
 def to_markdown(rep: dict) -> str:
-    L_ = [f"# Analysis report", "", f"**Verdict:** {rep['verdict']}  ", f"**Calibrated probability of full AI generation:** {rep['probability']:.3f}  ",
-          "_The verdict and probability come from the calibrated fusion model, not from the language model._", "", "## Findings"]
+    L_ = [f"# Analysis report", "", f"**Verdict:** {rep['verdict']}  ", f"**Calibrated probability of full AI generation:** {rep['probability']:.3f}  "]
+    if rep.get("calibration"):
+        c = rep["calibration"]
+        L_ += [f"**Domain-adjusted probability ({c['name']}, calibrated on {c['n_real']} real clips, target false-positive rate {c['alpha']:.0%}):** "
+               f"{c['domain_adjusted_probability']:.3f}  "]
+    L_ += ["_The verdict and probability come from the calibrated fusion model, not from the language model._", "", "## Findings"]
     L_ += [f"- {c['text']} [{', '.join(c['evidence_ids'])}]" for c in rep["claims"]] or ["- (no claim passed the citation guardrail)"]
     if rep["suspicious_ranges"]:
         L_ += ["", "## Most suspicious frames"] + [f"- {r['t0']:.2f}-{r['t1']:.2f} s: {r['detail']} [{r['evidence_id']}]" for r in rep["suspicious_ranges"]]

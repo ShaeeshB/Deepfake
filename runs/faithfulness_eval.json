@@ -1,0 +1,36 @@
+{
+ "claims": 116,
+ "unfaithful": 19,
+ "by_label": {
+  "faithful": 97,
+  "unsupported": 12,
+  "wrong": 4,
+  "overclaim": 3
+ },
+ "old": {
+  "kept": 101,
+  "kept_unfaithful": 5,
+  "kept_unfaithful_rate": 0.04950495049504951,
+  "kept_unfaithful_rate_upper95": 0.11175505863466603,
+  "dropped_faithful": 1,
+  "recall_of_unfaithful": 0.7368421052631579,
+  "precision_of_drops": 0.9333333333333333,
+  "drops_by_rule": {
+   "overgeneralisation": 15
+  }
+ },
+ "new": {
+  "kept": 96,
+  "kept_unfaithful": 0,
+  "kept_unfaithful_rate": 0.0,
+  "kept_unfaithful_rate_upper95": 0.03769692162358756,
+  "dropped_faithful": 1,
+  "recall_of_unfaithful": 1.0,
+  "precision_of_drops": 0.95,
+  "drops_by_rule": {
+   "overgeneralisation": 15,
+   "verdict overreach": 3,
+   "binding mismatch": 2
+  }
+ }
+}

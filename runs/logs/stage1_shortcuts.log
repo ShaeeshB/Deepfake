@@ -1,0 +1,2 @@
+meta      LOGO macro AUC 1.000  bal.acc 0.846  (min gen AUC 0.997)  new-source FPR charades 1% dashcam 0% davis 0% epic 0% hmdb51 0% mixkit 0% pexels 0% ssv2 0%
+lowlevel  LOGO macro AUC 0.769  bal.acc 0.693  (min gen AUC 0.565)  new-source FPR charades 43% dashcam 20% davis 23% epic 12% hmdb51 28% mixkit 41% pexels 42% ssv2 38%

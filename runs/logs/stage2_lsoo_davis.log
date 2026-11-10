@@ -1,0 +1,22 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(290), 'pexels': np.int64(317), 'ssv2': np.int64(506)} excluded ['davis']
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+  external fakes recall (fusion): GVB-Kling 87.0%  GVB-Mora 98.8%  GVB-Sora 90.2%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 0.9%  dashcam 0.0%  davis 28.9%  epic 0.0%  hmdb51 0.4%  mixkit 22.3%  pexels 18.6%  ssv2 1.6%  all 6.4%
+seed 0 (306s): fusion_all AUC 0.982 bal 0.874 tpr 0.757  fusion_v1tools AUC 0.980 bal 0.864 tpr 0.747  fusion_clip_ml AUC 0.982 bal 0.874 tpr 0.757  fusion_deployed AUC 0.982 bal 0.874 tpr 0.757  fusion_selected AUC 0.977 bal 0.868 tpr 0.747  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head
+  ablation clip_univfd: full AUC 0.963 bal 0.839 | no-aug AUC 0.958 bal 0.822 | w0-only AUC 0.961 bal 0.835
+  ablation synth_video: full AUC 0.971 bal 0.824 | no-aug AUC 0.971 bal 0.807 | w0-only AUC 0.968 bal 0.819
+  ablation ml_univfd: full AUC 0.928 bal 0.835 | no-aug AUC 0.924 bal 0.828 | w0-only AUC 0.928 bal 0.835
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.963±0.000  bal.acc 0.839±0.000
+  synth_video     AUC 0.971±0.000  bal.acc 0.824±0.000
+  temporal_head   AUC 0.900±0.000  bal.acc 0.843±0.000
+  ml_univfd       AUC 0.928±0.000  bal.acc 0.835±0.000
+  ml_head         AUC 0.913±0.000  bal.acc 0.848±0.000
+  temporal        AUC 0.739±0.000  bal.acc 0.676±0.000
+  frequency       AUC 0.594±0.000  bal.acc 0.564±0.000
+  fusion_all      AUC 0.982±0.000  bal.acc 0.874±0.000
+  fusion_v1tools  AUC 0.980±0.000  bal.acc 0.864±0.000
+  fusion_clip_ml  AUC 0.982±0.000  bal.acc 0.874±0.000
+  fusion_deployed AUC 0.982±0.000  bal.acc 0.874±0.000
+  fusion_selected AUC 0.977±0.000  bal.acc 0.868±0.000

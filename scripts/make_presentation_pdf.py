@@ -19,7 +19,8 @@ pdfmetrics.registerFontFamily("NS", normal="NS", bold="NS-B", italic="NS-I", bol
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.results_final import v2, va, LG, SP, R2, r2a, r2a_all, LSOO, abl, abl_llm, rep, rob3, macro as _macro
+from scripts.results_final import v2, va, LG, LG_std, SP, R2, r2a, r2a_all, LSOO, LSOO_v1, NAMES, SRC8, EXT, CAL, abl, abl_llm, rep, rob, adv, faith3, vlm, macro as _macro
+diag = {k: LSOO[NAMES[k]][k] for k in SRC8 if k != "all"}
 
 OUT = Path("docs/Presentation_Report.pdf")
 macro = lambda k, q: _macro(v2, k)[q]
@@ -97,16 +98,16 @@ s = []
 s += [Spacer(1, 26 * mm), P("Agentic Detection of Fully AI-Generated Video", "title"),
       P("Forensic detectors, a calibrated verdict and a local-LLM agent that explains its findings, all running on one laptop GPU", "sub"), Spacer(1, 8 * mm),
       cards([(pct(macro("fusion_all", "bal_acc")), "balanced accuracy, tested on generators the system never saw"),
-             (f"{macro('fusion_all', 'auc'):.3f}", "AUC across 15 held-out generators"),
+             (f"{macro('fusion_all', 'auc'):.3f}", "AUC across 16 held-out generators, 3 seeds"),
              ("6 GB", "of GPU memory: fully local, no cloud API")]), Spacer(1, 12 * mm),
-      P("Sora 2 &nbsp;·&nbsp; Veo 3 &nbsp;·&nbsp; Kling &nbsp;·&nbsp; Wan 2 &nbsp;·&nbsp; HunyuanVideo &nbsp;·&nbsp; and ten open-source generators", "note"), PageBreak()]
+      P("Sora 2 &nbsp;·&nbsp; Veo 3 &nbsp;·&nbsp; Kling &nbsp;·&nbsp; Wan 2 &nbsp;·&nbsp; HunyuanVideo &nbsp;·&nbsp; ModelScope &nbsp;·&nbsp; and ten open-source generators &nbsp;|&nbsp; v1.0, MIT licence", "note"), PageBreak()]
 
 # 2 ---------------------------------------------------------------- approach
 s += [P("The approach", "h"), P("Detection comes from forensic models. The language models plan and explain; they never decide.", "kick"),
       table([["Principle", "How it is built"],
              ["<b>The verdict is a calibrated probability</b>", "A fusion classifier combines the tool scores. No prompt can change the answer, and it is reproducible."],
              ["<b>An agent decides what evidence to gather</b>", "A local LLM chooses which extra checks to run when the first results are uncertain, within a fixed budget."],
-             ["<b>Every claim in the report is cited</b>", "Each statement must point to a tool output; a guardrail removes anything uncited or with numbers that do not match."],
+             ["<b>Every claim in the report is cited</b>", "Each statement must point to a tool output; a six-rule guardrail removes uncited claims, wrong numbers, over-generalisations, misbound values and verdict wording."],
              ["<b>Fair by construction</b>", "All videos pass through one normalised pipeline, so frame rate, resolution and codec cannot give the answer away."],
              ["<b>Fully local</b>", "Qwen3-4B and Qwen2.5-VL-3B run on the GPU next to the detectors. Nothing leaves the machine."]], [78, 190]), PageBreak()]
 
@@ -119,57 +120,70 @@ s += [P("The system", "h"), P("Seven forensic tools, retrieval, an agent and a c
 
 # 4 ---------------------------------------------------------------- headline
 s += [P("Results: detection on unseen generators", "h"),
-      P("Each of the 15 generators was held out in turn: trained on the other 14, tested on the one it had never seen.", "kick"),
+      P("Each of the 16 generators was held out in turn: trained on the other 15, tested on the one it had never seen (3 seeds).", "kick"),
       cards([(pct(macro("fusion_all", "bal_acc")), "balanced accuracy (macro average)"), (f"{macro('fusion_all', 'auc'):.3f}", "AUC"),
-             (f"{n_ge95} of 15", "generators at 95% or above"), (f"{macro('fusion_all', 'ece'):.3f}", "calibration error (ECE)")]), Spacer(1, 6 * mm),
-      Image("docs/figures/logo_per_generator.png", width=130 * mm, height=130 * mm * 5.2 / 7.5, hAlign="CENTER"), PageBreak()]
+             (f"{n_ge95} of 16", "generators at 95% or above"), (f"{macro('fusion_all', 'ece'):.3f}", "calibration error (ECE)")]), Spacer(1, 6 * mm),
+      Image("docs/figures/logo_per_generator.png", width=124 * mm, height=124 * mm * 5.6 / 7.5, hAlign="CENTER"), PageBreak()]
 
 # 5 ---------------------------------------------------------------- real footage
 s += [P("Results: real footage from other sources", "h"),
       P("The most important test: does the detector leave ordinary real video alone?", "kick"),
       cards([(pct(r2a["pexels"]), "of Pexels stock clips called fake when trained on GenVideo reals only"),
-             (pct(R2["all"]), "false positives on new-source reals after training on half of each source"),
-             (pct(LSOO["Pexels"]["pexels"]), "on Pexels when Pexels is left out of training")]), Spacer(1, 4 * mm),
+             (pct(R2["all"]), "false positives on eight new real sources after training on half of each"),
+             (pct(diag["pexels"]), "on Pexels when it is left out, with seven other sources in training (was " + pct(LSOO_v1["Pexels"]["pexels"]) + ")")]), Spacer(1, 4 * mm),
       Image("docs/figures/g14_real_sources.png", width=150 * mm, height=150 * mm * 3.8 / 7.2, hAlign="CENTER"),
-      P("Training on a real source fixes that source, but does not transfer to a source it has not seen. More, and more varied, real footage is the main open need.", "note"), PageBreak()]
+      P("Real-video diversity transfers in part: five of eight sources stay at 6% or below even when never seen. Polished stock and curated footage stays hard.", "note"), PageBreak()]
+
+# 5b --------------------------------------------------------------- calibration, external, attack
+s += [P("Results: new domains, other benchmarks, attackers", "h"),
+      P("Three checks beyond the training distribution.", "kick"),
+      cards([("≈5%", "false positives in any new domain after calibrating on 20 known-real clips"),
+             (f"{100 * min(EXT.values()):.0f}–{100 * max(EXT.values()):.1f}%", "of GenVidBench fakes caught, never trained on"),
+             ("2/255", "pixel change that flips every verdict in a white-box attack")]), Spacer(1, 6 * mm),
+      *BL([f"<b>Calibration has a price.</b> Where a domain looks synthetic to the detector, recall falls with the threshold (Pexels {pct(CAL['sources']['pexels']['tpr_default'])} to "
+           f"{pct(CAL['sources']['pexels']['k20']['tpr_mean'])}): it exposes where the detector cannot separate real from fake instead of hiding it in false alarms.",
+           "<b>External fakes transfer.</b> Mora and ModelScope are caught even when no clip of them was in training; Kling and the 2024 Sora are the hardest.",
+           f"<b>Not adversarially robust.</b> Delivered as an H.264 file, an 8/255 attack still hides {pct(1 - adv['fake_eps8']['flagged_fake_file'])} of fakes. "
+           f"Benign degradations are fine: AUC {min(v['auc'] for v in rob.values()):.3f} or above under 12 perturbations."]), PageBreak()]
 
 # 6 ---------------------------------------------------------------- components
 rows = [["Component", "Result"]]
 rows += [["Fusion vs the best single tool", f"AUC {abl['tools_only_2win']['auc']:.3f} vs {abl['best_single']['auc']:.3f}; balanced accuracy {pct(abl['tools_only_2win']['bal_acc'])} vs {pct(abl['best_single']['bal_acc'])} (non-overlapping 95% intervals)"],
          ["Agent efficiency", f"Within {100 * (abl['tools_only_2win']['bal_acc'] - abl['scripted_agent']['bal_acc']):.1f} point of running every tool, with {abl['scripted_agent']['mean_calls']:.1f} tool calls per video instead of {abl['tools_only_2win']['mean_calls']:.1f}"],
          ["LLM planner vs fixed rules", f"Same accuracy ({pct(abl_llm['full_agent']['bal_acc'])} vs {pct(abl_llm['scripted_agent']['bal_acc'])}); the LLM takes {abl_llm['full_agent']['wall_s_per_video']:.1f} s per video"],
-         ["Reports", f"{rep['raw']} claims written on {rep['videos']} videos: every citation valid and every quoted number matched; {rep['dropped_overgeneralisation']} over-generalisations removed by the guardrail"],
-         ["Robustness", f"AUC 0.980 or above under 12 perturbations, 5 of them never seen in training; fake recall {pct(rob3['h264_crf35']['tpr'])} even at H.264 CRF 35"],
-         ["Retrieval", "Forensic knowledge base finds the right chunk in the top 3 for all 24 test queries (authored queries: optimistic)"]]
+         ["Reports", f"Every citation valid and every quoted number matched; on held-out reports {faith3['new']['kept_unfaithful']} of {faith3['new']['kept']} kept claims are still wrong in meaning (hand-labelled)"],
+         ["Robustness", f"AUC {min(v['auc'] for v in rob.values()):.3f} or above under 12 perturbations, 5 of them never seen in training; fake recall {pct(rob['h264_crf35']['tpr'])} even at H.264 CRF 35"],
+         ["Retrieval and VLM", f"BM25 is 99% precise on the agent's real queries but changes no decision; the VLM inspector failed (AUC {vlm['auc']:.2f}, inverted)"]]
 s += [P("Results: what each layer adds", "h"), P("Every layer is measured against a simpler alternative.", "kick"), table(rows, [70, 198]), Spacer(1, 6 * mm),
       cards([(f"+{100 * (abl['tools_only_2win']['bal_acc'] - abl['best_single']['bal_acc']):.1f} pts", "balanced accuracy from fusion"),
-             (f"{abl['tools_only_2win']['mean_calls'] / abl['scripted_agent']['mean_calls']:.1f}×", "fewer tool calls with the agent"), ("37", "automated tests passing")]), PageBreak()]
+             (f"{abl['tools_only_2win']['mean_calls'] / abl['scripted_agent']['mean_calls']:.1f}×", "fewer tool calls with the agent"), ("68", "automated tests passing")]), PageBreak()]
 
 # 7 ---------------------------------------------------------------- engineering + stress test
 s += [P("Built to be run and reproduced", "h"), P("A complete research system, not a notebook.", "kick"),
-      *BL(["<b>One command:</b> <font name='NS-B'>python -m deepfake.cli analyze video.mp4</font> returns the verdict, the probability, the suspicious frames and a cited report.",
-           "<b>Gradio demo</b> for uploading a video and watching the agent's steps.",
-           "<b>GPU-accelerated local LLMs:</b> CUDA 13.4 installed in user space and llama.cpp rebuilt against it; the agent went from 7.8 s to 1.7 s per video.",
+      *BL(["<b>One command:</b> <font name='NS-B'>deepfake analyze video.mp4</font> returns the verdict, the probability, the suspicious frames and a cited report.",
+           "<b>HTTP API, Docker image and Gradio demo;</b> per-domain calibration with <font name='NS-B'>deepfake calibrate</font>; the model is a v1.0.0 release.",
+           "<b>GPU-accelerated local LLMs:</b> CUDA 13.4 installed in user space and llama.cpp rebuilt against it; the agent went from 7.8 s to about 1.6 s per video.",
            "<b>Reproducible:</b> fixed seeds, deterministic generator-disjoint splits, every number generated from saved result files, and scripts for each experiment.",
-           "<b>Tested:</b> 37 automated tests covering normalisation, metrics, the guardrail, the agent and the data splits."]),
+           "<b>Tested:</b> 68 automated tests covering normalisation, metrics, the guardrail, the agent, calibration, the API and the data splits; CI builds the Docker image."]),
       Spacer(1, 4 * mm),
       table([["Evaluation", "AUC", "Result"],
-             ["Leave-one-generator-out, 15 generators (headline)", f"{LG['auc']:.3f}", pct(LG["bal_acc"]) + " balanced accuracy"],
+             ["Leave-one-generator-out, 16 generators, 3 seeds (headline)", f"{LG['auc']:.3f}", pct(LG["bal_acc"]) + f" ± {100 * LG_std:.1f} balanced accuracy"],
              ["Stress test: Sora 2, Veo 3, Latte and Wan 2 all removed from training at once (3 seeds)", f"{SP['auc']:.3f}", pct(SP["bal_acc"]) + " balanced accuracy"],
-             ["Real clips from Pexels, HMDB51 and Something-Something v2 (held-out halves)", "", pct(R2["all"]) + " false positives"]], [160, 30, 78]),
+             ["Real clips from eight non-GenVideo sources (held-out halves)", "", pct(R2["all"]) + " false positives"]], [160, 30, 78]),
       P("All held-out data is scored at a fixed 0.5 threshold with no tuning on test data. The 92% target is met on the first protocol and not on the stress test, mainly because of one generator (Latte).", "note"), PageBreak()]
 
 # 8 ---------------------------------------------------------------- takeaways
 s += [P("Takeaways", "h"), P("", "kick"),
-      *BL([f"A fully local, agentic detector reaches <b>{pct(LG['bal_acc'])} balanced accuracy on generators it has never seen</b>, including Sora 2, Veo 3, Kling and Wan 2.",
+      *BL([f"A fully local, agentic detector reaches <b>{pct(LG['bal_acc'])} balanced accuracy on generators it has never seen</b>, and catches most fakes from an independent benchmark.",
            "The verdict is a <b>calibrated probability</b>; the LLM only plans checks and writes a <b>cited, guardrailed</b> explanation.",
            "Fusing complementary tools beats the best single detector, and the agent comes close to the full pipeline with <b>less than half the tool calls</b>.",
-           f"<b>Real footage from unfamiliar sources is the weak point:</b> up to {pct(LSOO['Pexels']['pexels'])} false positives on a source never trained on. This must be reported, not hidden.",
+           f"<b>Real footage from unfamiliar sources is the weak point:</b> up to {pct(max(diag.values()))} false positives on a source never trained on. Diversity and per-domain calibration help; this must be reported, not hidden.",
+           "The LLM planner, retrieval and the VLM add little accuracy; the detector is <b>not robust to a white-box attacker</b>.",
            "Runs end to end on a <b>single 6 GB laptop GPU</b>, with a command-line tool, a demo and a reproducible evaluation."]),
       Spacer(1, 6 * mm), P("Next steps", "kick"),
       *BL(["Many more, deliberately different real-video sources, with leave-one-source-out false-positive rates as a standard metric.",
-           "Per-domain threshold calibration on a small labelled sample of the target footage.",
-           "Targeted data for low-resolution generators such as Latte."]), Spacer(1, 6 * mm),
+           "Ship per-domain calibration with every deployment, and report recall at the calibrated threshold.",
+           "Targeted data for low-resolution generators such as Latte; adversarial hardening if attackers matter."]), Spacer(1, 6 * mm),
       P("Full technical details, tables and limitations: <b>Final_Report.pdf</b> &nbsp;|&nbsp; code and instructions: <b>README.md</b>", "note")]
 
 doc = SimpleDocTemplate(str(OUT), pagesize=landscape(A4), leftMargin=18 * mm, rightMargin=18 * mm, topMargin=14 * mm, bottomMargin=16 * mm,

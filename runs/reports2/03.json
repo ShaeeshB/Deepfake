@@ -1,47 +1,48 @@
 {
  "verdict": "likely fully AI-generated",
- "probability": 0.9837,
+ "probability": 0.9395,
+ "calibration": null,
  "suspicious_ranges": [
   {
    "t0": 0.0,
    "t1": 0.125,
-   "detail": "frame 0 P(synthetic)=0.947",
+   "detail": "frame 0 P(synthetic)=0.843",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 0.5,
+   "t1": 0.625,
+   "detail": "frame 4 P(synthetic)=0.710",
    "evidence_id": "clip_univfd#1"
   },
   {
    "t0": 0.625,
    "t1": 0.75,
-   "detail": "frame 5 P(synthetic)=0.808",
-   "evidence_id": "clip_univfd#1"
-  },
-  {
-   "t0": 1.5,
-   "t1": 1.625,
-   "detail": "frame 12 P(synthetic)=0.811",
+   "detail": "frame 5 P(synthetic)=0.794",
    "evidence_id": "clip_univfd#1"
   }
  ],
  "claims": [
   {
-   "text": "The calibrated fusion probability of full AI generation is 0.984.",
+   "text": "The calibrated fusion probability of full AI generation is 0.940.",
    "evidence_ids": [
     "fusion#1"
    ]
   },
   {
-   "text": "The synth_video detector assigns a synthetic probability of 0.869 with 74% confidence.",
-   "evidence_ids": [
-    "synth_video#2"
-   ]
-  },
-  {
-   "text": "The ml_univfd detector reports a synthetic probability of 0.999 with 100% confidence.",
+   "text": "The ml_univfd detector assigns a synthetic probability of 0.958 with 92% confidence.",
    "evidence_ids": [
     "ml_univfd#3"
    ]
   },
   {
-   "text": "Frame 0 has a synthetic probability of 0.947, frame 12 has a synthetic probability of 0.811, and frame 5 has a synthetic probability of 0.808.",
+   "text": "The synth_video detector assigns a synthetic probability of 0.750 with 50% confidence.",
+   "evidence_ids": [
+    "synth_video#2"
+   ]
+  },
+  {
+   "text": "Frame 0 has a synthetic probability of 0.843, frame 5 has 0.794, and frame 4 has 0.710 according to clip_univfd analysis.",
    "evidence_ids": [
     "clip_univfd#1"
    ]
@@ -51,18 +52,18 @@
  "n_claims_raw": 4,
  "unsupported_rate_before_guardrail": 0.0,
  "evidence": {
-  "fusion#1": "calibrated fusion probability of full AI generation = 0.984",
-  "clip_univfd#1": "clip_univfd score=0.630 confidence=0.26; clip_univfd P(synthetic)=0.630; frame 0 P(synthetic)=0.947; frame 12 P(synthetic)=0.811; frame 5 P(synthetic)=0.808",
-  "synth_video#2": "synth_video score=0.869 confidence=0.74; synth_video P(synthetic)=0.869",
-  "ml_univfd#3": "ml_univfd score=0.999 confidence=1.00; ml_univfd P(synthetic)=0.999",
-  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
-  "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
-  "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity."
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.940",
+  "clip_univfd#1": "clip_univfd score=0.542 confidence=0.08; clip_univfd P(synthetic)=0.542; frame 0 P(synthetic)=0.843; frame 5 P(synthetic)=0.794; frame 4 P(synthetic)=0.710",
+  "synth_video#2": "synth_video score=0.750 confidence=0.50; synth_video P(synthetic)=0.750",
+  "ml_univfd#3": "ml_univfd score=0.958 confidence=0.92; ml_univfd P(synthetic)=0.958",
+  "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity.",
+  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It has the highest ranking quality (AUC) of the single tools in our leave-one-generator-out evaluation, but not the best accuracy at the 0.5 threshold.",
+  "fail-single-real-source": "Failure mode: real video from an unfamiliar source: A detector trained on one collection's real clips learns what those clips look like. Trained on GenVideo reals only, this system called about 95 % of Pexels stock footage and a third of phone-recorded clips fake. Training on part of a source fixes most of that source, but a real source that was never in training can still be flagged at very high rates, and re-encoding does not explain it. A high synthetic score on footage unlike the training reals (stock, drone, dashcam, broadcast, screen content) is weak evidence; calibrate on known-real clips from that domain first."
  },
  "trace": [
   "plan: policy=llm cm=on vlm=off",
-  "initial tools -> p=0.984",
-  "final p=0.984 calls=3 wall=0.0s"
+  "initial tools -> p=0.940",
+  "final p=0.940 calls=3 wall=0.0s"
  ],
  "tool_calls": 3,
  "wall_s": 0.0,

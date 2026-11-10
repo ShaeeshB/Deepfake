@@ -1,0 +1,80 @@
+{
+ "verdict": "no strong evidence of full AI generation (not proof of authenticity)",
+ "probability": 0.1465,
+ "calibration": null,
+ "suspicious_ranges": [
+  {
+   "t0": 0.0,
+   "t1": 0.125,
+   "detail": "frame 0 P(synthetic)=0.240",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.125,
+   "t1": 1.25,
+   "detail": "frame 9 P(synthetic)=0.314",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.375,
+   "t1": 1.5,
+   "detail": "frame 11 P(synthetic)=0.521",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The calibrated fusion probability of full AI generation is 0.147.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "The ml_univfd detector assigns a synthetic probability of 0.786, with a confidence of 0.57.",
+   "evidence_ids": [
+    "ml_univfd#3"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "text": "The clip_univfd detector indicates a synthetic probability of 0.521 at frame 11, with a confidence of 0.98.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ],
+   "reason": "binding mismatch"
+  }
+ ],
+ "n_claims_raw": 3,
+ "unsupported_rate_before_guardrail": 0.3333333333333333,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.147",
+  "clip_univfd#1": "clip_univfd score=0.012 confidence=0.98; clip_univfd P(synthetic)=0.012; frame 11 P(synthetic)=0.521; frame 9 P(synthetic)=0.314; frame 0 P(synthetic)=0.240",
+  "synth_video#2": "synth_video score=0.099 confidence=0.80; synth_video P(synthetic)=0.099",
+  "ml_univfd#3": "ml_univfd score=0.786 confidence=0.57; ml_univfd P(synthetic)=0.786",
+  "ml_head#4": "ml_head score=0.004 confidence=0.99; ml_head P(synthetic)=0.004",
+  "temporal#5": "temporal score=0.395 confidence=0.21; temporal P(synthetic)=0.395",
+  "frequency#6": "frequency score=0.331 confidence=0.34; frequency P(synthetic)=0.331",
+  "temporal_head#7": "temporal_head score=0.005 confidence=0.99; temporal_head P(synthetic)=0.005",
+  "tool-ml-head": "Tool: multi-layer temporal head: The multi-layer head (ml_head) is the small frame-sequence transformer applied to the intermediate-layer CLIP features. In our leave-one-generator-out evaluation it has the best single-tool accuracy at the 0.5 threshold. Its errors are correlated with the other CLIP-based tools, so agreement among them is not independent evidence.",
+  "tool-temporal-head": "Tool: temporal head: The temporal head is a small transformer over the sequence of 16 frame embeddings. It sees ordering and consistency over time, which summary statistics discard. Its score is highly correlated with the synthetic-video detector, so agreement between them is weaker evidence than it looks.",
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.370",
+  "act: run_tool:ml_head (ml_univfd already has a high score (0.79), suggesting strong evidence of AI generation. Running ml_head will provide a\u4e13\u9879)",
+  "act: run_tool:temporal (temporal analysis can reveal motion inconsistencies common in AI-generated videos, and it is low-cost and likely to add\u5224)",
+  "act: run_tool:frequency (Frequency analysis is low-cost and can detect synthetic patterns in video textures that other tools miss, providing new,)",
+  "act: run_tool:temporal_head (The temporal tool scored 0.40, indicating strong temporal inconsistencies; extending analysis with temporal_head (a more)",
+  "act: query_kb (The ml_univfd score of 0.79 is high and suggests strong AI-generated content, but the overall fused probability is low ()",
+  "act: second_window (The ml_univfd score of 0.79 is high and suggests strong AI-generated content, while other tools are inconsistent. A new,)",
+  "next window unavailable (clip too short)",
+  "act: finish (The fused probability of 0.147 is low, and the tool scores show weak support for AI generation (only ml_univfd and synth)",
+  "final p=0.147 calls=8 wall=12.3s"
+ ],
+ "tool_calls": 8,
+ "wall_s": 12.3,
+ "truth": 1,
+ "generator": "Latte"
+}

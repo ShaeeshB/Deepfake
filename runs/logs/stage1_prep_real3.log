@@ -1,0 +1,13 @@
+1818 readable of 1818
+source_dataset  split
+charades        test2    221
+                train    179
+dashcam         test2     66
+                train     62
+davis           test2     38
+                train     52
+epic            test2    307
+                train    293
+mixkit          test2    310
+                train    290
+dtype: int64

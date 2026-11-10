@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5230.89it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dense {'hit@3': 0.693, 'precision@3': 0.295, 'coverage@3': 0.144, 'distinct_hit@3': 0.905, 'distinct_precision@3': 0.326}
+bm25 {'hit@3': 1.0, 'precision@3': 0.986, 'coverage@3': 0.482, 'distinct_hit@3': 1.0, 'distinct_precision@3': 0.919}
+hybrid {'hit@3': 0.996, 'precision@3': 0.637, 'coverage@3': 0.314, 'distinct_hit@3': 0.982, 'distinct_precision@3': 0.667}

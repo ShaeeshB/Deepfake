@@ -1,47 +1,48 @@
 {
  "verdict": "likely fully AI-generated",
- "probability": 0.9868,
+ "probability": 0.9661,
+ "calibration": null,
  "suspicious_ranges": [
+  {
+   "t0": 0.0,
+   "t1": 0.125,
+   "detail": "frame 0 P(synthetic)=0.991",
+   "evidence_id": "clip_univfd#1"
+  },
   {
    "t0": 0.125,
    "t1": 0.25,
-   "detail": "frame 1 P(synthetic)=0.991",
+   "detail": "frame 1 P(synthetic)=0.994",
    "evidence_id": "clip_univfd#1"
   },
   {
-   "t0": 0.625,
-   "t1": 0.75,
-   "detail": "frame 5 P(synthetic)=0.987",
-   "evidence_id": "clip_univfd#1"
-  },
-  {
-   "t0": 1.75,
-   "t1": 1.875,
-   "detail": "frame 14 P(synthetic)=0.981",
+   "t0": 0.75,
+   "t1": 0.875,
+   "detail": "frame 6 P(synthetic)=0.992",
    "evidence_id": "clip_univfd#1"
   }
  ],
  "claims": [
   {
-   "text": "The calibrated fusion probability of full AI generation is 0.987.",
+   "text": "The calibrated fusion probability of full AI generation is 0.966.",
    "evidence_ids": [
     "fusion#1"
    ]
   },
   {
-   "text": "Frame 1 has a synthetic probability of 0.991 according to clip_univfd.",
+   "text": "Frame 1, frame 6, and frame 0 have a synthetic probability of 0.994, 0.992, and 0.991 respectively, indicating high likelihood of synthetic origin.",
    "evidence_ids": [
     "clip_univfd#1"
    ]
   },
   {
-   "text": "The synth_video detector assigns a synthetic probability of 0.947.",
+   "text": "The synth_video score is 0.899 with a confidence of 0.80, indicating a strong detection of synthetic content.",
    "evidence_ids": [
     "synth_video#2"
    ]
   },
   {
-   "text": "The ml_univfd detector reports a synthetic probability of 0.966.",
+   "text": "The ml_univfd score is 0.886 with a confidence of 0.77, indicating a high probability of synthetic generation.",
    "evidence_ids": [
     "ml_univfd#3"
    ]
@@ -51,18 +52,18 @@
  "n_claims_raw": 4,
  "unsupported_rate_before_guardrail": 0.0,
  "evidence": {
-  "fusion#1": "calibrated fusion probability of full AI generation = 0.987",
-  "clip_univfd#1": "clip_univfd score=0.952 confidence=0.90; clip_univfd P(synthetic)=0.952; frame 1 P(synthetic)=0.991; frame 5 P(synthetic)=0.987; frame 14 P(synthetic)=0.981",
-  "synth_video#2": "synth_video score=0.947 confidence=0.89; synth_video P(synthetic)=0.947",
-  "ml_univfd#3": "ml_univfd score=0.966 confidence=0.93; ml_univfd P(synthetic)=0.966",
-  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.966",
+  "clip_univfd#1": "clip_univfd score=0.954 confidence=0.91; clip_univfd P(synthetic)=0.954; frame 1 P(synthetic)=0.994; frame 6 P(synthetic)=0.992; frame 0 P(synthetic)=0.991",
+  "synth_video#2": "synth_video score=0.899 confidence=0.80; synth_video P(synthetic)=0.899",
+  "ml_univfd#3": "ml_univfd score=0.886 confidence=0.77; ml_univfd P(synthetic)=0.886",
   "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage.",
   "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity."
  },
  "trace": [
   "plan: policy=llm cm=on vlm=off",
-  "initial tools -> p=0.987",
-  "final p=0.987 calls=3 wall=0.0s"
+  "initial tools -> p=0.966",
+  "final p=0.966 calls=3 wall=0.0s"
  ],
  "tool_calls": 3,
  "wall_s": 0.0,

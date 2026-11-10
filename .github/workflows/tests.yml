@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: System packages (ffmpeg is used by the ingestion tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Python packages (CPU-only torch; no model weights, GPU or datasets are needed by the tests)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[api,dev]"
+      - name: Run tests
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the CPU image
+        run: docker build -t deepfake:ci .
+      - name: Smoke test (CLI entry point and API health; no model weights in CI)
+        run: |
+          docker run --rm deepfake:ci --help
+          docker run -d --name api -p 8000:8000 deepfake:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/v1/health && break; sleep 2; done
+          curl -fsS localhost:8000/v1/health
+          docker rm -f api

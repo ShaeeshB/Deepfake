@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11113.03it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  tools_only_2win 0/200  0s
+  tools_only_2win 100/200  1s
+tools_only_2win  AUC 0.980 [0.961,0.993]  bal.acc 0.900  TPR 0.830 TNR 0.970  calls 9.6  esc 0.00  0.01s/video
+  scripted_agent 0/200  0s
+  scripted_agent 100/200  1s
+scripted_agent   AUC 0.981 [0.965,0.993]  bal.acc 0.900  TPR 0.830 TNR 0.970  calls 3.7  esc 0.14  0.02s/video
+  full_agent 0/200  0s
+  full_agent 100/200  261s
+full_agent       AUC 0.980 [0.964,0.992]  bal.acc 0.900  TPR 0.830 TNR 0.970  calls 3.8  esc 0.14  1.59s/video

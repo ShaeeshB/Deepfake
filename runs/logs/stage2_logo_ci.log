@@ -1,0 +1,17 @@
+DynamicCrafter bal  99.1 ± 0.1  95% CI [98.7, 99.5]  AUC 0.999
+HunyuanVideo   bal  96.9 ± 0.2  95% CI [96.6, 97.8]  AUC 0.997
+Kling          bal  97.8 ± 0.3  95% CI [97.1, 98.9]  AUC 0.998
+Latte          bal  69.9 ± 1.2  95% CI [67.6, 71.6]  AUC 0.964
+ModelScope     bal  99.1 ± 0.1  95% CI [98.7, 99.4]  AUC 0.999
+OpenSora       bal  98.2 ± 0.1  95% CI [97.6, 98.9]  AUC 0.997
+Pika           bal  98.2 ± 0.1  95% CI [97.5, 98.8]  AUC 0.998
+SEINE          bal  99.0 ± 0.1  95% CI [98.7, 99.5]  AUC 0.999
+SVD            bal  99.1 ± 0.0  95% CI [98.8, 99.5]  AUC 0.999
+Sora2          bal  97.7 ± 0.3  95% CI [96.4, 98.5]  AUC 0.997
+Veo3           bal  99.3 ± 0.0  95% CI [98.8, 99.5]  AUC 1.000
+VideoCrafter   bal  99.2 ± 0.0  95% CI [98.7, 99.4]  AUC 0.999
+Wan2           bal  98.8 ± 0.2  95% CI [98.0, 99.3]  AUC 0.999
+ZeroScope      bal  98.9 ± 0.2  95% CI [98.6, 99.4]  AUC 0.999
+cog            bal  94.2 ± 0.3  95% CI [93.1, 95.5]  AUC 0.994
+st2v           bal  99.1 ± 0.0  95% CI [98.8, 99.5]  AUC 0.999
+macro bal.acc 96.5 ± 0.09 over 3 seeds

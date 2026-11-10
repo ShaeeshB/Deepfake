@@ -1,6 +1,7 @@
 {
  "verdict": "likely fully AI-generated",
- "probability": 0.7709,
+ "probability": 0.8929,
+ "calibration": null,
  "suspicious_ranges": [
   {
    "t0": 1.5,
@@ -11,58 +12,60 @@
   {
    "t0": 1.75,
    "t1": 1.875,
-   "detail": "frame 14 P(synthetic)=0.986",
+   "detail": "frame 14 P(synthetic)=0.996",
    "evidence_id": "clip_univfd#1"
   },
   {
    "t0": 1.875,
    "t1": 2.0,
-   "detail": "frame 15 P(synthetic)=0.982",
+   "detail": "frame 15 P(synthetic)=0.989",
    "evidence_id": "clip_univfd#1"
   }
  ],
  "claims": [
   {
-   "text": "The calibrated fusion probability of full AI generation is 0.771.",
+   "text": "The calibrated fusion probability of full AI generation is 0.893.",
    "evidence_ids": [
     "fusion#1"
    ]
   },
   {
-   "text": "Frame 12 has a synthetic probability of 0.995, frame 14 has a synthetic probability of 0.986, and frame 15 has a synthetic probability of 0.982.",
+   "text": "Frame 14 has a synthetic probability of 0.996 according to the clip_univfd analysis.",
    "evidence_ids": [
     "clip_univfd#1"
    ]
   },
   {
-   "text": "The synth_video detector assigns a synthetic probability of 0.513 with a confidence of 0.03.",
-   "evidence_ids": [
-    "synth_video#2"
-   ]
-  },
-  {
-   "text": "The ml_univfd detector assigns a synthetic probability of 0.607 with a confidence of 0.21.",
+   "text": "The ml_univfd model assigns a synthetic probability of 0.907 to the video.",
    "evidence_ids": [
     "ml_univfd#3"
    ]
   }
  ],
- "dropped_claims": [],
+ "dropped_claims": [
+  {
+   "text": "The clip_univfd analysis indicates a synthetic probability of 0.857 for the entire video.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ],
+   "reason": "overgeneralisation"
+  }
+ ],
  "n_claims_raw": 4,
- "unsupported_rate_before_guardrail": 0.0,
+ "unsupported_rate_before_guardrail": 0.25,
  "evidence": {
-  "fusion#1": "calibrated fusion probability of full AI generation = 0.771",
-  "clip_univfd#1": "clip_univfd score=0.670 confidence=0.34; clip_univfd P(synthetic)=0.670; frame 12 P(synthetic)=0.995; frame 14 P(synthetic)=0.986; frame 15 P(synthetic)=0.982",
-  "synth_video#2": "synth_video score=0.513 confidence=0.03; synth_video P(synthetic)=0.513",
-  "ml_univfd#3": "ml_univfd score=0.607 confidence=0.21; ml_univfd P(synthetic)=0.607",
-  "tool-synth-video": "Tool: synthetic-video detector: The synthetic-video detector uses a gradient-boosted model over summary statistics of the 16 frame embeddings: the mean, the spread and the similarity between consecutive frames. It is the strongest single tool in our leave-one-generator-out evaluation.",
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.893",
+  "clip_univfd#1": "clip_univfd score=0.857 confidence=0.71; clip_univfd P(synthetic)=0.857; frame 14 P(synthetic)=0.996; frame 12 P(synthetic)=0.995; frame 15 P(synthetic)=0.989",
+  "synth_video#2": "synth_video score=0.652 confidence=0.30; synth_video P(synthetic)=0.652",
+  "ml_univfd#3": "ml_univfd score=0.907 confidence=0.81; ml_univfd P(synthetic)=0.907",
   "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
-  "fail-recompression": "Failure mode: recompression and resizing: Social-media recompression, downscaling and cropping reduce many artifacts. Scores from detectors trained on clean files can drift toward the real class after heavy compression. Report robustness separately and treat borderline scores on recompressed media with extra caution."
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage.",
+  "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity."
  },
  "trace": [
   "plan: policy=llm cm=on vlm=off",
-  "initial tools -> p=0.771",
-  "final p=0.771 calls=3 wall=0.0s"
+  "initial tools -> p=0.893",
+  "final p=0.893 calls=3 wall=0.0s"
  ],
  "tool_calls": 3,
  "wall_s": 0.0,

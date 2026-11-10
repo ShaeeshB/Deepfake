@@ -1,0 +1,52 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+epic 0 / 600
+epic 50 / 600
+epic 100 / 600
+epic 150 / 600
+epic 200 / 600
+epic 250 / 600
+epic 300 / 600
+epic 350 / 600
+epic 400 / 600
+epic 450 / 600
+epic 500 / 600
+epic 550 / 600
+done epic 600
+charades 0 / 400
+charades 50 / 400
+charades 100 / 400
+charades 150 / 400
+charades 200 / 400
+charades 250 / 400
+charades 300 / 400
+charades 350 / 400
+done charades 400
+mixkit 0 / 600
+Error while downloading from https://huggingface.co/datasets/FastVideo/Mixkit-Src/resolve/main/Car/mixkit-panoramic-aerial-view-to-a-sunny-city-49866_clip_1.mp4: The read operation timed out
+Trying to resume download...
+mixkit 50 / 600
+mixkit 100 / 600
+mixkit 150 / 600
+mixkit 200 / 600
+mixkit 250 / 600
+mixkit 300 / 600
+mixkit 350 / 600
+mixkit 400 / 600
+mixkit 450 / 600
+mixkit 500 / 600
+mixkit 550 / 600
+done mixkit 600
+dashcam 0 / 128
+dashcam 50 / 128
+dashcam 100 / 128
+done dashcam 128
+davis 0 / 90
+davis 50 / 90
+done davis 90
+source
+charades    400
+dashcam     128
+davis        90
+epic        600
+mixkit      600
+dtype: int64

@@ -1,11 +1,12 @@
 {
  "verdict": "no strong evidence of full AI generation (not proof of authenticity)",
  "probability": 0.0016,
+ "calibration": null,
  "suspicious_ranges": [
   {
-   "t0": 0.5,
-   "t1": 0.625,
-   "detail": "frame 4 P(synthetic)=0.000",
+   "t0": 0.375,
+   "t1": 0.5,
+   "detail": "frame 3 P(synthetic)=0.000",
    "evidence_id": "clip_univfd#1"
   },
   {
@@ -23,37 +24,43 @@
  ],
  "claims": [
   {
-   "text": "The calibrated fusion probability of full AI generation is 0.002.",
+   "text": "The calibrated fusion probability of full AI generation is 0.002, as indicated by fusion#1.",
    "evidence_ids": [
     "fusion#1"
    ]
   },
   {
-   "text": "The synth_video detector assigns a synthetic probability of 0.002 with full confidence.",
+   "text": "The synth_video score is 0.002 with P(synthetic) of 0.002, as stated in synth_video#2.",
    "evidence_ids": [
     "synth_video#2"
+   ]
+  },
+  {
+   "text": "The ml_univfd score is 0.000 with 1.00 confidence and P(synthetic) of 0.000, as recorded in ml_univfd#3.",
+   "evidence_ids": [
+    "ml_univfd#3"
    ]
   }
  ],
  "dropped_claims": [
   {
-   "text": "The clip_univfd score is 0.000 with a synthetic probability of 0.000 across all frames evaluated.",
+   "text": "The clip_univfd score is 0.000 with 1.00 confidence and P(synthetic) of 0.000 across all frames, as reported in clip_univfd#1.",
    "evidence_ids": [
     "clip_univfd#1"
    ],
    "reason": "overgeneralisation"
   }
  ],
- "n_claims_raw": 3,
- "unsupported_rate_before_guardrail": 0.3333333333333333,
+ "n_claims_raw": 4,
+ "unsupported_rate_before_guardrail": 0.25,
  "evidence": {
   "fusion#1": "calibrated fusion probability of full AI generation = 0.002",
-  "clip_univfd#1": "clip_univfd score=0.000 confidence=1.00; clip_univfd P(synthetic)=0.000; frame 13 P(synthetic)=0.000; frame 12 P(synthetic)=0.000; frame 4 P(synthetic)=0.000",
+  "clip_univfd#1": "clip_univfd score=0.000 confidence=1.00; clip_univfd P(synthetic)=0.000; frame 13 P(synthetic)=0.000; frame 12 P(synthetic)=0.000; frame 3 P(synthetic)=0.000",
   "synth_video#2": "synth_video score=0.002 confidence=1.00; synth_video P(synthetic)=0.002",
   "ml_univfd#3": "ml_univfd score=0.000 confidence=1.00; ml_univfd P(synthetic)=0.000",
-  "fail-recompression": "Failure mode: recompression and resizing: Social-media recompression, downscaling and cropping reduce many artifacts. Scores from detectors trained on clean files can drift toward the real class after heavy compression. Report robustness separately and treat borderline scores on recompressed media with extra caution.",
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage.",
   "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
-  "fail-single-real-source": "Failure mode: a single real-video source: All real clips in our evaluation come from the GenVideo collection. A high score therefore shows separability from that source and does not prove that every kind of real video is classified correctly."
+  "tool-ml-head": "Tool: multi-layer temporal head: The multi-layer head (ml_head) is the small frame-sequence transformer applied to the intermediate-layer CLIP features. In our leave-one-generator-out evaluation it has the best single-tool accuracy at the 0.5 threshold. Its errors are correlated with the other CLIP-based tools, so agreement among them is not independent evidence."
  },
  "trace": [
   "plan: policy=llm cm=on vlm=off",

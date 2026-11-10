@@ -1,0 +1,11 @@
+GVB-Sora: 51 videos, using 51
+GVB-Kling: 269 videos, using 269
+GVB-Mora: 13853 videos, using 500
+ModelScope: 13499 videos, using 1000
+generator   split   
+GVB-Kling   ext_test    269
+GVB-Mora    ext_test    500
+GVB-Sora    ext_test     51
+ModelScope  ext_test    486
+            train       514
+dtype: int64

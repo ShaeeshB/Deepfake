@@ -1,0 +1,88 @@
+{
+ "verdict": "likely fully AI-generated",
+ "probability": 0.8545,
+ "calibration": null,
+ "suspicious_ranges": [
+  {
+   "t0": 1.375,
+   "t1": 1.5,
+   "detail": "frame 11 P(synthetic)=0.995",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.75,
+   "t1": 1.875,
+   "detail": "frame 14 P(synthetic)=0.990",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.875,
+   "t1": 2.0,
+   "detail": "frame 15 P(synthetic)=0.999",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "text": "The calibrated fusion probability of full AI generation is 0.855.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "text": "The multi-layer CLIP probe (ml_univfd) assigns a P(synthetic) of 0.947.",
+   "evidence_ids": [
+    "ml_univfd#3"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "text": "Clip_univfd detects synthetic content with a P(synthetic) of 0.963 at frame 15, 0.995 at frame 11, and 0.990 at frame 14.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ],
+   "reason": "binding mismatch"
+  },
+  {
+   "text": "The temporal head detects synthetic content with a P(synthetic) of 0.769.",
+   "evidence_ids": [
+    "temporal_head#9"
+   ],
+   "reason": "binding mismatch"
+  }
+ ],
+ "n_claims_raw": 4,
+ "unsupported_rate_before_guardrail": 0.5,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.855",
+  "clip_univfd#1": "clip_univfd score=0.963 confidence=0.93; clip_univfd P(synthetic)=0.963; frame 15 P(synthetic)=0.999; frame 11 P(synthetic)=0.995; frame 14 P(synthetic)=0.990",
+  "synth_video#2": "synth_video score=0.382 confidence=0.24; synth_video P(synthetic)=0.382",
+  "ml_univfd#3": "ml_univfd score=0.947 confidence=0.89; ml_univfd P(synthetic)=0.947",
+  "temporal#4": "temporal score=0.623 confidence=0.25; temporal P(synthetic)=0.623",
+  "frequency#5": "frequency score=0.298 confidence=0.40; frequency P(synthetic)=0.298",
+  "ml_head#6": "ml_head score=0.959 confidence=0.92; ml_head P(synthetic)=0.959",
+  "clip_univfd#7": "clip_univfd score=0.267 confidence=0.47; clip_univfd P(synthetic)=0.267; frame 0 P(synthetic)=1.000; frame 1 P(synthetic)=0.993; frame 2 P(synthetic)=0.458",
+  "synth_video#8": "synth_video score=0.538 confidence=0.08; synth_video P(synthetic)=0.538",
+  "temporal_head#9": "temporal_head score=0.769 confidence=0.54; temporal_head P(synthetic)=0.769",
+  "tool-ml-head": "Tool: multi-layer temporal head: The multi-layer head (ml_head) is the small frame-sequence transformer applied to the intermediate-layer CLIP features. In our leave-one-generator-out evaluation it has the best single-tool accuracy at the 0.5 threshold. Its errors are correlated with the other CLIP-based tools, so agreement among them is not independent evidence.",
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage.",
+  "tool-temporal-head": "Tool: temporal head: The temporal head is a small transformer over the sequence of 16 frame embeddings. It sees ordering and consistency over time, which summary statistics discard. Its score is highly correlated with the synthetic-video detector, so agreement between them is weaker evidence than it looks."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.764",
+  "act: run_tool:temporal (Temporal analysis can reveal synthetic patterns in motion dynamics that are often missed by static or frequency-based he)",
+  "act: run_tool:frequency (Frequency analysis is low-cost and can detect synthetic patterns in video frames (e.g., unnatural textures or artifacts))",
+  "act: run_tool:ml_head (ml_head has high potential to resolve uncertainty in synthetic content detection, especially given the strong ml_univfd )",
+  "act: second_window (The high scores from clip_univfd, ml_univfd, and ml_head suggest strong AI-generated signatures; extending analysis to a)",
+  "act: query_kb (The fused probability is already high (0.85) with a narrow uncertainty band, suggesting strong evidence of AI generation)",
+  "act: run_tool:temporal_head (The temporal head tool provides complementary temporal coherence analysis, which can refine the fused probability by dis)",
+  "act: finish (The fused probability of 0.855 is already high, with a narrow uncertain band, indicating strong confidence in the AI-ged)",
+  "final p=0.855 calls=10 wall=11.2s"
+ ],
+ "tool_calls": 10,
+ "wall_s": 11.2,
+ "truth": 1,
+ "generator": "Veo3"
+}

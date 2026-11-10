@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{'id': 1, 'original_p': 0.1869, 'face_swapped_p': 0.3933}
+{'id': 2, 'original_p': 0.5085, 'face_swapped_p': 0.3541}
+{'id': 3, 'original_p': 0.3539, 'face_swapped_p': 0.951}
+{'id': 4, 'original_p': 0.1929, 'face_swapped_p': 0.0717}
+{'id': 5, 'original_p': 0.1762, 'face_swapped_p': 0.3274}

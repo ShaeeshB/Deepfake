@@ -13,7 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import CondPageBreak, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.results_final import LG, SP, R2, r2a_all, abl, rep
+from scripts.results_final import LG, SP, R2, r2a_all, abl, abl_llm, rep, faith3, vlm, rob, RETU, sc
 
 FD = Path("/usr/share/fonts/noto")
 for n, f in (("NS", "NotoSans-Regular"), ("NS-B", "NotoSans-Bold"), ("NS-I", "NotoSans-Italic"), ("NS-BI", "NotoSans-BoldItalic"), ("NM", "NotoSansMono-Regular")):
@@ -120,10 +120,10 @@ def d_agent():
 def d_rag():
     d = new(66)
     box(d, 0, 52, 40, 12, "Finding as text\n'high scores from X; p about  0.5'", WARM, size=6.6); arrow(d, 40, 58, 52, 62); arrow(d, 40, 58, 52, 50)
-    box(d, 52, 56, 58, 10, "Dense: bge-small embeddings in Qdrant", LIGHT, size=6.8, bold=False); box(d, 52, 44, 58, 10, "Keyword: BM25 over the 25 chunks", LIGHT, size=6.8, bold=False)
-    arrow(d, 110, 61, 122, 56); arrow(d, 110, 49, 122, 53); box(d, 122, 46, 52, 16, "Reciprocal-rank fusion\n(1 / (60 + rank))\ngives the top 3 chunks", MINT, size=6.8)
+    box(d, 52, 56, 58, 10, "Dense: bge-small in Qdrant (optional)", LIGHT, size=6.8, bold=False); box(d, 52, 44, 58, 10, "Keyword: BM25 over 28 chunks (default)", LIGHT, size=6.8, bold=False)
+    arrow(d, 110, 61, 122, 56); arrow(d, 110, 49, 122, 53); box(d, 122, 46, 52, 16, "Top 3 chunks (BM25);\nhybrid mode merges both\nby reciprocal-rank fusion", MINT, size=6.8)
     box(d, 0, 18, 40, 14, "Mean CLIP embedding\nof the clip", LIGHT, size=6.6); arrow(d, 40, 25, 52, 25)
-    box(d, 52, 14, 58, 22, "Case memory (Qdrant / matrix)\n6,257 mean embeddings of\ntraining-split fakes", LIGHT, size=6.8); arrow(d, 110, 25, 122, 25)
+    box(d, 52, 14, 58, 22, "Case memory (Qdrant / matrix)\n6,771 mean embeddings of\ntraining-split fakes", LIGHT, size=6.8); arrow(d, 110, 25, 122, 25)
     box(d, 122, 14, 52, 22, "max cosine similarity,\nan optional fusion feature\n(weight 0.81 on that scale)", MINT, size=6.8); return d
 
 
@@ -131,7 +131,7 @@ def d_report():
     d = new(70)
     box(d, 0, 52, 42, 14, "Evidence table\nfusion#1, tool ids, KB ids", LIGHT, size=6.8); arrow(d, 42, 59, 54, 59)
     box(d, 54, 52, 48, 14, "Qwen3-4B (JSON schema)\n3 to 5 claims + evidence ids", WARM, size=6.8); arrow(d, 102, 59, 114, 59)
-    box(d, 114, 38, 60, 28, "Guardrail, per claim:\n1 ids exist\n2 every decimal matches the cited evidence\n3 no 'all frames'-style wording\n4 'high'/'low' agrees with the numbers", MID, size=6.6)
+    box(d, 114, 38, 60, 28, "Guardrail, per claim (6 rules):\n1 ids exist  2 decimals match\n3 no 'all frames'  4 high/low agrees\n5 value bound to its own tool/frame\n6 no verdict words ('confirms')", MID, size=6.6)
     arrow(d, 144, 38, 144, 28, "pass"); arrow(d, 114, 46, 100, 30, "fail: dropped and counted", color=RED)
     box(d, 100, 14, 74, 14, "report.json  +  report.md", MINT, size=7.2)
     box(d, 0, 14, 80, 14, "Verdict + probability: a TEMPLATE filled\nfrom the fusion output (LLM cannot touch)", MINT, size=6.6); arrow(d, 80, 21, 100, 21)
@@ -140,7 +140,7 @@ def d_report():
 
 def d_train():
     d = new(62)
-    items = [(0, "data/manifest/\nsynthetic.csv\n17,323 clips"), (36, "Feature extraction\nCLIP · mid layers ·\nflow · spectrum (cached)"), (74, "Train + calibrate\nsystem2.py:\nout-of-fold fusion"), (112, "Deploy\nmodels/system2.joblib\ntools + 32 fusions + memory"), (146, "Evaluate\nablations, robustness,\nreports, figures")]
+    items = [(0, "data/manifest/\nsynthetic.csv\n20,961 clips"), (36, "Feature extraction\nCLIP · mid layers ·\nflow · spectrum (cached)"), (74, "Train + calibrate\nsystem2.py:\nout-of-fold fusion"), (112, "Deploy\nmodels/system2.joblib\ntools + 32 fusions + memory"), (146, "Evaluate\nablations, robustness,\nreports, figures")]
     ws = [32, 34, 34, 30, 28]
     for (x, t), w in zip(items, ws): box(d, x, 36, w, 20, t, MID if x in (74, 112) else LIGHT, size=6.5)
     for i in range(4): arrow(d, items[i][0] + ws[i], 46, items[i + 1][0], 46)
@@ -233,26 +233,30 @@ s += [P("5. The agent: controlling evidence gathering", "h1"), d_agent(), cap("F
 
 s += [P("6. Retrieval and case memory", "h1"), d_rag(), cap("Figure 5. Two retrieval components: a forensic knowledge base for explanations, and a case memory of known fakes for the fusion."),
       P("Knowledge base", "h2"),
-      P("Twenty-five hand-written chunks cover generator families, artifact types, the meaning and limits of each tool, failure modes and policy. A query is the agent's findings written as text (for example, 'high synthetic scores from "
-        "clip_univfd; fused probability near one half'). It is answered by two searches whose rankings are merged with reciprocal-rank fusion: dense embeddings (bge-small-en-v1.5 stored in an embedded Qdrant collection) and BM25 keyword scoring. "
+      P("Twenty-eight hand-written chunks cover generator families, artifact types, the meaning and limits of each tool, failure modes and policy. A query is the agent's findings written as text (for example, 'high synthetic scores from "
+        f"clip_univfd; fused probability near one half'). It is answered by BM25 keyword scoring by default; dense embeddings (bge-small-en-v1.5 in an embedded Qdrant collection) and a hybrid of both (reciprocal-rank fusion) are available. On the queries the agent actually issues, BM25 is the most precise ({RETU['bm25']['precision@3']:.2f} precision@3 against {RETU['hybrid']['precision@3']:.2f} hybrid and {RETU['dense']['precision@3']:.2f} dense). "
         "The top three chunks become citable evidence in the report. The agent can also request a query as an action; otherwise one is made automatically at the end."),
       P("Case memory", "h2"),
-      P("The mean CLIP embedding of every synthetic video in the training pool (6,257 vectors) is stored. For a new video, the maximum cosine similarity to any stored fake is computed and can be given to the fusion as an extra feature "
+      P("The mean CLIP embedding of every synthetic video in the training pool (6,771 vectors) is stored. For a new video, the maximum cosine similarity to any stored fake is computed and can be given to the fusion as an extra feature "
         "(a near-duplicate of a known fake scores high). The memory contains only training-split videos, never held-out generators or test data, to avoid leakage, and the fusion can run with or without it."),
       P("What is stored, and what is retrieved", "h2"),
-      table([["", "Content", "Size", "Used for"], ["Knowledge base", "Forensic text chunks with ids", "25 chunks", "Context for the agent and citations in the report"],
-             ["Case memory", "Mean CLIP embeddings of training fakes", "6,257 × 768", "Optional fusion feature"]], [30, 62, 28, 54]),
+      table([["", "Content", "Size", "Used for"], ["Knowledge base", "Forensic text chunks with ids", "28 chunks", "Context for the agent and citations in the report"],
+             ["Case memory", "Mean CLIP embeddings of training fakes", "6,771 × 768", "Optional fusion feature"]], [30, 62, 28, 54]),
       P("7. VLM inspector (experimental)", "h1"),
       P("A local vision-language model (Qwen2.5-VL-3B, 4-bit) looks at four keyframes (frames 0, 5, 10 and 15 of the window) and returns schema-constrained observations: a category "
         "(anatomy, text, lighting and shadows, physics and motion, texture and background, or none found), the frame, a short description and a confidence. It is designed as an <b>evidence-only</b> component: its output can be cited in a "
-        "report but is never an input to the fusion, and the agent can invoke it as an action. In evaluation it did not separate real from generated clips (AUC 0.07, inverted), so it is off by default and its notes should not be treated as reliable evidence.", "body"), PageBreak()]
+        "report but is never an input to the fusion, and the agent can invoke it as an action. In evaluation it did not separate real from generated clips (AUC " + f"{vlm['auc']:.2f}" + ", inverted), so it is off by default and its notes should not be treated as reliable evidence. "
+        "On a 6 GB GPU the image encoder's default warm-up does not fit next to the language model, so the warm-up is skipped and the image size capped (keyframes are 256×256).", "body"), PageBreak()]
 
 s += [P("8. Report generation and the guardrail", "h1"), d_report(), cap("Figure 6. The verdict is written by a template; the LLM only writes claims, and each claim is checked before it appears."),
       table([["Check", "Rule", "Failing claim"], ["1  Valid citation", "Every evidence id the claim cites must exist in this run (tool results, <font name='NM'>fusion#1</font>, retrieved chunk ids)", "Dropped: 'invalid citation'"],
              ["2  Numbers match", "Every decimal or percentage in the claim must equal a number in the cited evidence (tolerance 0.006)", "Dropped: 'number mismatch'"],
              ["3  No over-generalisation", "No universal wording such as 'all frames' or 'every frame', since the evidence lists only a few frames", "Dropped: 'overgeneralisation'"],
-             ["4  Qualifier agrees", "A claim that says 'high' must cite values of at least 0.6 somewhere; 'low' must cite a value of at most 0.4", "Dropped: 'qualifier mismatch'"]], [38, 100, 36]),
-      P(f"The rate of claims removed is recorded, so how often the LLM writes unsupported claims is measurable (deployed model, {rep['videos']} videos: {rep['raw']} claims, {rep['dropped_invalid_citation']} invalid citations, {rep['dropped_number']} number mismatches, {rep['dropped_overgeneralisation']} removed for over-generalisation). "
+             ["4  Qualifier agrees", "A claim that says 'high' must cite values of at least 0.6 somewhere; 'low' must cite a value of at most 0.4", "Dropped: 'qualifier mismatch'"],
+             ["5  Binding", "A value must be attributed to the tool, frame or field it belongs to in the cited evidence (no clip score presented as a frame value, no invented frames)", "Dropped: 'binding mismatch'"],
+             ["6  No verdict overreach", "No categorical verdict wording such as 'confirms' or 'proves' for a single tool score", "Dropped: 'verdict overreach'"]], [38, 100, 36]),
+      P(f"The rate of claims removed is recorded, so how often the LLM writes unsupported claims is measurable (deployed model, {rep['videos']} videos: {rep['raw']} claims, {rep['dropped_invalid_citation']} invalid citations, {rep['dropped_number']} number mismatches, {rep['dropped_overgeneralisation']} removed for over-generalisation, {rep['dropped_binding']} for binding, {rep['dropped_overreach']} for overreach). "
+        f"Hand labelling of a held-out sample shows what the rules miss: {faith3['new']['kept_unfaithful']} of {faith3['new']['kept']} kept claims were still unfaithful. "
         "Outputs are <font name='NM'>report.json</font> (verdict, probability, suspicious time ranges, kept and dropped claims, all evidence, the agent trace) and a readable <font name='NM'>report.md</font>.", "body"),
       P("Example of a rendered report (excerpt, from an earlier run)", "h2"),
       P("<b>Verdict:</b> likely fully AI-generated<br/><b>Calibrated probability:</b> 0.999<br/><i>The verdict and probability come from the calibrated fusion model, not from the language model.</i><br/>"
@@ -265,39 +269,41 @@ s += [CondPageBreak(60 * mm), P("9. Runtime and deployment", "h1"),
              ["Tool heads", "Logistic regression, LightGBM, small transformers", "CPU / GPU", "Tiny; scoring a clip takes milliseconds"], ["Agent and report LLM", "Qwen3-4B-Instruct-2507, Q4_K_M", "GPU via llama.cpp (CUDA)", "Greedy decoding (temperature 0, fixed seed), JSON-schema constrained"],
              ["VLM", "Qwen2.5-VL-3B Q4_K_M + vision projector", "GPU via llama.cpp", "Loaded only when requested; the LLM is unloaded first"], ["Retrieval", "bge-small-en-v1.5, BM25, embedded Qdrant", "CPU", "Index built in memory at start-up"]], [30, 52, 34, 58]),
       P("<b>GPU memory.</b> Only one local LLM sits in VRAM at a time: loading the vision model first unloads the text model, and vice versa, so everything fits in 6 GB. The CLIP model stays loaded alongside.", "body"),
-      P("<b>Measured timings</b> (RTX 3060 laptop GPU): the LLM agent about 1.7 s per video on cached features (0.03 s for the rule-based agent); a written report about 7.5 s; a complete command-line run on a new clip about 26 s, including loading all models; "
+      P("<b>Measured timings</b> (RTX 3060 laptop GPU): the LLM agent about " + f"{abl_llm['full_agent']['wall_s_per_video']:.1f}" + " s per video on cached features (" + f"{abl_llm['scripted_agent']['wall_s_per_video']:.2f}" + " s for the rule-based agent); a written report about " + f"{rep['mean_report_seconds']:.0f}" + " s; a complete command-line run on a new clip about 26 s, including loading all models; "
         "loading the 4B model takes about 3 s.", "body"),
       P("Interfaces", "h2"),
-      *BL(["<b>CLI:</b> <font name='NM'>python -m deepfake.cli analyze video.mp4 --policy llm</font> writes <font name='NM'>report.json</font> and <font name='NM'>report.md</font>; <font name='NM'>--policy run_all|scripted|llm</font>, <font name='NM'>--vlm</font>.",
-           "<b>Gradio demo:</b> <font name='NM'>python -m deepfake.cli demo</font>: upload a video, pick a policy, see the verdict, the report and the agent's steps."]),
+      *BL(["<b>CLI:</b> <font name='NM'>deepfake analyze video.mp4 --policy llm</font> writes <font name='NM'>report.json</font> and <font name='NM'>report.md</font>; <font name='NM'>--policy run_all|scripted|llm</font>, <font name='NM'>--vlm</font>, <font name='NM'>--calibration NAME</font>.",
+           "<b>Per-domain calibration:</b> <font name='NM'>deepfake calibrate clips/*.mp4 --name studio</font> fits a split-conformal threshold from at least 19 known-real clips of a domain; reports then show the domain-adjusted probability.",
+           "<b>HTTP API:</b> <font name='NM'>deepfake serve</font> starts a FastAPI job queue (POST /v1/jobs, GET /v1/jobs/{id}, GET /v1/health); a CPU Docker image wraps it.",
+           "<b>Gradio demo:</b> <font name='NM'>deepfake demo</font>: upload a video, pick a policy, see the verdict, the report and the agent's steps. <b>Model:</b> <font name='NM'>deepfake fetch-model</font> downloads the v1.0.0 release."]),
       P("Code map", "h2"),
       table([["Path", "Role"], ["deepfake/ingest/normalize.py", "Section 2: the shortcut-controlled frame extraction"], ["deepfake/tools/", "Section 3: features (clip.py, handcrafted.py), models (system2.py, temporal_head.py), inference (suite2.py), ToolResult (base.py)"],
              ["deepfake/agent/", "Section 5: graph.py (state machine), policy.py (LLM action choice), llm.py (local model loading)"], ["deepfake/rag/", "Section 6: kb.py (retrieval), case_memory.py"],
-             ["deepfake/vlm/inspector.py", "Section 7"], ["deepfake/report/generator.py", "Section 8: report writing and guardrail"], ["deepfake/eval/", "Metrics and the retrieval evaluation"], ["deepfake/cli.py, deepfake/ui/", "Interfaces"],
-             ["scripts/", "Feature extraction, training and evaluation scripts"], ["docs/kb/chunks.md", "The 25-chunk knowledge base"], ["models/system2.joblib", "Deployed tools, 32 fusion models and the case memory"]], [58, 116]), CondPageBreak(90 * mm)]
+             ["deepfake/vlm/inspector.py", "Section 7"], ["deepfake/report/generator.py", "Section 8: report writing and guardrail"], ["deepfake/eval/", "Metrics and the retrieval evaluation"], ["deepfake/cli.py, api.py, calibrate.py, ui/", "Interfaces and per-domain calibration"],
+             ["scripts/", "Feature extraction, training and evaluation scripts"], ["docs/kb/chunks.md", "The 28-chunk knowledge base"], ["models/system2.joblib", "Deployed tools, 32 fusion models and the case memory"]], [58, 116]), CondPageBreak(90 * mm)]
 
 s += [P("10. Training and evaluation architecture", "h1"), d_train(), cap("Figure 7. From the data manifest to the reported numbers."),
-      table([["Stage", "What happens"], ["Manifest", "17,323 clips with origin, generator and split: GenVideo, five modern generators, and 2,575 real clips from Pexels, HMDB51 and Something-Something v2 split into train / test2 halves; held-out generators and test2 are never in training"],
+      table([["Stage", "What happens"], ["Manifest", "20,961 clips with origin, generator and split: GenVideo, five modern generators, GenVidBench fakes (external test; ModelScope half in training), and 4,393 real clips from eight new sources split into train / test2 halves; held-out generators, test2 and ext_test are never in training"],
              ["Feature extraction", "The three extractors cache CLIP embeddings, multi-layer features and flow/spectrum statistics per clip and window, so training and evaluation never re-decode video"],
              ["Training", "Tools are trained on the pool plus deterministic augmented copies (recompression / resampling for half of GenVideo training clips, noise + H.264 for a further sixth); the fusion is fitted on out-of-fold scores (section 4); the system, 32 fusion models and the case memory are exported to one file"],
-             ["Protocol A", "Leave-one-generator-out: each of 15 generators is held out in turn, so every result is on a generator the tools never saw"],
+             ["Protocol A", "Leave-one-generator-out: each of 16 generators is held out in turn (3 seeds), so every result is on a generator the tools never saw"],
              ["Protocol B", "Four generators (Sora 2, Veo 3, Latte, Wan 2) are removed together, with 3 training seeds, a harder test with less modern training signal"],
-             ["Protocol C", "Leave-one-real-source-out: one new real source is removed from training, to measure false positives on a real source never seen"],
-             ["Evaluation", "Ablations (best single tool, all tools, extra window, case memory, scripted and LLM agents), robustness to 12 perturbations including 5 unseen codecs and filters, false-positive rates on held-out new-source reals, a re-encoding probe, shortcut baselines, report and retrieval checks"]], [34, 140]),
+             ["Protocol C", "Leave-one-real-source-out: each of eight real sources is removed from training in turn, to measure false positives on a real source never seen; the same models test per-domain calibration"],
+             ["Evaluation", "Ablations (best single tool, all tools, extra window, case memory, scripted and LLM agents), robustness to 12 perturbations including 5 unseen, a white-box attack, false-positive rates on held-out new-source reals, GenVidBench fakes, a re-encoding probe, shortcut baselines, hand-labelled report faithfulness and retrieval checks"]], [34, 140]),
       P("Nothing is tuned on held-out data: the decision threshold is fixed at 0.5, tools and fusion never see the held-out generators or the test-split real clips, and the case memory is built from the training pool only.", "body"),
       P("11. Design decisions and what each part measurably contributes", "h1"),
       table([["Component", "Why it is there", "Measured contribution"],
-             ["Normalised ingestion", "Raw metadata classifies perfectly; need results that reflect the pixels", "Essential: metadata-only AUC 1.000 on raw files; appearance-only AUC 0.80 after normalisation"],
+             ["Normalised ingestion", "Raw metadata classifies perfectly; need results that reflect the pixels", f"Essential: metadata-only AUC {sc['meta']['logo_macro_auc']:.3f} on raw files; appearance-only AUC {sc['lowlevel']['logo_macro_auc']:.2f} after normalisation"],
              ["Frozen CLIP + light heads", "Generalises across generators better than training a network from scratch; fits a 6 GB GPU", "Carries the result: AUC 0.97 to 0.99 alone on held-out generators"],
              ["Mid-layer CLIP features", "Final-layer features smooth away low-level traces", "Fusion AUC 0.987 to 0.991 on the stress test; LOGO balanced accuracy 96.6 to 97.3 %"],
-             ["Recompression + noise augmentation", "Fixed-threshold recall collapsed under heavy compression", "Recall at H.264 CRF 35: 46 % to 79 %; AUC 0.98 or above under 5 unseen perturbations"],
-             ["New real sources in training", "GenVideo-only training called 95 % of Pexels clips fake", f"New-source false positives {100 * r2a_all:.1f} % to {100 * R2['all']:.1f} %; does not transfer to a source left out"],
+             ["Recompression + noise augmentation", "Fixed-threshold recall collapsed under heavy compression", f"Recall at H.264 CRF 35: 46 % to {100 * rob['h264_crf35']['tpr']:.0f} %; AUC {min(v['auc'] for v in rob.values()):.3f} or above under all 12 perturbations; no protection against a white-box attack"],
+             ["Eight real sources in training", "GenVideo-only training called 95 % of Pexels clips fake", f"New-source false positives {100 * r2a_all:.1f} % to {100 * R2['all']:.1f} %; transfers partly to a source left out (Pexels unseen 53 %)"],
              ["Calibrated fusion", "One reproducible probability that the LLMs cannot change", f"Beats the best single tool by {100 * (abl['tools_only_2win']['bal_acc'] - abl['best_single']['bal_acc']):.1f} points of balanced accuracy (non-overlapping intervals)"],
              ["Agent", "Spend tool calls only when the first result is unclear", f"Within {100 * (abl['tools_only_2win']['bal_acc'] - abl['scripted_agent']['bal_acc']):.1f} point of running everything with {abl['scripted_agent']['mean_calls']:.1f} instead of {abl['tools_only_2win']['mean_calls']:.1f} calls"],
-             ["LLM planner (vs rules)", "Let a model choose the next check", "No accuracy gain over the scripted rules; about 50× slower"],
-             ["Knowledge base, case memory", "Ground explanations; match known fakes", "No measurable accuracy gain; supplies citable context for reports"],
-             ["VLM inspector", "Semantic cues (hands, text, shadows)", "Did not validate (AUC 0.07); evidence-only and off by default"],
-             ["Report guardrail", "Keep explanations tied to evidence", f"0 invalid citations or wrong numbers; {100 * rep['dropped_overgeneralisation'] / rep['raw']:.1f} % of claims removed for over-generalising"]], [38, 62, 74]),
+             ["LLM planner (vs rules)", "Let a model choose the next check", "No accuracy gain over the scripted rules; about 100× slower"],
+             ["Knowledge base, case memory", "Ground explanations; match known fakes", "No decision changed; BM25 supplies precise, citable context for reports"],
+             ["VLM inspector", "Semantic cues (hands, text, shadows)", f"Did not validate (AUC {vlm['auc']:.2f}, inverted); evidence-only and off by default"],
+             ["Report guardrail", "Keep explanations tied to evidence", f"0 invalid citations or wrong numbers; on held-out reports {100 * faith3['new']['kept_unfaithful_rate']:.1f} % of kept claims still unfaithful ({100 * faith3['old']['kept_unfaithful_rate']:.1f} % with the first four rules)"]], [38, 62, 74]),
       P("Glossary", "h2"),
       table([["Term", "Meaning"], ["Out-of-fold score", "A score produced by a model that was not trained on that example's generator"], ["Logit", "log(p / (1 − p)); the scale on which scores are averaged and fused"],
              ["Balanced accuracy", "Mean of fake recall and real recall"], ["AUC", "Chance that a random fake scores above a random real; ignores the threshold"], ["Leave-one-generator-out", "Train on all generators but one; test on the one left out"],

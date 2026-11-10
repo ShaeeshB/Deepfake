@@ -36,19 +36,29 @@ def lowlevel(p):
 
 
 if __name__ == "__main__":
-    df = pd.read_csv("data/manifest/synthetic.csv")
+    df = pd.read_csv("data/manifest/synthetic.csv"); cache = Path("data/features/shortcuts.npz")
+    old = np.load(cache) if cache.exists() else None; n0 = len(old["meta"]) if old is not None else 0     # resumable: only new rows
     with ProcessPoolExecutor(12) as ex:
-        M = np.array(list(ex.map(meta, df.path, chunksize=64)))
-        L = np.stack(list(ex.map(lowlevel, df.path, chunksize=16)))
-    np.savez("data/features/shortcuts.npz", meta=M, lowlevel=L)
+        Mn = np.array(list(ex.map(meta, df.path[n0:], chunksize=64))).reshape(-1, 6)
+        Ln = np.stack(list(ex.map(lowlevel, df.path[n0:], chunksize=16))) if len(df) > n0 else np.zeros((0, 16), np.float32)
+    M = np.concatenate([old["meta"], Mn]) if old is not None else Mn; L = np.concatenate([old["lowlevel"], Ln]) if old is not None else Ln
+    np.savez(cache, meta=M, lowlevel=L)
     y = df.label.values; gen = df.generator.values; sp = df.split.values
+    # same pools as scripts/system2.py: training reals include the new-source train halves; external (ext_test) clips never train
     real_test = np.where((y == 0) & (sp == "test"))[0]; real_pool = np.where((y == 0) & (sp == "train"))[0]
-    fakes = np.where((y == 1) & (sp != "test"))[0]
+    real_test2 = np.where((y == 0) & (sp == "test2"))[0]; src = df.source_dataset.values
+    fakes = np.where((y == 1) & ~np.isin(sp, ["test", "ext_test"]))[0]; out = {}
     for name, X in (("meta", M), ("lowlevel", L)):
-        aucs, bals = [], []
-        for g in sorted(set(gen[y == 1])):
+        aucs, bals, fpr2 = [], [], []
+        for g in sorted(set(gen[fakes])):
             tr = np.concatenate([fakes[gen[fakes] != g], real_pool]); held = np.concatenate([np.where(gen == g)[0], real_test])
             m = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=15, class_weight="balanced", verbose=-1, random_state=0).fit(X[tr], y[tr])
             p = m.predict_proba(X[held])[:, 1]; yy = y[held]
             aucs.append(roc_auc_score(yy, p)); bals.append(((p[yy == 1] >= .5).mean() + (p[yy == 0] < .5).mean()) / 2)
-        print(f"{name:9s} LOGO macro AUC {np.mean(aucs):.3f}  bal.acc {np.mean(bals):.3f}  (min gen AUC {np.min(aucs):.3f})", flush=True)
+            fpr2.append(m.predict_proba(X[real_test2])[:, 1] >= .5)
+        f2 = np.mean(fpr2, 0)                         # per-clip flag rate over the folds
+        out[name] = {"logo_macro_auc": float(np.mean(aucs)), "logo_macro_bal_acc": float(np.mean(bals)), "min_generator_auc": float(np.min(aucs)),
+                     "folds": len(aucs), "new_source_fpr": {s: float(f2[src[real_test2] == s].mean()) for s in np.unique(src[real_test2])}}
+        print(f"{name:9s} LOGO macro AUC {np.mean(aucs):.3f}  bal.acc {np.mean(bals):.3f}  (min gen AUC {np.min(aucs):.3f})  new-source FPR "
+              + " ".join(f"{k} {v*100:.0f}%" for k, v in out[name]["new_source_fpr"].items()), flush=True)
+    Path("runs/shortcut_checks.json").write_text(json.dumps(out, indent=1))

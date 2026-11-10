@@ -1,4 +1,9 @@
-"""Report evaluation (RQ4) for the improved system: Qwen3-4B on GPU writes cited reports; guardrail statistics."""
+"""Report evaluation (RQ4): Qwen3-4B on GPU writes cited reports for held-out clips; guardrail statistics.
+
+  python scripts/eval_reports2.py 30                         # original sample (seed 11) -> runs/reports2/, runs/report_eval2.json
+  python scripts/eval_reports2.py 30 21 runs/reports3        # a fresh sample that excludes the original clips, with new-source reals
+                                                             # -> runs/reports3/, runs/report_eval_reports3.json (held-out faithfulness test)
+"""
 import json, sys, time
 from pathlib import Path
 
@@ -12,10 +17,16 @@ from deepfake.tools.suite2 import Suite2
 from deepfake.tools.system2 import Data
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 30
+SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 11; OUT = Path(sys.argv[3] if len(sys.argv) > 3 else "runs/reports2")
 d = Data(); df = d.df; HELD = ["Sora2", "Veo3", "Latte", "Wan2"]; rng = np.random.default_rng(7)
 idx = np.concatenate([rng.choice(np.where(df.generator.values == g)[0], 25, replace=False) for g in HELD] +
                      [rng.choice(np.where((d.y == 0) & (d.sp == "test"))[0], 100, replace=False)])
 r2 = np.random.default_rng(11); sel = np.concatenate([r2.choice(idx[d.y[idx] == 1], N // 2, replace=False), r2.choice(idx[d.y[idx] == 0], N - N // 2, replace=False)])
+if SEED != 11:                      # fresh clips: held-out generators, GenVideo test reals and new-source test2 reals, none used before
+    r3 = np.random.default_rng(SEED); used = set(sel.tolist())
+    fakes = np.array([i for i in np.where(np.isin(df.generator.values, HELD))[0] if i not in used])
+    reals = np.array([i for i in np.where((d.y == 0) & np.isin(d.sp, ["test", "test2"]))[0] if i not in used])
+    sel = np.concatenate([r3.choice(fakes, N // 2, replace=False), r3.choice(reals, N - N // 2, replace=False)])
 
 
 def feats(i, k):
@@ -27,15 +38,18 @@ def feats(i, k):
 
 
 agent = Agent(Suite2(), "llm", use_cm=True, retriever=Retriever())
-out = Path("runs/reports2"); out.mkdir(parents=True, exist_ok=True)
-st = dict(videos=0, raw=0, kept=0, dropped=0, dropped_invalid_citation=0, dropped_number=0, dropped_overgeneralisation=0, no_claim_videos=0, llm_seconds=0.0)
+out = OUT; out.mkdir(parents=True, exist_ok=True)
+st = dict(videos=0, raw=0, kept=0, dropped=0, dropped_invalid_citation=0, dropped_number=0, dropped_overgeneralisation=0, dropped_qualifier=0,
+          dropped_binding=0, dropped_overreach=0, no_claim_videos=0, llm_seconds=0.0)
 for n, i in enumerate(sel):
     res = agent.analyze(df.path.iloc[i], cached=feats(i, 0), provider=lambda k, i=i: feats(i, k))
     t0 = time.time(); rep = generate(res); st["llm_seconds"] += time.time() - t0
     rep["truth"] = int(d.y[i]); rep["generator"] = df.generator.values[i]
     (out / f"{n:02d}.json").write_text(json.dumps(rep, indent=1, default=str)); (out / f"{n:02d}.md").write_text(to_markdown(rep))
     st["videos"] += 1; st["raw"] += rep["n_claims_raw"]; st["kept"] += len(rep["claims"]); st["dropped"] += len(rep["dropped_claims"]); st["no_claim_videos"] += int(not rep["claims"])
-    for c in rep["dropped_claims"]: st["dropped_" + {"invalid citation": "invalid_citation", "number mismatch": "number", "overgeneralisation": "overgeneralisation"}[c["reason"]]] += 1
+    for c in rep["dropped_claims"]:
+        st["dropped_" + {"invalid citation": "invalid_citation", "number mismatch": "number", "overgeneralisation": "overgeneralisation",
+                         "qualifier mismatch": "qualifier", "binding mismatch": "binding", "verdict overreach": "overreach"}[c["reason"]]] += 1
     print(n, f"p={rep['probability']:.2f} truth={rep['truth']} raw={rep['n_claims_raw']} kept={len(rep['claims'])} llm={time.time()-t0:.1f}s", flush=True)
 st["unsupported_rate_before_guardrail"] = st["dropped"] / max(st["raw"], 1); st["mean_report_seconds"] = st["llm_seconds"] / max(st["videos"], 1)
-Path("runs/report_eval2.json").write_text(json.dumps(st, indent=1)); print(json.dumps(st, indent=1))
+Path("runs/report_eval2.json" if SEED == 11 else f"runs/report_eval_{OUT.name}.json").write_text(json.dumps(st, indent=1)); print(json.dumps(st, indent=1))

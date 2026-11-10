@@ -7,7 +7,7 @@ We swap that history across classes and watch the deployed model's probability m
   real_native256   test reals re-encoded like Latte          (if FPR jumps: native-256 history looks *fake*)
   fake_native256   held-out Sora 2 / Veo 3 / Wan 2 re-encoded like Latte   (if recall drops: native-256 history looks *real*)
   latte_upscaled   Latte upscaled to 640x640 at 24 fps, ~real bitrate per pixel  (if recall rises: history explains the misses)
-  pexels_as_gv     Pexels reals (a non-GenVideo source, 96 % flagged fake) re-encoded like GenVideo reals: 640x360, 24 fps,
+  pexels_as_gv     held-out Pexels reals (test2; the other half is in training) re-encoded like GenVideo reals: 640x360, 24 fps,
                    CRF 28 (if FPR collapses: encoding / resolution history, not content, drives the false alarms)
   plus the unmodified controls. Only the four generators held out from the deployed model are used.
 
@@ -43,10 +43,8 @@ if __name__ == "__main__":
     latte = pick(df.generator == "Latte", n)
     plan = {"real": (reals, None), "real_native256": (reals, NATIVE256), "fake": (fakes, None), "fake_native256": (fakes, NATIVE256),
             "latte": (latte, None), "latte_upscaled": (latte, UPSCALE)}
-    px = pd.read_csv("data/manifest/real2.csv").query("source == 'pexels'").sort_values("order").head(n)
-    df = pd.concat([df, pd.DataFrame({"video_id": "pexels/" + px.path.str.split("/").str[-1], "path": px.path, "generator": "pexels_real", "label": 0})],
-                   ignore_index=True)
-    pix = np.arange(len(df) - len(px), len(df)); plan.update(pexels=(pix, None), pexels_as_gv=(pix, AS_GV))
+    pix = pick((df.source_dataset == "pexels") & (df.split == "test2"), n)       # held-out Pexels half: never trained on
+    plan.update(pexels=(pix, None), pexels_as_gv=(pix, AS_GV))
     ag = Agent(Suite2(), "run_all", use_cm=False, all_windows=True); rows, out = [], {}
     with tempfile.TemporaryDirectory(dir="/dev/shm") as td:
         for name, (idx, args) in plan.items():

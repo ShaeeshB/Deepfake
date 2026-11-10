@@ -1,13 +1,13 @@
 {
  "n": 30,
- "auc": 0.06666666666666667,
+ "auc": 0.14222222222222222,
  "auc_ci": [
-  0.0,
-  0.17647058823529413
+  0.033482142857142856,
+  0.2832543834841628
  ],
- "mean_obs_fake": 0.15,
- "mean_obs_real": 1.0,
- "mean_runtime_s": 34.33684983253479,
+ "mean_obs_fake": 0.26666666666666666,
+ "mean_obs_real": 0.95,
+ "mean_runtime_s": 5.2859195073445635,
  "rows": [
   {
    "i": 7311,
@@ -16,12 +16,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: the person is wearing a wetsuit. (conf 1.00)",
-    "anatomy: the person is wearing a wetsuit. (conf 1.00)",
-    "anatomy: the person is wearing a wetsuit. (conf 1.00)",
-    "anatomy: the person is wearing a wetsuit. (conf 1.00)"
+    "anatomy: the boat is not realistic. (conf 0.99)",
+    "anatomy: the boat is not realistic. (conf 0.99)",
+    "anatomy: the boat is not realistic. (conf 0.99)",
+    "anatomy: the boat is not realistic. (conf 0.99)"
    ],
-   "runtime_s": 39.024898529052734
+   "runtime_s": 5.796597003936768
   },
   {
    "i": 658,
@@ -30,12 +30,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)",
-    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)",
-    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)",
-    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)"
+    "anatomy: the woman's left hand is not visible in the frame. (conf 0.99)",
+    "anatomy: the woman's left hand is not visible in the frame. (conf 0.99)",
+    "anatomy: the woman's left hand is not visible in the frame. (conf 0.99)",
+    "anatomy: the woman's left hand is not visible in the frame. (conf 0.99)"
    ],
-   "runtime_s": 34.42944288253784
+   "runtime_s": 5.041408061981201
   },
   {
    "i": 12454,
@@ -44,16 +44,21 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 35.30888056755066
+   "runtime_s": 5.126270771026611
   },
   {
    "i": 13224,
    "label": 1,
    "generator": "Wan2",
-   "score": 0.0,
-   "n_obs": 0,
-   "obs": [],
-   "runtime_s": 34.94583320617676
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the lamp is on (conf 0.99)",
+    "anatomy: the lamp is on (conf 0.99)",
+    "anatomy: the lamp is on (conf 0.99)",
+    "anatomy: the lamp is on (conf 0.99)"
+   ],
+   "runtime_s": 3.9428091049194336
   },
   {
    "i": 12206,
@@ -62,7 +67,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 36.898783683776855
+   "runtime_s": 5.110199451446533
   },
   {
    "i": 12346,
@@ -71,7 +76,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 53.253662109375
+   "runtime_s": 5.150018692016602
   },
   {
    "i": 12234,
@@ -80,7 +85,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 36.58694505691528
+   "runtime_s": 5.198367595672607
   },
   {
    "i": 12972,
@@ -89,7 +94,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 36.656386375427246
+   "runtime_s": 3.665221691131592
   },
   {
    "i": 12376,
@@ -98,7 +103,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 34.43354535102844
+   "runtime_s": 5.372358560562134
   },
   {
    "i": 12433,
@@ -107,18 +112,21 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 30.832108736038208
+   "runtime_s": 5.359726667404175
   },
   {
    "i": 12984,
    "label": 1,
    "generator": "Wan2",
-   "score": 0.25,
-   "n_obs": 1,
+   "score": 1.0,
+   "n_obs": 4,
    "obs": [
-    "anatomy: the left side of the image is a test tube with a dark liquid, while the right side is a test tube with a light liquid. (conf 1.00)"
+    "anatomy: the liquid in the test tube is dark brown. (conf 1.00)",
+    "anatomy: the liquid in the test tube is dark brown. (conf 1.00)",
+    "anatomy: the liquid in the test tube is dark brown. (conf 1.00)",
+    "anatomy: the liquid in the test tube is dark brown. (conf 1.00)"
    ],
-   "runtime_s": 21.572602033615112
+   "runtime_s": 6.337873935699463
   },
   {
    "i": 4293,
@@ -127,7 +135,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 30.849597930908203
+   "runtime_s": 1.8957650661468506
   },
   {
    "i": 12379,
@@ -136,7 +144,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 32.506978034973145
+   "runtime_s": 5.492204427719116
   },
   {
    "i": 12250,
@@ -145,7 +153,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 36.36701440811157
+   "runtime_s": 5.592664480209351
   },
   {
    "i": 5242,
@@ -154,7 +162,7 @@
    "score": 0.0,
    "n_obs": 0,
    "obs": [],
-   "runtime_s": 35.617178440093994
+   "runtime_s": 5.497577428817749
   },
   {
    "i": 11130,
@@ -163,12 +171,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)",
-    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)",
-    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)",
-    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)"
+    "anatomy: the girl's hair is too short. (conf 1.00)",
+    "anatomy: the girl's hair is too short. (conf 1.00)",
+    "anatomy: the girl's hair is too short. (conf 1.00)",
+    "anatomy: the girl's hair is too short. (conf 1.00)"
    ],
-   "runtime_s": 34.65160536766052
+   "runtime_s": 6.444904565811157
   },
   {
    "i": 11042,
@@ -177,12 +185,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: hands playing the piano (conf 0.99)",
-    "anatomy: hands playing the piano (conf 0.99)",
-    "anatomy: hands playing the piano (conf 0.99)",
-    "anatomy: hands playing the piano (conf 0.99)"
+    "anatomy: normal human hand (conf 1.00)",
+    "anatomy: normal human hand (conf 1.00)",
+    "anatomy: normal human hand (conf 1.00)",
+    "anatomy: normal human hand (conf 1.00)"
    ],
-   "runtime_s": 30.350138664245605
+   "runtime_s": 4.044994831085205
   },
   {
    "i": 6519,
@@ -191,12 +199,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: the woman's body is not proportionate. (conf 1.00)",
-    "anatomy: the woman's body is not proportionate. (conf 1.00)",
-    "anatomy: the woman's body is not proportionate. (conf 1.00)",
-    "anatomy: the woman's body is not proportionate. (conf 1.00)"
+    "anatomy: the woman's body is not in proportion to the rest of the body. (conf 1.00)",
+    "anatomy: the woman's body is not in proportion to the rest of the body. (conf 1.00)",
+    "anatomy: the woman's body is not in proportion to the rest of the body. (conf 1.00)",
+    "anatomy: the woman's body is not in proportion to the rest of the body. (conf 1.00)"
    ],
-   "runtime_s": 37.21375298500061
+   "runtime_s": 7.188374042510986
   },
   {
    "i": 9598,
@@ -205,12 +213,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: normal human body. (conf 1.00)",
-    "anatomy: normal human body. (conf 1.00)",
-    "anatomy: normal human body. (conf 1.00)",
-    "anatomy: normal human body. (conf 1.00)"
+    "anatomy: normal human anatomy. (conf 1.00)",
+    "anatomy: normal human anatomy. (conf 1.00)",
+    "anatomy: normal human anatomy. (conf 1.00)",
+    "anatomy: normal human anatomy. (conf 1.00)"
    ],
-   "runtime_s": 35.61653208732605
+   "runtime_s": 5.59856915473938
   },
   {
    "i": 11241,
@@ -224,7 +232,7 @@
     "anatomy: the man's body is not in the correct position. (conf 1.00)",
     "anatomy: the man's body is not in the correct position. (conf 1.00)"
    ],
-   "runtime_s": 38.66159415245056
+   "runtime_s": 6.688462734222412
   },
   {
    "i": 6839,
@@ -238,7 +246,7 @@
     "anatomy: the man's right hand is not visible in the frame. (conf 0.99)",
     "anatomy: the man's right hand is not visible in the frame. (conf 0.99)"
    ],
-   "runtime_s": 33.445403814315796
+   "runtime_s": 5.492220401763916
   },
   {
    "i": 10222,
@@ -247,12 +255,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: the chicken's beak is too long and curved. (conf 0.99)",
-    "anatomy: the chicken's beak is too long and curved. (conf 0.99)",
-    "anatomy: the chicken's beak is too long and curved. (conf 0.99)",
-    "anatomy: the chicken's beak is too long and curved. (conf 0.99)"
+    "anatomy: The chicken's beak is not properly aligned with its mouth. (conf 0.95)",
+    "anatomy: The chicken's beak is not properly aligned with its mouth. (conf 0.95)",
+    "anatomy: The chicken's beak is not properly aligned with its mouth. (conf 0.95)",
+    "anatomy: The chicken's beak is not properly aligned with its mouth. (conf 0.95)"
    ],
-   "runtime_s": 33.29767632484436
+   "runtime_s": 5.4180748462677
   },
   {
    "i": 9092,
@@ -266,7 +274,7 @@
     "anatomy: the man's hair is neatly combed. (conf 0.99)",
     "anatomy: the man's hair is neatly combed. (conf 0.99)"
    ],
-   "runtime_s": 32.62554454803467
+   "runtime_s": 5.082753419876099
   },
   {
    "i": 4842,
@@ -280,7 +288,7 @@
     "anatomy: normal anatomy. (conf 1.00)",
     "anatomy: normal anatomy. (conf 1.00)"
    ],
-   "runtime_s": 34.99715185165405
+   "runtime_s": 5.4991841316223145
   },
   {
    "i": 3570,
@@ -289,12 +297,12 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: normal anatomy. (conf 1.00)",
-    "anatomy: normal anatomy. (conf 1.00)",
-    "anatomy: normal anatomy. (conf 1.00)",
-    "anatomy: normal anatomy. (conf 1.00)"
+    "anatomy: normal (conf 1.00)",
+    "anatomy: normal (conf 1.00)",
+    "anatomy: normal (conf 1.00)",
+    "anatomy: normal (conf 1.00)"
    ],
-   "runtime_s": 35.246636390686035
+   "runtime_s": 5.7651731967926025
   },
   {
    "i": 1312,
@@ -308,7 +316,7 @@
     "anatomy: The person's hair is neatly styled, and the facial features are clear. (conf 0.99)",
     "anatomy: The person's hair is neatly styled, and the facial features are clear. (conf 0.99)"
    ],
-   "runtime_s": 33.67453622817993
+   "runtime_s": 6.0317604541778564
   },
   {
    "i": 9630,
@@ -317,26 +325,23 @@
    "score": 1.0,
    "n_obs": 4,
    "obs": [
-    "anatomy: the arm is bent at the elbow. (conf 1.00)",
-    "anatomy: the arm is bent at the elbow. (conf 1.00)",
-    "anatomy: the arm is bent at the elbow. (conf 1.00)",
-    "anatomy: the arm is bent at the elbow. (conf 1.00)"
+    "anatomy: the hand is in front of the body. (conf 1.00)",
+    "anatomy: the hand is in front of the body. (conf 1.00)",
+    "anatomy: the hand is in front of the body. (conf 1.00)",
+    "anatomy: the hand is in front of the body. (conf 1.00)"
    ],
-   "runtime_s": 32.59343338012695
+   "runtime_s": 6.602556467056274
   },
   {
    "i": 3788,
    "label": 0,
    "generator": "real",
-   "score": 1.0,
-   "n_obs": 4,
+   "score": 0.25,
+   "n_obs": 1,
    "obs": [
-    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)",
-    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)",
-    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)",
-    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)"
+    "anatomy: the doll's body is not properly aligned with the table. (conf 0.99)"
    ],
-   "runtime_s": 29.149033784866333
+   "runtime_s": 2.0444540977478027
   },
   {
    "i": 10601,
@@ -350,7 +355,7 @@
     "anatomy: normal anatomy. (conf 1.00)",
     "anatomy: normal anatomy. (conf 1.00)"
    ],
-   "runtime_s": 29.99924373626709
+   "runtime_s": 5.910130739212036
   },
   {
    "i": 11534,
@@ -364,7 +369,7 @@
     "anatomy: The character's head is not properly aligned with the body. (conf 0.95)",
     "anatomy: The character's head is not properly aligned with the body. (conf 0.95)"
    ],
-   "runtime_s": 29.299354314804077
+   "runtime_s": 6.186909198760986
   }
  ]
 }

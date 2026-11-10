@@ -37,7 +37,8 @@ class Retriever:
     def sparse(self, query, k=10):
         return list(np.argsort(-self.bm25.get_scores(_tok(query)))[:k])
 
-    def search(self, query, k=3, mode="hybrid"):
+    def search(self, query, k=3, mode="bm25"):
+        """mode: bm25 (default: best on both the authored queries and the queries the agent issues, README §6.6), dense, hybrid (RRF)."""
         if mode == "dense": ranked = self.dense(query)
         elif mode == "bm25": ranked = self.sparse(query)
         else:

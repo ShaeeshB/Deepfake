@@ -37,6 +37,11 @@ class DS(Dataset):
         return torch.from_numpy(fr), torch.from_numpy(fr2), torch.from_numpy(t), torch.from_numpy(frequency_stats(fr)), n, n2
 
 
+def new_source_split(path):
+    """train / test2 assignment of a new-source real clip: MD5 of its path, even -> train (deterministic, about 50 / 50)."""
+    return "train" if int(hashlib.md5(str(path).encode()).hexdigest(), 16) % 2 == 0 else "test2"
+
+
 def append_rows():
     df = pd.read_csv(MAN)
     isnew = df.source_dataset.isin(["pexels", "hmdb51", "ssv2"]).values
@@ -45,7 +50,7 @@ def append_rows():
     sc = pd.read_csv("runs/real2_scores.csv")
     new = pd.DataFrame({"video_id": "r2/" + sc.source + "/" + sc.path.str.split("/").str[-1], "path": sc.path, "origin": "real", "label": 0,
                         "generator": "real", "source_dataset": sc.source,
-                        "split": ["train" if int(hashlib.md5(p.encode()).hexdigest(), 16) % 2 == 0 else "test2" for p in sc.path]})
+                        "split": [new_source_split(p) for p in sc.path]})
     n0 = len(df); df = pd.concat([df, new], ignore_index=True); df.to_csv(MAN, index=False)
     print(new.groupby(["source_dataset", "split"]).size()); return df, n0
 

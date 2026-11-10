@@ -1,0 +1,28 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(290), 'pexels': np.int64(317), 'ssv2': np.int64(506)} excluded []
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+  external fakes recall (fusion): GVB-Kling 86.2%  GVB-Mora 98.4%  GVB-Sora 90.2%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 0.5%  dashcam 0.0%  davis 15.8%  epic 0.0%  hmdb51 0.4%  mixkit 23.9%  pexels 20.5%  ssv2 2.0%  all 6.6%
+seed 0 (299s): fusion_all AUC 0.982 bal 0.868 tpr 0.745  fusion_v1tools AUC 0.980 bal 0.871 tpr 0.763  fusion_clip_ml AUC 0.982 bal 0.868 tpr 0.745  fusion_deployed AUC 0.982 bal 0.868 tpr 0.745  fusion_selected AUC 0.978 bal 0.860 tpr 0.733  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head
+  ablation clip_univfd: full AUC 0.963 bal 0.839 | no-aug AUC 0.958 bal 0.823 | w0-only AUC 0.961 bal 0.835
+  ablation synth_video: full AUC 0.971 bal 0.820 | no-aug AUC 0.969 bal 0.805 | w0-only AUC 0.967 bal 0.814
+  ablation ml_univfd: full AUC 0.927 bal 0.835 | no-aug AUC 0.916 bal 0.825 | w0-only AUC 0.927 bal 0.835
+  external fakes recall (fusion): GVB-Kling 86.6%  GVB-Mora 98.6%  GVB-Sora 90.2%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 0.9%  dashcam 1.5%  davis 21.1%  epic 0.0%  hmdb51 0.6%  mixkit 25.5%  pexels 20.9%  ssv2 1.6%  all 7.1%
+seed 1 (623s): fusion_all AUC 0.982 bal 0.868 tpr 0.745  fusion_v1tools AUC 0.980 bal 0.869 tpr 0.761  fusion_clip_ml AUC 0.982 bal 0.868 tpr 0.745  fusion_deployed AUC 0.982 bal 0.868 tpr 0.745  fusion_selected AUC 0.977 bal 0.866 tpr 0.740  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head
+  external fakes recall (fusion): GVB-Kling 86.6%  GVB-Mora 98.2%  GVB-Sora 90.2%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 0.9%  dashcam 0.0%  davis 18.4%  epic 0.0%  hmdb51 0.4%  mixkit 21.0%  pexels 18.6%  ssv2 2.0%  all 6.1%
+seed 2 (931s): fusion_all AUC 0.980 bal 0.858 tpr 0.728  fusion_v1tools AUC 0.979 bal 0.855 tpr 0.733  fusion_clip_ml AUC 0.980 bal 0.858 tpr 0.728  fusion_deployed AUC 0.980 bal 0.858 tpr 0.728  fusion_selected AUC 0.976 bal 0.852 tpr 0.719  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.963±0.000  bal.acc 0.839±0.000
+  synth_video     AUC 0.970±0.001  bal.acc 0.820±0.001
+  temporal_head   AUC 0.910±0.011  bal.acc 0.854±0.009
+  ml_univfd       AUC 0.927±0.000  bal.acc 0.835±0.000
+  ml_head         AUC 0.907±0.001  bal.acc 0.826±0.001
+  temporal        AUC 0.740±0.000  bal.acc 0.676±0.000
+  frequency       AUC 0.594±0.000  bal.acc 0.564±0.000
+  fusion_all      AUC 0.981±0.001  bal.acc 0.864±0.005
+  fusion_v1tools  AUC 0.980±0.001  bal.acc 0.865±0.007
+  fusion_clip_ml  AUC 0.981±0.001  bal.acc 0.864±0.005
+  fusion_deployed AUC 0.981±0.001  bal.acc 0.864±0.005
+  fusion_selected AUC 0.977±0.001  bal.acc 0.860±0.006

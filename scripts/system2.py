@@ -14,11 +14,17 @@ from sklearn.linear_model import LogisticRegression
 from deepfake.eval.metrics import bootstrap_ci, summary
 from deepfake.tools.system2 import ALL, BASE, CANDIDATES, OPTIONAL, V1_TOOLS, Data, Fitted, logit
 
+from deepfake.tools.fusion_select import select_subset as _select
+
 d = Data(); y, gen, sp = d.y, d.gen, d.sp; src = d.df.source_dataset.values
 EXCL = [x for x in os.environ.get("EXCLUDE_REAL_SOURCES", "").split(",") if x]   # leave-one-real-source-out: drop these from training
 real_test = np.where((y == 0) & (sp == "test"))[0]; real_pool = np.where((y == 0) & (sp == "train") & ~np.isin(src, EXCL))[0]
 real_test2 = np.where((y == 0) & (sp == "test2"))[0]          # held-out halves of the non-GenVideo real sources (never trained on)
-fake_pool = np.where((y == 1) & (sp != "test"))[0]
+EXCL_GEN = [x for x in os.environ.get("EXCLUDE_GENERATORS", "").split(",") if x]   # e.g. ModelScope, to measure what it adds
+TRAINABLE = (sp != "test") & (sp != "ext_test") & ~np.isin(gen, EXCL_GEN)       # ext_test = external benchmark clips, never trained on
+fake_pool = np.where((y == 1) & TRAINABLE)[0]
+ext_fake = np.where((y == 1) & (sp == "ext_test"))[0]          # GenVidBench (cross-dataset) fakes + the ModelScope test half
+EXTRA = np.concatenate([real_test2, ext_fake])                  # scored with every model alongside the held-out set
 print("windows", d.windows, "aug", d.aug, "train reals by source", dict(zip(*np.unique(src[real_pool], return_counts=True))), "excluded", EXCL, flush=True)
 
 
@@ -35,21 +41,8 @@ def oof_scores(tr, seed, tools):
 
 
 def select_subset(oof, tr):
-    """Pick the fusion tool subset (BASE + any OPTIONAL tools) by nested leave-generator-group-out CV on the training OOF scores:
-    fusion is refitted without fold k and scored on fold k, so neither held-out data nor in-sample fusion fit is used.
-    Criterion: mean balanced accuracy at 0.5 over the 4 folds; ties (within 0.1 point) go to the smaller subset."""
-    fold, yt = oof["fold"], y[tr]; res = {}
-    for r in range(len(OPTIONAL) + 1):
-        for opt in itertools.combinations(OPTIONAL, r):
-            tools = BASE + opt; F = np.stack([logit(oof[t]) for t in sorted(tools)], 1); ba = []
-            for k in range(4):
-                a, b = fold != k, fold == k
-                w = np.where(yt[a] == 1, 0.5 / (yt[a] == 1).mean(), 0.5 / (yt[a] == 0).mean())
-                p = LogisticRegression(C=1.0, max_iter=1000).fit(F[a], yt[a], sample_weight=w).predict_proba(F[b])[:, 1] >= 0.5
-                ba.append(0.5 * (p[yt[b] == 1].mean() + (~p[yt[b] == 0]).mean()))
-            res[tools] = float(np.mean(ba))
-    best = max(res.values())
-    return min((t for t in res if res[t] >= best - 0.001), key=len), res
+    """Nested-CV fusion tool selection on the training OOF scores (deepfake.tools.fusion_select)."""
+    return _select(oof, y[tr], oof["fold"], BASE, OPTIONAL)
 
 
 def fit_fusion(oof, tr, tools):
@@ -94,37 +87,55 @@ def run(tr, held, seed, extra=None):
 
 
 def real2_fpr(E, ix):
-    """False-positive rate at 0.5 on the held-out halves of the new real sources, per source, for the fusion variants."""
-    return {k: {s: float((E[k][src[ix] == s] >= 0.5).mean()) for s in np.unique(src[ix])} | {"all": float((E[k] >= 0.5).mean())}
+    """False-positive rate at 0.5 on the held-out halves of the new real sources, per source, for the fusion variants.
+    E / ix may also contain the external fakes (EXTRA); only the real rows are used here."""
+    r = y[ix] == 0
+    return {k: {s: float((E[k][r & (src[ix] == s)] >= 0.5).mean()) for s in np.unique(src[ix][r])} | {"all": float((E[k][r] >= 0.5).mean())}
             for k in list(SUBSETS) + ["fusion_selected"]}
+
+
+def ext_tpr(E, ix):
+    """Recall at 0.5 on the external / cross-dataset fakes, per generator, for the deployed fusion and the best single tool."""
+    f = y[ix] == 1
+    return {k: {g: float((E[k][f & (gen[ix] == g)] >= 0.5).mean()) for g in np.unique(gen[ix][f])} for k in ("fusion_all", "synth_video")} if f.any() else {}
+
+
+def save_scores(path, held, S, extra=None, E=None):
+    np.savez(path, held=held, **{f"S_{k}": v for k, v in S.items() if isinstance(v, np.ndarray)},
+             **({"extra": extra, **{f"E_{k}": v for k, v in E.items()}} if E is not None else {}))
 
 
 if __name__ == "__main__":
     mode = sys.argv[1]; t0 = time.time()
+    print("external test fakes:", dict(zip(*np.unique(gen[ext_fake], return_counts=True))) if len(ext_fake) else "none", "| excluded generators:", EXCL_GEN, flush=True)
     if mode == "logo":
-        res = {}
-        for g in sorted(set(gen[y == 1])):
+        res = {}; seed = int(os.environ.get("LOGO_SEED", "0")); tag = os.environ.get("TAG", ""); scores = {}
+        for g in sorted(set(gen[fake_pool])):                       # generators with training rows (external-only ones are not folds)
             tr = np.concatenate([fake_pool[gen[fake_pool] != g], real_pool]); held = np.concatenate([np.where(gen == g)[0], real_test])
-            _, _, S = run(tr, held, 0, real_test2); yh = y[held]
+            _, _, S = run(tr, held, seed, EXTRA); yh = y[held]
             E = S.pop("extra", None); sel = S.pop("selected_tools"); res[g] = {k: summary(yh, v) for k, v in S.items()}; res[g]["selected_tools"] = list(sel)
-            if E is not None: res[g]["real2_fpr"] = real2_fpr(E, real_test2)
+            if E is not None: res[g]["real2_fpr"] = real2_fpr(E, EXTRA); res[g]["ext_tpr"] = ext_tpr(E, EXTRA)
+            scores[g] = (held, S["fusion_all"])
+            np.savez(f"runs/logo2_scores{tag}_seed{seed}.npz", **{f"held_{k}": v[0] for k, v in scores.items()}, **{f"p_{k}": v[1] for k, v in scores.items()})
             r = res[g]["fusion_all"]
             print(f"{g:13s} fusion_all AUC {r['auc']:.3f} TPR {r['tpr']:.3f} TNR {r['tnr']:.3f} bal {r['bal_acc']:.3f} | v1tools bal {res[g]['fusion_v1tools']['bal_acc']:.3f} | {time.time()-t0:.0f}s", flush=True)
-            Path("runs/logo2_results.json").write_text(json.dumps(res, indent=1))
+            Path(f"runs/logo2_results{tag}.json" if tag or seed else "runs/logo2_results.json").write_text(json.dumps(res, indent=1))
         print("\nMEAN over generators (macro):")
         for k in list(CANDIDATES) + list(SUBSETS) + ["fusion_selected"]:
             m = {q: np.mean([res[g][k][q] for g in res]) for q in ("auc", "tpr", "tnr", "bal_acc", "ece")}
             print(f"  {k:15s} AUC {m['auc']:.3f}  TPR {m['tpr']:.3f}  TNR {m['tnr']:.3f}  bal.acc {m['bal_acc']:.3f}  ECE {m['ece']:.3f}")
     else:
         HELD = ["Sora2", "Veo3", "Latte", "Wan2"]
-        tr = np.concatenate([np.where((y == 1) & (sp != "test") & ~np.isin(gen, HELD))[0], real_pool])
+        tr = np.concatenate([np.where((y == 1) & TRAINABLE & ~np.isin(gen, HELD))[0], real_pool])
         held = np.concatenate([np.where(np.isin(gen, HELD))[0], real_test]); yh = y[held]; out = {}
         import os
         for seed in [int(x) for x in os.environ.get("SEEDS", "0,1,2").split(",")]:
-            models, oof, S = run(tr, held, seed, real_test2); sel = S.pop("selected_tools"); E = S.pop("extra", None)
+            models, oof, S = run(tr, held, seed, EXTRA); sel = S.pop("selected_tools"); E = S.pop("extra", None)
             out[seed] = {k: summary(yh, v) for k, v in S.items()}; out[seed]["selected_tools"] = list(sel)
+            save_scores(f"runs/system2_scores{os.environ.get('TAG', '')}_seed{seed}.npz", held, S, EXTRA, E)
             if E is not None:
-                out[seed]["real2_fpr"] = real2_fpr(E, real_test2)
+                out[seed]["real2_fpr"] = real2_fpr(E, EXTRA); out[seed]["ext_tpr"] = ext_tpr(E, EXTRA)
+                if out[seed]["ext_tpr"]: print("  external fakes recall (fusion): " + "  ".join(f"{g} {v*100:.1f}%" for g, v in out[seed]["ext_tpr"]["fusion_all"].items()), flush=True)
                 print(f"  new-source test reals FPR (deployed fusion): " + "  ".join(f"{k} {v*100:.1f}%" for k, v in out[seed]["real2_fpr"]["fusion_deployed"].items()), flush=True)
             for k in list(SUBSETS) + ["fusion_selected"]: out[seed][k]["auc_ci"] = bootstrap_ci(yh, S[k])
             print(f"seed {seed} ({time.time()-t0:.0f}s): " + "  ".join(f"{k} AUC {out[seed][k]['auc']:.3f} bal {out[seed][k]['bal_acc']:.3f} tpr {out[seed][k]['tpr']:.3f}" for k in list(SUBSETS) + ["fusion_selected"]) + f"  selected={'+'.join(sel)}", flush=True)

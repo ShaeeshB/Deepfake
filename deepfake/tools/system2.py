@@ -32,6 +32,21 @@ def _l2(x):
     x = x.astype(np.float32); return x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-8)
 
 
+def _cached(root, name, sources, shape, fill):
+    """Normalised feature bank as a read-only memory map, built once into data/features/cache/<name>-<key>.npy.
+    The key hashes the source chunk files (name, size, mtime) and the shape, so appending data rebuilds it. Memory-mapped banks
+    live in the reclaimable page cache instead of anonymous memory: on 15 GB with ~21k clips the in-RAM banks (~6 GB) plus
+    training pushed the run into swap. fill(out) writes the array in place."""
+    import hashlib
+    sig = "|".join(f"{f.name}:{f.stat().st_size}:{f.stat().st_mtime_ns}" for f in sources) + f"|{shape}"
+    cdir = Path(root, "cache"); cdir.mkdir(exist_ok=True); f = cdir / f"{name}-{hashlib.sha1(sig.encode()).hexdigest()[:12]}.npy"
+    if not f.exists():
+        for old in cdir.glob(f"{name}-*.npy"): old.unlink()
+        tmp = f.with_suffix(".tmp.npy"); out = np.lib.format.open_memmap(tmp, mode="w+", dtype=np.float16, shape=shape)
+        fill(out); out.flush(); del out; tmp.rename(f)
+    return np.load(f, mmap_mode="r")
+
+
 class Data:
     """Aligned arrays for every manifest row. bank[backbone][window] -> (N,16,768) fp16 L2-normalised; valid[window] -> (N,) bool."""
     def __init__(self, root="data/features"):
@@ -49,33 +64,48 @@ class Data:
             if w == "w4" and not os.environ.get("USE_W4"): continue
             d = Path(root, "v2", w)
             if not d.exists() or not list(d.glob("chunk_*.npz")): continue
-            D, C, V = (z() if USE_DINO else None), z(), np.zeros(N, bool)
-            for f in sorted(d.glob("chunk_*.npz")):
+            files = sorted(d.glob("chunk_*.npz")); D, V = (z() if USE_DINO else None), np.zeros(N, bool)
+            for f in files:
                 c = np.load(f); ri = c["row_idx"]; ok = c["valid"]
                 if USE_DINO: D[ri[ok]] = _l2(c["dino"][ok]).astype(np.float16)
-                if len(c["clip"]): C[ri[ok]] = _l2(c["clip"][ok]).astype(np.float16)
                 V[ri] = ok if w != "w0" else V[ri] | True
             if USE_DINO: self.bank["dino"][w] = D
-            if w != "w0": self.bank["clip"][w] = C
+            if w != "w0":
+                def fill(out, files=files):
+                    for f in files:
+                        c = np.load(f); ri, ok = c["row_idx"], c["valid"]
+                        if len(c["clip"]): out[ri[ok]] = _l2(c["clip"][ok]).astype(np.float16)
+                self.bank["clip"][w] = _cached(root, f"clip_{w}", files, (N, 16, 768), fill)
             self.valid[w] = V
         mld = Path(root, "v2", "ml")
         if mld.exists() and len(list(mld.glob("chunk_*.npz"))) == len(list(Path(root, "ViT-L-14").glob("chunk_*.npz"))):
-            M = np.zeros((N, 16, 5120), np.float16)
-            for f in sorted(mld.glob("chunk_*.npz")):
-                c = np.load(f); x = c["ml"].astype(np.float32).reshape(len(c["ml"]), 16, 5, 1024)
-                M[c["row_idx"]] = (x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-8)).reshape(len(x), 16, 5120).astype(np.float16)
-            self.bank["ml"] = {"w0": M}
+            mfiles = sorted(mld.glob("chunk_*.npz"))
+            def fill_ml(out):
+                for f in mfiles:
+                    c = np.load(f); x = c["ml"].astype(np.float32).reshape(len(c["ml"]), 16, 5, 1024)
+                    out[c["row_idx"]] = (x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-8)).reshape(len(x), 16, 5120).astype(np.float16)
+            self.bank["ml"] = {"w0": _cached(root, "ml_w0", mfiles, (N, 16, 5120), fill_ml)}
         self.windows = [w for w in WINDOWS if w in self.bank["clip"]]
         # recompression / resampling-augmented training copies (compact: only the augmented rows are stored)
         self.augX, self.augpos, self.aug = {}, np.full(N, -1), False
         dirs = [Path(root, "v2", "augml")] + ([Path(root, "v2", "augml_noise")] if os.environ.get("USE_AUG_NOISE") else [])
         files = [f for ad in dirs if ad.exists() for f in sorted(ad.glob("chunk_*.npz"))]   # row sets are disjoint across dirs
         if os.environ.get("USE_AUG") and files:
-            ri_all, C, M = [], [], []
+            ri_all = []
             for f in files:
-                c = np.load(f); ok = c["valid"]; ri_all.append(c["row_idx"][ok]); C.append(_l2(c["clip"][ok]).astype(np.float16))
-                x = c["ml"][ok].astype(np.float32).reshape(-1, 16, 5, 1024); M.append((x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-8)).reshape(-1, 16, 5120).astype(np.float16))
-            ri_all = np.concatenate(ri_all); self.augX = {"clip": np.concatenate(C), "ml": np.concatenate(M)}
+                c = np.load(f); ri_all.append(c["row_idx"][c["valid"]])
+            ri_all = np.concatenate(ri_all); tag = "aug" + ("_noise" if len(dirs) > 1 else "")
+            def fill_aug(out, key):
+                k = 0
+                for f in files:
+                    c = np.load(f); ok = c["valid"]; n = int(ok.sum())
+                    if key == "clip": out[k:k + n] = _l2(c["clip"][ok]).astype(np.float16)
+                    else:
+                        x = c["ml"][ok].astype(np.float32).reshape(-1, 16, 5, 1024)
+                        out[k:k + n] = (x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-8)).reshape(-1, 16, 5120).astype(np.float16)
+                    k += n
+            self.augX = {"clip": _cached(root, f"{tag}_clip", files, (len(ri_all), 16, 768), lambda o: fill_aug(o, "clip")),
+                         "ml": _cached(root, f"{tag}_ml", files, (len(ri_all), 16, 5120), lambda o: fill_aug(o, "ml"))}
             self.augpos[ri_all] = np.arange(len(ri_all)); self.aug = True
             self.valid["aug"] = self.augpos >= 0
         self.mean_clip = _l2(self.bank["clip"]["w0"].astype(np.float32).mean(1))

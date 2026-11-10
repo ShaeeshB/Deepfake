@@ -35,7 +35,20 @@ def vlm():
         _free("llm")
         from llama_cpp import Llama
         from llama_cpp.llama_chat_format import Qwen25VLChatHandler
-        h = Qwen25VLChatHandler(clip_model_path=str(MODELS / "mmproj-F16.gguf"), verbose=False)
+
+        class Handler(Qwen25VLChatHandler):
+            """The image encoder's default warm-up reserves ~4.9 GB for a 1288x1288 dummy image, which does not fit next to the
+            language model on a 6 GB GPU; the failed reservation then segfaults on the first real image. Keyframes are 256x256
+            (81 image tokens), so skip the warm-up and cap the image size: encoding of our frames is unchanged."""
+            def _init_mtmd_context(self, model):
+                mod = self._mtmd_cpp; default = mod.mtmd_context_params_default
+                def params():
+                    c = default(); c.warmup = False; c.image_max_tokens = 256; return c
+                mod.mtmd_context_params_default = params
+                try: super()._init_mtmd_context(model)
+                finally: mod.mtmd_context_params_default = default
+
+        h = Handler(clip_model_path=str(MODELS / "mmproj-F16.gguf"), verbose=False)
         _cache["vlm"] = Llama(model_path=str(MODELS / "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf"), chat_handler=h, n_ctx=4096,
                               n_threads=6, n_gpu_layers=-1, seed=0, verbose=False)
     return _cache["vlm"]

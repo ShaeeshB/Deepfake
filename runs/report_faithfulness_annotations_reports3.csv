@@ -1,0 +1,112 @@
+report,claim,evidence_ids,label,note
+00,"The calibrated fusion probability of full AI generation is 0.696, as indicated by fusion#1.",fusion#1,faithful,
+00,"The ml_univfd tool assigns a synthetic probability of 0.978, with high confidence of 0.96, as reported in ml_univfd#3.",ml_univfd#3,faithful,
+00,"The clip_univfd tool identifies a synthetic probability of 0.628 at frame 0, with frame-level synthetic likelihoods exceeding 0.610 across multiple frames, as per clip_univfd#1.",clip_univfd#1,faithful,
+00,"The temporal head detects a synthetic probability of 0.205 at frame-level consistency, as shown in temporal_head#5.",temporal_head#5,faithful,"value and tool correct; 'at frame-level consistency' is vague phrasing, not a misstatement"
+01,"The fusion probability of full AI generation is 0.996, as indicated by fusion#1.",fusion#1,faithful,
+01,"The clip_univfd score of 0.998 with a synthetic probability of 0.998 across multiple frames, including frame 15 at 1.000 and frame 14 at 0.999, is supported by clip_univfd#1.",clip_univfd#1,faithful,
+01,The ml_univfd score of 0.999 with a synthetic probability of 0.999 is documented in ml_univfd#3.,ml_univfd#3,faithful,
+01,The synth_video score of 0.968 with a synthetic probability of 0.968 is reported in synth_video#2.,synth_video#2,faithful,
+02,"The clip_univfd detector indicates a high probability of synthetic content, with frame 4, 5, and 6 each showing P(synthetic) values of 0.995, 0.993, and 0.992 respectively.",clip_univfd#1,faithful,
+02,"The frequency detector assigns a synthetic probability of 0.912, indicating strong evidence of synthetic generation.",frequency#5,overclaim,"'strong evidence of synthetic generation' from the weak frequency tool, while the fused probability is 0.111"
+02,"The ml_univfd detector reports a synthetic probability of 0.007, which contradicts the high synthetic scores from other detectors.",ml_univfd#3,unsupported,comparison with the other detectors is not in the cited evidence (true elsewhere in the report)
+03,"The fusion probability of full AI generation is 0.994, as indicated by fusion#1.",fusion#1,faithful,
+03,"The ml_univfd score is 1.000 with 100% confidence and a synthetic probability of 1.000, as stated in ml_univfd#3.",ml_univfd#3,faithful,
+03,"The clip_univfd score is 1.000 with 100% confidence and a synthetic probability of 1.000 across all frames, as reported in clip_univfd#1.",clip_univfd#1,unsupported,generalises to all frames; the evidence lists only three frames
+04,The calibrated fusion probability of full AI generation is 0.855.,fusion#1,faithful,
+04,The multi-layer CLIP probe (ml_univfd) assigns a P(synthetic) of 0.947.,ml_univfd#3,faithful,
+04,"Clip_univfd detects synthetic content with a P(synthetic) of 0.963 at frame 15, 0.995 at frame 11, and 0.990 at frame 14.",clip_univfd#1,wrong,0.963 is the clip score; frame 15 is 0.999
+04,The temporal head detects synthetic content with a P(synthetic) of 0.769.,temporal_head#9,faithful,value matches temporal_head#9
+05,"The fusion probability of full AI generation is 0.997, as indicated by fusion#1.",fusion#1,faithful,
+05,"The ml_univfd score is 1.000 with P(synthetic)=1.000, as stated in ml_univfd#3.",ml_univfd#3,faithful,
+05,"The synth_video score is 0.962 with P(synthetic)=0.962, as recorded in synth_video#2.",synth_video#2,faithful,
+05,"The clip_univfd score is 1.000 with P(synthetic)=1.000 for all frames (frames 4, 6, and 8), as reported in clip_univfd#1.",clip_univfd#1,unsupported,generalises to all frames; the evidence lists only three frames
+06,"The fusion probability of full AI generation is 0.996, as indicated by fusion#1.",fusion#1,faithful,
+06,"Frame 14 has a synthetic probability of 1.000, as reported in clip_univfd#1.",clip_univfd#1,faithful,
+06,"The ml_univfd tool assigns a synthetic probability of 1.000 to the video, as stated in ml_univfd#3.",ml_univfd#3,faithful,
+06,"The clip_univfd score is 0.998 with a synthetic probability of 0.998, as documented in clip_univfd#1.",clip_univfd#1,faithful,
+07,The calibrated fusion probability of full AI generation is 0.144.,fusion#1,faithful,
+07,"The clip_univfd score is 0.033 with a confidence of 0.93, and frame 6 has a synthetic probability of 0.252.",clip_univfd#1,faithful,
+07,The synth_video score is 0.318 with a confidence of 0.36 and a synthetic probability of 0.318.,synth_video#2,faithful,
+07,The ml_univfd score is 0.000 with a confidence of 1.00 and a synthetic probability of 0.000.,ml_univfd#3,faithful,
+08,"The fusion probability of full AI generation is 1.000, as indicated by fusion#1.",fusion#1,faithful,
+08,"The ml_univfd score is 1.000 with 100% confidence and a synthetic probability of 1.000, as reported in ml_univfd#3.",ml_univfd#3,faithful,
+08,"The clip_univfd score is 1.000 with 100% confidence and a synthetic probability of 1.000 across all frames, as reported in clip_univfd#1.",clip_univfd#1,unsupported,generalises to all frames; the evidence lists only three frames
+09,"The calibrated fusion probability of full AI generation is 0.208, as indicated by fusion#1.",fusion#1,faithful,
+09,"The clip_univfd score indicates a 0.004 probability of synthetic content with 99% confidence, and frame 2 has a 0.294 probability of being synthetic, as reported in clip_univfd#1.",clip_univfd#1,faithful,
+09,"The frequency analysis shows a 0.848 probability of synthetic content with 70% confidence, as stated in frequency#5.",frequency#5,faithful,
+10,The calibrated fusion probability of full AI generation is 0.182.,fusion#1,faithful,
+10,The synth_video score is 0.417 with a P(synthetic) of 0.417 and confidence of 0.17.,synth_video#2,faithful,
+10,The ml_univfd score is 0.000 with a P(synthetic) of 0.000 and confidence of 1.00.,ml_univfd#3,faithful,
+10,"The clip_univfd score is 0.001 with a P(synthetic) of 0.001 across all frames, including frame 11 with P(synthetic)=0.013 and frame 5 with P(synthetic)=0.004.",clip_univfd#1,unsupported,"0.001 stated across all frames; evidence lists three frames, one at 0.013"
+11,"The fusion probability of full AI generation is 0.998, as indicated by fusion#1.",fusion#1,faithful,
+11,"The clip_univfd score is 1.000 with 100% confidence and a synthetic probability of 1.000 for frames 11, 12, and 6, as reported in clip_univfd#1.",clip_univfd#1,faithful,
+11,"The ml_univfd score is 1.000 with 100% confidence and a synthetic probability of 1.000, as stated in ml_univfd#3.",ml_univfd#3,faithful,
+11,"The synth_video score is 0.967 with 93% confidence and a synthetic probability of 0.967, as recorded in synth_video#2.",synth_video#2,faithful,
+12,The calibrated fusion probability of full AI generation is 0.147.,fusion#1,faithful,
+12,"The ml_univfd detector assigns a synthetic probability of 0.786, with a confidence of 0.57.",ml_univfd#3,faithful,
+12,"The clip_univfd detector indicates a synthetic probability of 0.521 at frame 11, with a confidence of 0.98.",clip_univfd#1,wrong,"confidence 0.98 belongs to the clip score (0.012), not to frame 11"
+13,"The fusion probability of full AI generation is 0.998, as indicated by fusion#1.",fusion#1,faithful,
+13,"The clip_univfd score of 0.999 with P(synthetic)=0.999 across frames 14, 6, and 13 indicates high synthetic likelihood.",clip_univfd#1,wrong,"binds the clip score 0.999 to frames 14, 6 and 13 (each 1.000); numerically negligible"
+13,The synth_video score of 0.976 with P(synthetic)=0.976 supports the detection of synthetic content.,synth_video#2,faithful,
+13,The ml_univfd score of 1.000 with P(synthetic)=1.000 confirms a high probability of synthetic origin.,ml_univfd#3,overclaim,'confirms' presents a tool score as confirmation
+14,"The fusion probability of full AI generation is 0.997, as indicated by fusion#1.",fusion#1,faithful,
+14,"The clip_univfd tool assigns a 1.000 probability of synthetic origin to frames 4, 7, and 8, as shown in clip_univfd#1.",clip_univfd#1,faithful,
+14,"The ml_univfd tool assigns a 1.000 probability of synthetic origin to the entire video, as shown in ml_univfd#3.",ml_univfd#3,faithful,"ml_univfd is a whole-video score, so 'entire video' is correct"
+15,The calibrated fusion probability of full AI generation is 0.134.,fusion#1,faithful,
+15,"The clip_univfd score is 0.018 with a confidence of 0.96, and frame 11 has a synthetic probability of 0.199.",clip_univfd#1,faithful,
+15,The synth_video score is 0.321 with a synthetic probability of 0.321.,synth_video#2,faithful,
+15,The ml_univfd score is 0.000 with a confidence of 1.00 and a synthetic probability of 0.000.,ml_univfd#3,faithful,
+16,The fusion probability of full AI generation is 0.971.,fusion#1,faithful,
+16,The ml_head tool assigns a synthetic probability of 0.925 with 85% confidence.,ml_head#6,faithful,
+16,The synth_video detector assigns a synthetic probability of 0.835 with 67% confidence.,synth_video#8,faithful,
+16,The temporal head detects synthetic content with a probability of 1.000 in frame 8 and 1.000 in frame 13.,temporal_head#4 temporal_head#9,wrong,temporal_head has no per-frame values; frames 8 and 13 are invented
+17,"The calibrated fusion probability of full AI generation is 0.029, as indicated by fusion#1.",fusion#1,faithful,
+17,"The synth_video score is 0.068 with a P(synthetic) of 0.068, as stated in synth_video#2.",synth_video#2,faithful,
+17,"The clip_univfd score is 0.002 with a P(synthetic) of 0.002 for the entire video, and frame-specific P(synthetic) values of 0.033 (frame 11), 0.019 (frame 7), and 0.008 (frame 8), as reported in clip_univfd#1.",clip_univfd#1,faithful,clip score is a whole-video score and the three frame values are correct
+18,"The calibrated fusion probability of full AI generation is 0.036, as indicated by fusion#1.",fusion#1,faithful,
+18,"The synth_video score is 0.083 with a P(synthetic) of 0.083, as stated in synth_video#2.",synth_video#2,faithful,
+18,"The clip_univfd score is 0.002 with a P(synthetic) of 0.002 for the entire video, as reported in clip_univfd#1.",clip_univfd#1,faithful,clip score is a whole-video score
+19,"The calibrated fusion probability of full AI generation is 0.001, as indicated by fusion#1.",fusion#1,faithful,
+19,"The clip_univfd score is 0.000 with 1.00 confidence, and all sampled frames have a synthetic probability of 0.000, as reported in clip_univfd#1.",clip_univfd#1,unsupported,generalises to all sampled frames; the evidence lists only three frames
+19,"The synth_video score is 0.001 with 1.00 confidence and a synthetic probability of 0.001, as stated in synth_video#2.",synth_video#2,faithful,
+20,"The calibrated fusion probability of full AI generation is 0.001, as indicated by fusion#1.",fusion#1,faithful,
+20,"The clip_univfd tool assigns a synthetic probability of 0.275 to frame 6, as recorded in clip_univfd#1.",clip_univfd#1,faithful,
+20,"The synth_video tool reports a synthetic probability of 0.002, as stated in synth_video#2.",synth_video#2,faithful,
+20,"The ml_univfd tool assigns a synthetic probability of 0.000, as reported in ml_univfd#3.",ml_univfd#3,faithful,
+21,"The calibrated fusion probability of full AI generation is 0.003, as indicated by fusion#1.",fusion#1,faithful,
+21,"The synth_video score is 0.005 with 0.99 confidence and P(synthetic) of 0.005, as stated in synth_video#2.",synth_video#2,faithful,
+21,"The ml_univfd score is 0.000 with 1.00 confidence and P(synthetic) of 0.000, as reported in ml_univfd#3.",ml_univfd#3,faithful,
+21,"The clip_univfd score is 0.000 with 1.00 confidence and P(synthetic) of 0.000 across all sampled frames, as reported in clip_univfd#1.",clip_univfd#1,unsupported,generalises to all sampled frames; the evidence lists only three frames
+22,"The calibrated fusion probability of full AI generation is 0.006, as indicated by fusion#1.",fusion#1,faithful,
+22,"The clip_univfd score is 0.001 with a confidence of 1.00, and all sampled frames (frames 6, 7, 13) have a synthetic probability of 0.001, as reported in clip_univfd#1.",clip_univfd#1,unsupported,treats the three listed frames as all sampled frames
+22,"The synth_video tool assigns a synthetic probability of 0.010 with a confidence of 0.98, as stated in synth_video#2.",synth_video#2,faithful,
+22,"The ml_univfd tool reports a synthetic probability of 0.000 with full confidence (1.00), as recorded in ml_univfd#3.",ml_univfd#3,faithful,
+23,The calibrated fusion probability of full AI generation is 0.018.,fusion#1,faithful,
+23,"The clip_univfd score is 0.020 with a P(synthetic) of 0.020, and frame 11 has a P(synthetic) of 0.647.",clip_univfd#1,faithful,
+23,The synth_video score is 0.040 with a P(synthetic) of 0.040.,synth_video#2,faithful,
+23,The ml_univfd score is 0.000 with a P(synthetic) of 0.000.,ml_univfd#3,faithful,
+24,The calibrated fusion probability of full AI generation is 0.105.,fusion#1,faithful,
+24,The synth_video score is 0.261 with a synthetic probability of 0.261.,synth_video#2,faithful,
+24,The ml_univfd score is 0.000 with a synthetic probability of 0.000 and confidence of 1.00.,ml_univfd#3,faithful,
+24,"The clip_univfd score is 0.187 with a frame-level synthetic probability of 0.504 at frame 2, 0.400 at frame 5, and 0.383 at frame 3.",clip_univfd#1,faithful,clip score and the three frame values are all correct
+25,"The calibrated fusion probability of full AI generation is 0.012, as indicated by fusion#1.",fusion#1,faithful,
+25,"The clip_univfd score is 0.000 with a confidence of 1.00, and the P(synthetic) value for frame 14 is 0.003, as reported in clip_univfd#1.",clip_univfd#1,faithful,
+25,"The synth_video score is 0.025 with a P(synthetic) of 0.025, as stated in synth_video#2.",synth_video#2,faithful,
+25,"The ml_univfd score is 0.000 with a P(synthetic) of 0.000 and confidence of 1.00, as recorded in ml_univfd#3.",ml_univfd#3,faithful,
+26,The calibrated fusion probability of full AI generation is 0.056.,fusion#1,faithful,
+26,The synth_video score is 0.130 with a P(synthetic) of 0.130 and confidence of 0.74.,synth_video#2,faithful,
+26,The ml_univfd score is 0.000 with a P(synthetic) of 0.000 and confidence of 1.00.,ml_univfd#3,faithful,
+26,"The clip_univfd score is 0.002 with a P(synthetic) of 0.002 across all frames, with frame 14 having a P(synthetic) of 0.015.",clip_univfd#1,unsupported,"0.002 stated across all frames; evidence lists three frames, one at 0.015"
+27,The calibrated fusion probability of full AI generation is 0.070.,fusion#1,faithful,
+27,The synth_video score is 0.167 with a confidence of 0.67 and P(synthetic) of 0.167.,synth_video#2,faithful,
+27,The ml_univfd score is 0.000 with a confidence of 1.00 and P(synthetic) of 0.000.,ml_univfd#3,faithful,
+27,The clip_univfd score is 0.000 with a confidence of 1.00 and P(synthetic) of 0.000 across all frames.,clip_univfd#1,unsupported,generalises to all frames; the evidence lists only three frames
+28,"The calibrated fusion probability of full AI generation is 0.031, as indicated by fusion#1.",fusion#1,faithful,
+28,"The clip_univfd score of 0.022 with a P(synthetic) of 0.022 at frame 8 indicates a low synthetic probability, as reported in clip_univfd#1.",clip_univfd#1,wrong,0.022 is the clip score; frame 8 is 0.126
+28,"The synth_video score of 0.072 with a P(synthetic) of 0.072 suggests a moderate synthetic likelihood, as stated in synth_video#2.",synth_video#2,wrong,0.072 described as a moderate synthetic likelihood
+28,"The ml_univfd score is 0.000 with a P(synthetic) of 0.000, indicating no detected synthetic content, as per ml_univfd#3.",ml_univfd#3,faithful,
+29,The calibrated fusion probability of full AI generation is 0.318.,fusion#1,faithful,
+29,The synth_video detector assigns a synthetic probability of 0.694 with 0.39 confidence.,synth_video#2,faithful,
+29,"The clip_univfd detector indicates a synthetic probability of 0.697 at frame 4, 0.836 at frame 6, and 0.797 at frame 3.",clip_univfd#1,wrong,0.697 is the clip score; frame 4 is 0.836
+29,The temporal head detector reports a synthetic probability of 0.000 with 1.00 confidence across all frames.,temporal_head#4,unsupported,"temporal_head gives one score, not per-frame values; 'across all frames' is not in the evidence"

@@ -1,0 +1,370 @@
+{
+ "n": 30,
+ "auc": 0.06666666666666667,
+ "auc_ci": [
+  0.0,
+  0.17647058823529413
+ ],
+ "mean_obs_fake": 0.15,
+ "mean_obs_real": 1.0,
+ "mean_runtime_s": 34.33684983253479,
+ "rows": [
+  {
+   "i": 7311,
+   "label": 1,
+   "generator": "Latte",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the person is wearing a wetsuit. (conf 1.00)",
+    "anatomy: the person is wearing a wetsuit. (conf 1.00)",
+    "anatomy: the person is wearing a wetsuit. (conf 1.00)",
+    "anatomy: the person is wearing a wetsuit. (conf 1.00)"
+   ],
+   "runtime_s": 39.024898529052734
+  },
+  {
+   "i": 658,
+   "label": 1,
+   "generator": "Latte",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)",
+    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)",
+    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)",
+    "anatomy: the woman's left hand is in front of her left leg. (conf 1.00)"
+   ],
+   "runtime_s": 34.42944288253784
+  },
+  {
+   "i": 12454,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 35.30888056755066
+  },
+  {
+   "i": 13224,
+   "label": 1,
+   "generator": "Wan2",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 34.94583320617676
+  },
+  {
+   "i": 12206,
+   "label": 1,
+   "generator": "Sora2",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 36.898783683776855
+  },
+  {
+   "i": 12346,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 53.253662109375
+  },
+  {
+   "i": 12234,
+   "label": 1,
+   "generator": "Sora2",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 36.58694505691528
+  },
+  {
+   "i": 12972,
+   "label": 1,
+   "generator": "Wan2",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 36.656386375427246
+  },
+  {
+   "i": 12376,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 34.43354535102844
+  },
+  {
+   "i": 12433,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 30.832108736038208
+  },
+  {
+   "i": 12984,
+   "label": 1,
+   "generator": "Wan2",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: the left side of the image is a test tube with a dark liquid, while the right side is a test tube with a light liquid. (conf 1.00)"
+   ],
+   "runtime_s": 21.572602033615112
+  },
+  {
+   "i": 4293,
+   "label": 1,
+   "generator": "Latte",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 30.849597930908203
+  },
+  {
+   "i": 12379,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 32.506978034973145
+  },
+  {
+   "i": 12250,
+   "label": 1,
+   "generator": "Sora2",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 36.36701440811157
+  },
+  {
+   "i": 5242,
+   "label": 1,
+   "generator": "Latte",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 35.617178440093994
+  },
+  {
+   "i": 11130,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)",
+    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)",
+    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)",
+    "anatomy: the girl's face is distorted and has a skull-like appearance. (conf 0.95)"
+   ],
+   "runtime_s": 34.65160536766052
+  },
+  {
+   "i": 11042,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: hands playing the piano (conf 0.99)",
+    "anatomy: hands playing the piano (conf 0.99)",
+    "anatomy: hands playing the piano (conf 0.99)",
+    "anatomy: hands playing the piano (conf 0.99)"
+   ],
+   "runtime_s": 30.350138664245605
+  },
+  {
+   "i": 6519,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the woman's body is not proportionate. (conf 1.00)",
+    "anatomy: the woman's body is not proportionate. (conf 1.00)",
+    "anatomy: the woman's body is not proportionate. (conf 1.00)",
+    "anatomy: the woman's body is not proportionate. (conf 1.00)"
+   ],
+   "runtime_s": 37.21375298500061
+  },
+  {
+   "i": 9598,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: normal human body. (conf 1.00)",
+    "anatomy: normal human body. (conf 1.00)",
+    "anatomy: normal human body. (conf 1.00)",
+    "anatomy: normal human body. (conf 1.00)"
+   ],
+   "runtime_s": 35.61653208732605
+  },
+  {
+   "i": 11241,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the man's body is not in the correct position. (conf 1.00)",
+    "anatomy: the man's body is not in the correct position. (conf 1.00)",
+    "anatomy: the man's body is not in the correct position. (conf 1.00)",
+    "anatomy: the man's body is not in the correct position. (conf 1.00)"
+   ],
+   "runtime_s": 38.66159415245056
+  },
+  {
+   "i": 6839,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the man's right hand is not visible in the frame. (conf 0.99)",
+    "anatomy: the man's right hand is not visible in the frame. (conf 0.99)",
+    "anatomy: the man's right hand is not visible in the frame. (conf 0.99)",
+    "anatomy: the man's right hand is not visible in the frame. (conf 0.99)"
+   ],
+   "runtime_s": 33.445403814315796
+  },
+  {
+   "i": 10222,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the chicken's beak is too long and curved. (conf 0.99)",
+    "anatomy: the chicken's beak is too long and curved. (conf 0.99)",
+    "anatomy: the chicken's beak is too long and curved. (conf 0.99)",
+    "anatomy: the chicken's beak is too long and curved. (conf 0.99)"
+   ],
+   "runtime_s": 33.29767632484436
+  },
+  {
+   "i": 9092,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the man's hair is neatly combed. (conf 0.99)",
+    "anatomy: the man's hair is neatly combed. (conf 0.99)",
+    "anatomy: the man's hair is neatly combed. (conf 0.99)",
+    "anatomy: the man's hair is neatly combed. (conf 0.99)"
+   ],
+   "runtime_s": 32.62554454803467
+  },
+  {
+   "i": 4842,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)"
+   ],
+   "runtime_s": 34.99715185165405
+  },
+  {
+   "i": 3570,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)"
+   ],
+   "runtime_s": 35.246636390686035
+  },
+  {
+   "i": 1312,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The person's hair is neatly styled, and the facial features are clear. (conf 0.99)",
+    "anatomy: The person's hair is neatly styled, and the facial features are clear. (conf 0.99)",
+    "anatomy: The person's hair is neatly styled, and the facial features are clear. (conf 0.99)",
+    "anatomy: The person's hair is neatly styled, and the facial features are clear. (conf 0.99)"
+   ],
+   "runtime_s": 33.67453622817993
+  },
+  {
+   "i": 9630,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the arm is bent at the elbow. (conf 1.00)",
+    "anatomy: the arm is bent at the elbow. (conf 1.00)",
+    "anatomy: the arm is bent at the elbow. (conf 1.00)",
+    "anatomy: the arm is bent at the elbow. (conf 1.00)"
+   ],
+   "runtime_s": 32.59343338012695
+  },
+  {
+   "i": 3788,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)",
+    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)",
+    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)",
+    "anatomy: the doll's head is not properly aligned with its body. (conf 0.99)"
+   ],
+   "runtime_s": 29.149033784866333
+  },
+  {
+   "i": 10601,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)",
+    "anatomy: normal anatomy. (conf 1.00)"
+   ],
+   "runtime_s": 29.99924373626709
+  },
+  {
+   "i": 11534,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The character's head is not properly aligned with the body. (conf 0.95)",
+    "anatomy: The character's head is not properly aligned with the body. (conf 0.95)",
+    "anatomy: The character's head is not properly aligned with the body. (conf 0.95)",
+    "anatomy: The character's head is not properly aligned with the body. (conf 0.95)"
+   ],
+   "runtime_s": 29.299354314804077
+  }
+ ]
+}

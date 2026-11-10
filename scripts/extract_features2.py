@@ -3,7 +3,7 @@
 variants
   w0   : DINOv2 embeddings of the existing first window (CLIP already in data/features/ViT-L-14)
   w2   : CLIP + DINOv2 embeddings of the window starting at 2 s (valid only if the clip has >= 12 frames there)
-  w4   : same, window at 4 s
+  w4   : same, window at 4 s (python scripts/extract_features2.py --variant w4 --no-dino)
   aug  : CLIP + DINOv2 of the first window after a random recompression / resize / crop (training rows only)
 Each chunk stores the manifest row index, a validity mask, and 16 x D frame embeddings per backbone (fp16).
 """
@@ -43,13 +43,14 @@ class DS(Dataset):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--variant", required=True, choices=["w0", "w2", "w4", "aug"])
     ap.add_argument("--chunk", type=int, default=500); ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--no-dino", action="store_true", help="skip DINOv2 (unused by the deployed system); stores zeros")
     a = ap.parse_args()
     import open_clip, timm
     dev = "cuda"
     use_clip = a.variant != "w0"
     if use_clip:
         clip, _, _ = open_clip.create_model_and_transforms("ViT-L-14", pretrained="openai"); clip = clip.half().to(dev).eval()
-    dino = timm.create_model("vit_base_patch14_dinov2.lvd142m", pretrained=True, num_classes=0, img_size=224).half().to(dev).eval()
+    dino = None if a.no_dino else timm.create_model("vit_base_patch14_dinov2.lvd142m", pretrained=True, num_classes=0, img_size=224).half().to(dev).eval()
     cm = (torch.tensor([0.48145466, 0.4578275, 0.40821073], device=dev).view(1, 3, 1, 1), torch.tensor([0.26862954, 0.26130258, 0.27577711], device=dev).view(1, 3, 1, 1))
     im = (torch.tensor([0.485, 0.456, 0.406], device=dev).view(1, 3, 1, 1), torch.tensor([0.229, 0.224, 0.225], device=dev).view(1, 3, 1, 1))
     df = pd.read_csv("data/manifest/synthetic.csv")
@@ -69,7 +70,7 @@ def main():
                 x = fr[ok].to(dev).flatten(0, 1).permute(0, 3, 1, 2).float() / 255
                 x = torch.nn.functional.interpolate(x, size=224, mode="bicubic", antialias=True, align_corners=False)
                 with torch.no_grad():
-                    d[ok.numpy()] = dino(((x - im[0]) / im[1]).half()).float().cpu().numpy().reshape(-1, 16, 768).astype(np.float16)
+                    if dino is not None: d[ok.numpy()] = dino(((x - im[0]) / im[1]).half()).float().cpu().numpy().reshape(-1, 16, 768).astype(np.float16)
                     if use_clip: c[ok.numpy()] = clip.encode_image(((x - cm[0]) / cm[1]).half()).float().cpu().numpy().reshape(-1, 16, 768).astype(np.float16)
             C.append(c); D.append(d); V.append(ok.numpy())
         np.savez(f, row_idx=ri, valid=np.concatenate(V), clip=np.concatenate(C) if use_clip else np.zeros(0), dino=np.concatenate(D))

@@ -1,0 +1,114 @@
+{
+ "clips": 2671,
+ "distinct_queries": 380,
+ "dense": {
+  "hit@3": 0.6929988768251591,
+  "precision@3": 0.29477099712966426,
+  "coverage@3": 0.14444518728494768,
+  "distinct_hit@3": 0.9052631578947369,
+  "distinct_precision@3": 0.3263157894736842
+ },
+ "bm25": {
+  "hit@3": 1.0,
+  "precision@3": 0.9856483214775988,
+  "coverage@3": 0.48228726533668503,
+  "distinct_hit@3": 1.0,
+  "distinct_precision@3": 0.9192982456140351
+ },
+ "hybrid": {
+  "hit@3": 0.9955073006364658,
+  "precision@3": 0.6365905403718958,
+  "coverage@3": 0.313548073666007,
+  "distinct_hit@3": 0.9815789473684211,
+  "distinct_precision@3": 0.6666666666666667
+ },
+ "most_common_queries": [
+  {
+   "query": "low scores from clip_univfd, synth_video, ml_univfd, temporal_head, ml_head, temporal; confident real",
+   "count": 280,
+   "gold": [
+    "tool-clip-frame",
+    "tool-ml-head",
+    "tool-ml-probe",
+    "tool-synth-video",
+    "tool-temporal-head",
+    "tool-temporal-stats"
+   ],
+   "hybrid_top3": [
+    "tool-ml-probe",
+    "fail-recompression",
+    "tool-clip-frame"
+   ]
+  },
+  {
+   "query": "low scores from clip_univfd, synth_video, ml_univfd, temporal_head, ml_head, temporal, frequency; confident real",
+   "count": 207,
+   "gold": [
+    "tool-clip-frame",
+    "tool-frequency",
+    "tool-ml-head",
+    "tool-ml-probe",
+    "tool-synth-video",
+    "tool-temporal-head",
+    "tool-temporal-stats"
+   ],
+   "hybrid_top3": [
+    "tool-ml-probe",
+    "artifact-frequency",
+    "fail-recompression"
+   ]
+  },
+  {
+   "query": "high synthetic scores from clip_univfd, synth_video, ml_univfd, temporal_head, ml_head, temporal; confident synthetic",
+   "count": 207,
+   "gold": [
+    "tool-clip-frame",
+    "tool-ml-head",
+    "tool-ml-probe",
+    "tool-synth-video",
+    "tool-temporal-head",
+    "tool-temporal-stats"
+   ],
+   "hybrid_top3": [
+    "tool-ml-probe",
+    "tool-synth-video",
+    "tool-clip-frame"
+   ]
+  },
+  {
+   "query": "high synthetic scores from temporal; low scores from clip_univfd, synth_video, ml_univfd, temporal_head, ml_head, frequency; confident real",
+   "count": 203,
+   "gold": [
+    "tool-clip-frame",
+    "tool-frequency",
+    "tool-ml-head",
+    "tool-ml-probe",
+    "tool-synth-video",
+    "tool-temporal-head",
+    "tool-temporal-stats"
+   ],
+   "hybrid_top3": [
+    "tool-temporal-stats",
+    "fail-single-real-source",
+    "tool-ml-probe"
+   ]
+  },
+  {
+   "query": "high synthetic scores from temporal; low scores from clip_univfd, synth_video, ml_univfd, temporal_head, ml_head; confident real",
+   "count": 168,
+   "gold": [
+    "tool-clip-frame",
+    "tool-ml-head",
+    "tool-ml-probe",
+    "tool-synth-video",
+    "tool-temporal-head",
+    "tool-temporal-stats"
+   ],
+   "hybrid_top3": [
+    "tool-temporal-stats",
+    "fail-single-real-source",
+    "fail-recompression"
+   ]
+  }
+ ]
+}

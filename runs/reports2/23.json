@@ -1,49 +1,50 @@
 {
- "verdict": "inconclusive",
- "probability": 0.567,
+ "verdict": "likely fully AI-generated",
+ "probability": 0.7984,
+ "calibration": null,
  "suspicious_ranges": [
   {
    "t0": 0.0,
    "t1": 0.125,
-   "detail": "frame 0 P(synthetic)=0.965",
+   "detail": "frame 0 P(synthetic)=0.916",
    "evidence_id": "clip_univfd#1"
   },
   {
    "t0": 0.125,
    "t1": 0.25,
-   "detail": "frame 1 P(synthetic)=0.971",
+   "detail": "frame 1 P(synthetic)=0.942",
    "evidence_id": "clip_univfd#1"
   },
   {
-   "t0": 0.5,
-   "t1": 0.625,
-   "detail": "frame 4 P(synthetic)=0.977",
+   "t0": 0.75,
+   "t1": 0.875,
+   "detail": "frame 6 P(synthetic)=0.910",
    "evidence_id": "clip_univfd#1"
   }
  ],
  "claims": [
   {
-   "text": "The calibrated fusion probability of full AI generation is 0.567, as indicated by fusion#1.",
+   "text": "The calibrated fusion probability of full AI generation is 0.798, as indicated by fusion#1.",
    "evidence_ids": [
     "fusion#1"
    ]
   },
   {
-   "text": "Clip_univfd detects high synthetic probability across multiple frames, with frame 4 having a synthetic probability of 0.977, frame 1 at 0.971, and frame 0 at 0.965, as per clip_univfd#1.",
+   "text": "The clip_univfd detector assigns a synthetic probability of 0.813 to the video, with frame 1 showing a synthetic probability of 0.942, as reported in clip_univfd#1.",
    "evidence_ids": [
     "clip_univfd#1"
    ]
   },
   {
-   "text": "The ml_univfd tool assigns a synthetic probability of 0.018, with 96% confidence, as recorded in ml_univfd#3.",
+   "text": "The temporal_head detector reports a synthetic probability of 0.993, indicating high confidence in synthetic content, as stated in temporal_head#4.",
    "evidence_ids": [
-    "ml_univfd#3"
+    "temporal_head#4"
    ]
   },
   {
-   "text": "The frequency detector assigns a synthetic probability of 0.817, with 63% confidence, as noted in frequency#5.",
+   "text": "The synth_video detector assigns a synthetic probability of 0.761, as noted in synth_video#2.",
    "evidence_ids": [
-    "frequency#5"
+    "synth_video#2"
    ]
   }
  ],
@@ -51,35 +52,31 @@
  "n_claims_raw": 4,
  "unsupported_rate_before_guardrail": 0.0,
  "evidence": {
-  "fusion#1": "calibrated fusion probability of full AI generation = 0.567",
-  "clip_univfd#1": "clip_univfd score=0.908 confidence=0.82; clip_univfd P(synthetic)=0.908; frame 4 P(synthetic)=0.977; frame 1 P(synthetic)=0.971; frame 0 P(synthetic)=0.965",
-  "synth_video#2": "synth_video score=0.758 confidence=0.52; synth_video P(synthetic)=0.758",
-  "ml_univfd#3": "ml_univfd score=0.018 confidence=0.96; ml_univfd P(synthetic)=0.018",
-  "temporal_head#4": "temporal_head score=0.002 confidence=1.00; temporal_head P(synthetic)=0.002",
-  "frequency#5": "frequency score=0.817 confidence=0.63; frequency P(synthetic)=0.817",
-  "ml_head#6": "ml_head score=0.309 confidence=0.38; ml_head P(synthetic)=0.309",
-  "clip_univfd#7": "clip_univfd score=0.183 confidence=0.63; clip_univfd P(synthetic)=0.183; frame 0 P(synthetic)=0.947; frame 1 P(synthetic)=0.871; frame 6 P(synthetic)=0.850",
-  "synth_video#8": "synth_video score=0.348 confidence=0.30; synth_video P(synthetic)=0.348",
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.798",
+  "clip_univfd#1": "clip_univfd score=0.813 confidence=0.63; clip_univfd P(synthetic)=0.813; frame 1 P(synthetic)=0.942; frame 0 P(synthetic)=0.916; frame 6 P(synthetic)=0.910",
+  "synth_video#2": "synth_video score=0.761 confidence=0.52; synth_video P(synthetic)=0.761",
+  "ml_univfd#3": "ml_univfd score=0.310 confidence=0.38; ml_univfd P(synthetic)=0.310",
+  "temporal_head#4": "temporal_head score=0.993 confidence=0.99; temporal_head P(synthetic)=0.993",
+  "frequency#5": "frequency score=0.779 confidence=0.56; frequency P(synthetic)=0.779",
+  "ml_head#6": "ml_head score=0.509 confidence=0.02; ml_head P(synthetic)=0.509",
+  "clip_univfd#7": "clip_univfd score=0.171 confidence=0.66; clip_univfd P(synthetic)=0.171; frame 0 P(synthetic)=0.895; frame 1 P(synthetic)=0.825; frame 6 P(synthetic)=0.692",
+  "synth_video#8": "synth_video score=0.423 confidence=0.15; synth_video P(synthetic)=0.423",
   "temporal_head#9": "temporal_head score=0.000 confidence=1.00; temporal_head P(synthetic)=0.000",
-  "temporal#10": "temporal score=0.357 confidence=0.29; temporal P(synthetic)=0.357",
-  "policy-uncertain": "Policy: uncertain scores and escalation: When the fused probability lies near 0.5, or the tools disagree strongly, run another analysis window, run the remaining tools, or inspect keyframes with the vision-language model before concluding. Do not raise confidence by repeating the same evidence.",
-  "policy-calibration": "Policy: calibration: The final probability comes from a calibrated fusion model, not from a language model. The fusion model was fitted on scores from generators that the tools had not been trained on, so its 0.5 threshold reflects behaviour on unseen generators.",
-  "fail-recompression": "Failure mode: recompression and resizing: Social-media recompression, downscaling and cropping reduce many artifacts. Scores from detectors trained on clean files can drift toward the real class after heavy compression. Report robustness separately and treat borderline scores on recompressed media with extra caution."
+  "case-memory": "Case memory: Case memory stores embeddings of known synthetic videos from the training split. A very high similarity to a known fake suggests a re-upload or a derivative of a known generation; a low similarity says nothing about authenticity.",
+  "fail-recompression": "Failure mode: recompression and resizing: Social-media recompression, downscaling and cropping reduce many artifacts. Scores from detectors trained on clean files can drift toward the real class after heavy compression. Report robustness separately and treat borderline scores on recompressed media with extra caution.",
+  "policy-calibration": "Policy: calibration: The final probability comes from a calibrated fusion model, not from a language model. The fusion model was fitted on scores from generators that the tools had not been trained on, so its 0.5 threshold reflects behaviour on unseen generators."
  },
  "trace": [
   "plan: policy=llm cm=on vlm=off",
-  "initial tools -> p=0.783",
-  "act: run_tool:temporal_head (Temporal head analysis can detect synthetic patterns in motion dynamics, which are often missed by frequency or single-\u5e27)",
+  "initial tools -> p=0.855",
+  "act: run_tool:temporal_head (Temporal head analysis offers high potential to detect synthetic patterns in motion dynamics, which are often missed by\u9891)",
   "act: run_tool:frequency (Frequency domain analysis can reveal synthetic artifacts (e.g., unnatural spectral patterns) that are often missed by sp)",
-  "act: run_tool:ml_head (ml_head is a high-impact, low-cost tool that directly addresses the weak signal in ml_univfd (0.02), which may indicate )",
-  "act: second_window (The current fused probability (0.777) is high, but the tool scores show strong signals from clip_univfd (0.91) and freq.)",
-  "act: run_tool:temporal (The temporal_head tool was previously run with zero score, suggesting potential absence of temporal coherence\u2014critical a)",
-  "act: query_kb (The fused probability is still uncertain (0.567), and tools like clip_univfd and synth_video show strong synthetic signs)",
-  "act: finish (The fused probability (0.567) is already in the uncertain band (0.25\u20130.75), and most tools show low or negligible scores)",
-  "final p=0.567 calls=11 wall=13.2s"
+  "act: run_tool:ml_head (ml_head has low current score (0.31) and high potential to improve the fused probability if the video contains synthetic)",
+  "act: second_window (The temporal_head score is very high (0.99), suggesting strong synthetic characteristics, and the current fused score is)",
+  "final p=0.798 calls=9 wall=6.5s"
  ],
- "tool_calls": 11,
- "wall_s": 13.2,
+ "tool_calls": 9,
+ "wall_s": 6.5,
  "truth": 0,
  "generator": "real"
 }

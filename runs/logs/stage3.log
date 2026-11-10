@@ -1,0 +1,28 @@
+06:31 start robustness
+08:43 robustness exit 0
+08:43 start adversarial
+09:58 adversarial exit 0
+09:58 start ablation_full
+10:01 ablation_full exit 0
+10:01 start ablation_llm
+10:06 ablation_llm exit 0
+10:06 start reports2
+10:11 reports2 exit 0
+10:11 start reports3
+10:17 reports3 exit 0
+10:17 start vlm
+scripts/run_stage3.sh: line 5: 3515688 Segmentation fault         (core dumped) env "$@" > $L/stage3_$name.log 2>&1
+10:17 vlm exit 0
+10:17 start faceswap
+10:17 faceswap exit 0
+10:17 start latte
+10:34 latte exit 0
+10:34 start finetune
+12:19 finetune exit 0
+STAGE3_DONE
+12:23 start faceswap
+12:23 faceswap exit 0
+12:23 start vlm
+12:26 vlm exit 0
+RERUN_DONE
+12:43 latte_rerun exit 0
