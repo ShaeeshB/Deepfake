@@ -234,33 +234,40 @@ sev = lambda x: f"<b><font color='{ {'High': RED, 'Medium': AMBER, 'Low': GREEN}
 lat = v2["Latte"]["fusion_all"]; CS = CAL["sources"]
 s = [Spacer(1, 26 * mm), P("Limitations of the System", "title"), P("What the results do and do not show, the evidence for each limit, how far it affects the claims, and what would address it", "sub"),
      P(f"This document is deliberately blunt. The headline results ({pre(LG['bal_acc'])} balanced accuracy on held-out generators) are real measurements, and every limit below constrains how they can be used or cited. "
-       "Revised 10 November 2026 for release v1.0. Since 9 November, five more real sources, an external benchmark, per-domain calibration, a white-box attack, a face-swap check and a held-out "
-       "faithfulness test have been added; some earlier limits shrank, and the attack added a new one.", "body"),
+       "Revised 10 November 2026 for release v1.0 and the work on its limitations that followed. Since 9 November, five more real sources, an external benchmark, per-domain calibration, a white-box attack, a face-swap check and a held-out "
+       "faithfulness test were added; after v1.0, a whole-video scan, an input-purification defence, a larger VLM, a revised report guardrail, more stock footage and a production model trained on all generators. "
+       "Some limits shrank; several did not.", "body"),
      P("Summary", "h1"),
      table([["#", "Limitation", "Severity", "Effect on the claims"],
-            ["1", "Real video from unfamiliar sources is often called fake", sev("High"), f"Up to {pre(max(diag.values()))} false positives on a source never trained on; polished footage {pre(R2['davis'])} to {pre(R2['mixkit'])} even when trained on"],
+            ["1", "Real video from unfamiliar sources is often called fake", sev("High"), f"Up to {pre(max(diag.values()))} false positives on a source never trained on; polished footage {pre(R2['davis'])} to {pre(R2['mixkit'])} even when trained on "
+             f"({pre(prod['real']['real2_fpr']['fusion_all']['mixkit'])} to {pre(prod['real']['real2_fpr']['fusion_all']['pexels'])} for the production model); re-encoding still adds ~17 points"],
             ["2", "Style and content bias", sev("High"), f"Appearance statistics alone reach AUC {sc['lowlevel']['logo_macro_auc']:.2f}; limit 1 is the consequence"],
             ["3", "The headline depends on the test protocol", sev("High"), f"{pre(LG['bal_acc'])} (16 held out singly) vs {pre(SP['bal_acc'])} (4 held out together); target met only in the first"],
-            ["4", "Not robust to a white-box attacker", sev("High"), "A 2/255 perturbation flips every verdict on direct input; 8/255 survives H.264 delivery for most fakes"],
+            ["4", "Not robust to a white-box attacker", sev("High"), "A 2/255 perturbation flips every verdict on direct input; input purification stops only an attacker who ignores it"],
             ["5", "Latte (low-resolution generator) is consistently weak", sev("Medium"), f"{pre(PER_GEN['Latte'])} recall on the stress test; most of its shortfall"],
             ["6", "Per-domain calibration costs recall", sev("Medium"), "Fixes false positives in a new domain, but recall falls to 22-40% where the domain looks synthetic"],
             ["7", "Recall drops under heavy compression", sev("Medium"), f"Fake recall {pre(rob['h264_crf35']['tpr'])} at H.264 CRF 35 (clean {pre(rob['clean']['tpr'])})"],
             ["8", "The LLM planner and retrieval add little", sev("Medium"), "Architecture is functional, but the benefit is not demonstrated"],
-            ["9", "The VLM inspector failed validation", sev("Medium"), "Excluded from the verdict; its notes are not reliable evidence"],
-            ["10", "Report guardrail checks patterns, not meaning", sev("Medium"), f"{faith3['new']['kept_unfaithful']} of {faith3['new']['kept']} kept claims unfaithful on held-out reports"],
+            ["9", "The VLM inspector failed validation", sev("Medium"), f"Excluded from the verdict (AUC {vlm['auc']:.2f}; {vlm3['auc']:.2f} with a larger model); its notes are not reliable evidence"],
+            ["10", "Report guardrail checks patterns, not meaning", sev("Medium"), f"{faith4['held_out_frozen_rules']['kept_unfaithful']} of {faith4['held_out_frozen_rules']['kept']} kept claims unfaithful on the latest held-out reports"],
             ["11", "Statistical depth is limited in places", sev("Low"), "Single runs and small samples outside the two main protocols; one annotator; reused test sets"],
-            ["12", "Scope: video-level, full-synthesis only", sev("Low"), "No face-swap measurement beyond five pairs; no audio; first ~4 s only"]], [8, 66, 18, 82]), PageBreak()]
+            ["12", "Scope: video-level, full-synthesis only", sev("Low"), "No face-swap measurement beyond five pairs; no audio; the verdict uses the first ~4 s (--scan covers the rest)"]], [8, 66, 18, 82]), PageBreak()]
 s += [P("1. Data limitations", "h1"),
       P(f"<b>1.1 Real video from unfamiliar sources (High).</b> Trained on GenVideo reals only, the detector called {pre(r2a['pexels'])} of held-out Pexels stock clips fake. The deployed model trains on half of "
         f"each of eight real sources and flags {pre(R2['all'])} of their held-out halves, but stock and curated footage stays at {pre(R2['davis'])} to {pre(R2['mixkit'])}. When a source is left out of training "
         f"entirely, its rate rises to {', '.join(f'{NAMES[k]} {pre(diag[k])}' for k in NM8)}. Diversity helps (an unseen Pexels was {pre(LSOO_v1['Pexels']['pexels'])} with only two other sources in training), "
-        "but eight sources are not coverage of real-world footage. <b>Remedy:</b> more, deliberately different real sources; leave-one-source-out reporting; per-domain calibration (1.2)."),
+        "but eight sources are not coverage of real-world footage. A production model trained on 1,359 more stock clips and on re-encoded copies of real footage brings Mixkit and Pexels to "
+        f"{pre(prod['real']['real2_fpr']['fusion_all']['mixkit'])} and {pre(prod['real']['real2_fpr']['fusion_all']['pexels'])}, still the highest of the eight, and re-encoding a held-out Pexels clip still raises its "
+        f"false-alarm rate from {pre(prodp['real']['pexels']['flagged_fake'])} to {pre(prodp['real']['pexels_as_gv']['flagged_fake'])} ({pre(prodp['base']['pexels_as_gv']['flagged_fake'])} without the re-encoded copies). "
+        "<b>Remedy:</b> more, deliberately different real sources; leave-one-source-out reporting; per-domain calibration (1.2)."),
       P(f"<b>1.2 Calibration has a price (Medium).</b> Twenty known-real clips of a new domain bring its false-positive rate to about 5% for every source, but where the domain looks synthetic the threshold "
         f"must rise and recall on fakes falls (Mixkit {pre(CS['mixkit']['tpr_default'])} to {pre(CS['mixkit']['k20']['tpr_mean'])}, Pexels {pre(CS['pexels']['tpr_default'])} to {pre(CS['pexels']['k20']['tpr_mean'])}). "
         "Fewer than 19 clips give no threshold at all, and a single draw can land at 10 to 13% false positives."),
       P("<b>1.3 Datasets not used (Medium).</b> DeeperForensics-1.0, FaceForensics++ and DeepSpeak need access requests, so there is no face-swap measurement beyond five public pairs; GenVidBench's real "
         "videos (49 and 80 GB archives) were not downloaded, so its fakes are tested but its reals are not."),
-      P("<b>1.4 Short analysis window (Low).</b> Each video is scored on the first 2 s (16 frames at 8 fps) and, when long enough, a second 2 s window. Content after about 4 s is not analysed.")]
+      P("<b>1.4 Short analysis window (Low).</b> The verdict is based on the first 2 s (16 frames at 8 fps) and, when long enough, a second 2 s window. <font name='NM'>--scan</font> scores every 2 s "
+        f"window and finds generated content that starts later ({pre(scan['splice']['scan_2'])} of real-then-fake splices), but flags {pre(scan['real']['scan_2'])} of real clips and "
+        f"{pre(scan['real_real']['scan_2'])} of cuts between two real clips, so it is reported as a timeline next to the verdict, not as the verdict.")]
 s += [fimg("g14_real_sources.png", 150), P("Figure A. False positives on held-out real clips from eight new sources (limitation 1.1).", "note"), PageBreak()]
 s += [P("2. Evaluation limitations", "h1"),
       P(f"<b>2.1 The headline depends on the protocol (High).</b> Holding out one generator at a time gives {pre(LG['bal_acc'])} balanced accuracy (AUC {LG['auc']:.3f}, 3 seeds). "
@@ -269,7 +276,7 @@ s += [P("2. Evaluation limitations", "h1"),
         f"and in the stress test only {pre(PER_GEN['Latte'])} of its fakes are caught; it is 39% of the held-out fakes there. A re-encoding experiment rules out its resampling history as the cause (Figure B). "
         "Each broadening of the real training data made Latte worse, probably because its short, low-motion 256-pixel clips resemble some of the new real footage."),
       P(f"<b>2.3 Statistical depth (Low).</b> LOGO and the stress test have 3 seeds (std {100 * LG_std:.1f} and {100 * SP['std']:.1f} point). Leave-one-source-out, ablations, robustness, the attack and the probes are single runs; "
-        "the attack uses 60 clips, the VLM test 30, the report tests 2 × 30 and the face-swap check 5 pairs. The same 1,159 GenVideo test reals and 2,196 new-source held-out reals are reused in every fold. "
+        "the attack uses 60 clips (and 30 for the defence), the VLM test 30, the report tests 3 × 30, the scan 4 × 60 and the face-swap check 5 pairs. The same 1,159 GenVideo test reals and 2,196 new-source held-out reals are reused in every fold. "
         "Report faithfulness was labelled by one annotator. Retrieval's authored queries were written with the knowledge base.")]
 s += [fimg("g15_latte_probe.png", 140), P("Figure B. Swapping encoding histories (limitation 2.2).", "note"), PageBreak()]
 s += [P("3. Method limitations", "h1"),
@@ -278,7 +285,9 @@ s += [P("3. Method limitations", "h1"),
         "shortcut that flips between datasets, so audio is not used."),
       P(f"<b>3.2 Adversarial robustness (High).</b> A white-box PGD attack with an invisible 2/255 perturbation flips every verdict when the attacker controls the model input. Delivered as an H.264 file, "
         f"the attack still hides {pre(1 - adv['fake_eps8']['flagged_fake_file'])} of fakes at 8/255 and frames every real clip. The attack does not optimise through the codec, so a determined attacker would do better. "
-        "No defence was attempted. Anyone deploying the detector against adaptive adversaries should treat it as unhardened."),
+        f"Randomised input purification (--purify) restores {pre(advd['fake']['naive_def']['4'])} fake recall at 4/255 when the attacker ignores it, but an adaptive attacker that optimises through it "
+        f"brings fake recall to {pre(advd['fake']['adaptive_def']['4'])} and flags {pre(advd['real']['adaptive_def']['4'])} of reals at 4/255, and the defence costs "
+        f"{100 * (advd['clean']['undefended']['bal_acc'] - advd['clean']['defended']['bal_acc']):.0f} points of clean accuracy. Anyone deploying the detector against adaptive adversaries should treat it as unhardened."),
       P(f"<b>3.3 Compression robustness (Medium).</b> Ranking quality is stable (AUC {min(v['auc'] for v in rob.values()):.3f} or above under all 12 perturbations, five of them unseen), but fake recall at the "
         f"fixed threshold falls to {pre(rob['h264_crf35']['tpr'])} at H.264 CRF 35 (clean {pre(rob['clean']['tpr'])}). Before augmentation it was 46 to 52%."),
       P(f"<b>3.4 The agent adds little (Medium).</b> The LLM planner reaches the same accuracy as a hand-written rule policy ({pre(abl_llm['full_agent']['bal_acc'])} vs {pre(abl_llm['scripted_agent']['bal_acc'])} on the 200-clip subset) "
@@ -287,14 +296,15 @@ s += [P("3. Method limitations", "h1"),
       P(f"<b>3.5 Retrieval and case memory change no decision (Medium).</b> Adding them changes balanced accuracy by {100 * abs(abl['+rag']['bal_acc'] - abl['tools_only_2win']['bal_acc']):.1f} point. "
         f"Retrieval only adds context to the report; on the agent's real queries BM25 is precise ({RETU['bm25']['precision@3']:.2f} precision@3), the dense retriever is not ({RETU['dense']['precision@3']:.2f})."),
       P(f"<b>3.6 The VLM inspector failed validation (Medium).</b> On 30 clips its anomaly score gives AUC {vlm['auc']:.2f}, inverted: it reported anomalies on more real clips than generated ones. "
-        "It never enters the fused probability and is off by default."),
+        f"Qwen3-VL-4B on the same clips is at chance (AUC {vlm3['auc']:.2f}), and asked directly for a likelihood it answers 0.85-0.95 for every clip. It never enters the fused probability and is off by default."),
       P("<b>3.7 Backbone (Low).</b> The CLIP backbone is frozen. Fine-tuning its last four blocks raised AUC but not balanced accuracy and lowered external recall; full fine-tuning did not fit the 6 GB GPU.")]
 s += [fimg("g17_adversarial.png", 140), P("Figure C. White-box attack: fakes still flagged and reals flagged (limitation 3.2).", "note"), PageBreak()]
 s += [P("4. Report-generation limitations", "h1"),
       P(f"<b>4.1 The guardrail checks patterns, not meaning (Medium).</b> On two samples of 30 videos the report writer produced {rep['raw']} and {rep3['raw']} claims. None had an invalid citation or a number "
         f"that disagreed with the evidence; the guardrail removed {rep['dropped']} and {rep3['dropped']} for universal quantifiers, misbound values, qualifiers and verdict wording. Every claim was then labelled by hand. "
-        f"On the held-out sample, {faith3['new']['kept_unfaithful']} of {faith3['new']['kept']} kept claims ({pre(faith3['new']['kept_unfaithful_rate'])}; upper 95% bound {pre(faith3['new']['kept_unfaithful_rate_upper95'])}) "
-        "are still wrong in meaning: a clip score bound to a frame, 0.072 called 'moderate', a weak tool's score called 'strong evidence'. The reports restate tool scores with little interpretation."),
+        f"On the first held-out sample, 6 of 91 kept claims (6.6%) were still wrong in meaning; the rules were revised and frozen, and on a third sample "
+        f"{faith4['held_out_frozen_rules']['kept_unfaithful']} of {faith4['held_out_frozen_rules']['kept']} kept claims ({pre(faith4['held_out_frozen_rules']['kept_unfaithful_rate'])}; upper 95% bound 8.8%) are, "
+        "for example a 0.999 score bound to frames that are 1.000. The reports restate tool scores with little interpretation."),
       P("5. Scope limitations", "h1"),
       *[Paragraph(t, st["bul"], bulletText="•") for t in [
           "The system estimates the likelihood that a video is <b>fully AI-generated</b>. It does not detect face swaps or partial edits (five public face-swap pairs were not separated), and a low probability is <b>not proof of authenticity</b>.",
@@ -304,13 +314,13 @@ s += [P("4. Report-generation limitations", "h1"),
       *[Paragraph(t, st["bul"], bulletText="•") for t in [
           "Heavy jobs must be run one at a time on a 15 GB machine; feature banks are memory-mapped so the eight-source data fits.",
           "GPU inference of the local LLMs needs a CUDA build of llama.cpp; the Docker image is CPU-only and was built in CI, not on the development machine (no root).",
-          "68 unit tests cover normalisation, metrics, the guardrail, the agent, calibration, the API and the splits; the trained models and LLM prompts are not unit tested.",
+          "75 unit tests cover normalisation, metrics, the guardrail, the agent, calibration, the API, the splits and the scan summary; the trained models and LLM prompts are not unit tested.",
           "Author names are not yet set; the code is MIT-licensed, the released weights inherit the datasets' non-commercial terms."]],
       P("7. What would reduce these limits, in order of value", "h1"),
       table([["Step", "Addresses"], ["Add more, deliberately different real sources; report leave-one-source-out false-positive rates", "1"], ["Ship per-domain calibration with deployments and report recall at the calibrated threshold", "1, 6"],
-             ["Collect more short, low-resolution, low-motion fakes (Latte-like)", "5"], ["Attacks through the codec, then adversarial training or input purification", "4"],
+             ["Collect more short, low-resolution, low-motion fakes (Latte-like)", "5"], ["Adversarial training, measured against the adaptive attack (input purification is not enough)", "4"],
              ["Face-swap control on FaceForensics++ / DeeperForensics / DeepSpeak once access is granted", "12"],
-             ["Replace the LLM planner with the rule policy, or give it a decision it can influence", "8"], ["A semantic check for reports and a second annotator", "10, 11"], ["Drop the VLM from claims unless a larger model validates", "9"]], [140, 34])]
+             ["Replace the LLM planner with the rule policy, or give it a decision it can influence", "8"], ["A semantic check for reports and a second annotator", "10, 11"], ["Keep the VLM out of claims (two models failed validation)", "9"]], [140, 34])]
 build("docs/Limitations.pdf", s, "Limitations of the agentic AI-generated-video detector", "Limitations of the system")
 
 # ================================================================ 3. REFERENCES AND DATA
@@ -323,8 +333,8 @@ s = [Spacer(1, 26 * mm), P("References and Data Used", "title"), P("Datasets, pr
             ["GenVideo (10 shards of a community mirror of the 50k set)", "Hugging Face: sshaiton/GenVideo-50k-shard (shards 0 to 9); card lists the MIT licence", "12,015 (6,053 real, 5,962 fake; 10 generators)", "Train / val / test"],
             ["Sora 2, Veo 3, Kling, Wan 2, HunyuanVideo", "Hugging Face: 34data/gen-videos-{sora2, veo3, kling, wan2, hunyuanvideo}", "302 / 314 / 300 / 300 / 1,517 fake", "Held-out generators"],
             ["GenVidBench subset", "Hugging Face: jian-0/GenVidBench (OpenAI_Sora.zip, keling.zip, Pair1/ms.rar, Pair2/mora.rar)", "51 Sora, 269 Kling, 500 Mora, 1,000 ModelScope fake", "External test; ModelScope half in training"],
-            ["Pexels stock footage", "Hugging Face: zengxianyu/open-sora-pexels-subset (Pexels licence)", "575 real", "317 train / 258 held out"],
-            ["Mixkit stock footage", "Hugging Face: FastVideo/Mixkit-Src (one clip per stock video)", "600 real", "290 train / 310 held out"],
+            ["Pexels stock footage", "Hugging Face: zengxianyu/open-sora-pexels-subset (Pexels licence)", "575 real (+143 for the production model)", "317 train / 258 held out (+73 / 70)"],
+            ["Mixkit stock footage", "Hugging Face: FastVideo/Mixkit-Src (one clip per stock video)", "600 real (+1,216 for the production model)", "290 train / 310 held out (+580 / 636)"],
             ["DAVIS 2017 (480p)", "Hugging Face: emirkisa/DAVIS-2017-480p-mp4", "90 real", "52 train / 38 held out"],
             ["Something-Something v2 (240p)", "Hugging Face: jayzhu486/Something_Something_V2_240p (original licence research-only)", "1,000 real", "506 train / 494 held out"],
             ["Australian dashcam driving", "Hugging Face: qutegocentric/Australian_Roads_Dashcam_Driving", "128 real", "62 train / 66 held out"],
@@ -348,7 +358,7 @@ s += [P("3. Native video formats (why normalisation was needed)", "h1"),
       P("4. Pretrained models and software", "h1"),
       table([["Component", "Model / library", "Version or source"],
              ["Frame embeddings", "CLIP ViT-L/14 (OpenAI weights) via open_clip", "open_clip_torch 3.3.0"], ["Second backbone (evaluated, dropped)", "DINOv2 ViT-B/14 (lvd142m) via timm", "timm 1.0.30"],
-             ["Agent and report LLM", "Qwen3-4B-Instruct-2507, Q4_K_M GGUF", "Hugging Face: unsloth/Qwen3-4B-Instruct-2507-GGUF"], ["Vision-language inspector", "Qwen2.5-VL-3B-Instruct Q4_K_M + mmproj-F16", "Hugging Face: unsloth/Qwen2.5-VL-3B-Instruct-GGUF"],
+             ["Agent and report LLM", "Qwen3-4B-Instruct-2507, Q4_K_M GGUF", "Hugging Face: unsloth/Qwen3-4B-Instruct-2507-GGUF"], ["Vision-language inspector", "Qwen2.5-VL-3B-Instruct Q4_K_M + mmproj-F16; Qwen3-VL-4B-Instruct Q4_K_M + mmproj-F16 (default when present)", "Hugging Face: unsloth/Qwen2.5-VL-3B-Instruct-GGUF; Qwen/Qwen3-VL-4B-Instruct-GGUF"],
              ["LLM runtime", "llama.cpp via llama-cpp-python, CUDA build", "llama_cpp_python 0.3.36; CUDA 13.4 toolkit"], ["Text embeddings", "bge-small-en-v1.5 via sentence-transformers", "sentence-transformers 6.2.0"],
              ["Vector store, keyword search", "Qdrant (embedded), BM25", "qdrant-client 1.20.0; rank-bm25 0.2.2"], ["Agent orchestration", "LangGraph", "langgraph 1.2.18"],
              ["Tool models", "LightGBM, scikit-learn, PyTorch", "lightgbm 4.7.0; scikit-learn 1.9.1; torch 2.14.1 (CUDA 13)"], ["Video processing", "FFmpeg (libx264, libx265, libvpx-vp9, SVT-AV1)", "system package"],

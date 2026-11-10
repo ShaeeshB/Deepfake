@@ -8,31 +8,31 @@
   "overclaim": 2
  },
  "old": {
-  "kept": 99,
-  "kept_unfaithful": 11,
-  "kept_unfaithful_rate": 0.1111111111111111,
-  "kept_unfaithful_rate_upper95": 0.19011643481938723,
+  "kept": 96,
+  "kept_unfaithful": 8,
+  "kept_unfaithful_rate": 0.08333333333333333,
+  "kept_unfaithful_rate_upper95": 0.15761080190769822,
   "dropped_faithful": 3,
-  "recall_of_unfaithful": 0.45,
-  "precision_of_drops": 0.75,
+  "recall_of_unfaithful": 0.6,
+  "precision_of_drops": 0.8,
   "drops_by_rule": {
-   "overgeneralisation": 11,
-   "qualifier mismatch": 1
+   "overgeneralisation": 13,
+   "qualifier mismatch": 2
   }
  },
  "new": {
-  "kept": 91,
-  "kept_unfaithful": 6,
-  "kept_unfaithful_rate": 0.06593406593406594,
-  "kept_unfaithful_rate_upper95": 0.13800354017007568,
-  "dropped_faithful": 6,
-  "recall_of_unfaithful": 0.7,
-  "precision_of_drops": 0.7,
+  "kept": 88,
+  "kept_unfaithful": 1,
+  "kept_unfaithful_rate": 0.011363636363636364,
+  "kept_unfaithful_rate_upper95": 0.06169375395938655,
+  "dropped_faithful": 4,
+  "recall_of_unfaithful": 0.95,
+  "precision_of_drops": 0.8260869565217391,
   "drops_by_rule": {
-   "overgeneralisation": 11,
-   "binding mismatch": 7,
-   "qualifier mismatch": 1,
-   "verdict overreach": 1
+   "overgeneralisation": 13,
+   "binding mismatch": 6,
+   "qualifier mismatch": 2,
+   "verdict overreach": 2
   }
  }
 }

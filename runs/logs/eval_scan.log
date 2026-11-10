@@ -1,0 +1,274 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0 real std=0.011 max=0.020 n=5
+1 real std=0.093 max=0.225 n=6
+2 real std=0.022 max=0.031 n=5
+3 real std=0.002 max=0.028 n=5
+4 real std=0.005 max=0.009 n=5
+5 real std=0.007 max=0.051 n=5
+6 real std=0.007 max=0.036 n=5
+7 real std=0.125 max=0.263 n=23
+8 real std=0.007 max=0.007 n=5
+9 real std=0.035 max=0.083 n=5
+10 real std=0.042 max=0.055 n=9
+11 real std=0.102 max=0.126 n=6
+12 real std=0.015 max=0.013 n=5
+13 real std=0.003 max=0.009 n=5
+14 real std=0.052 max=0.096 n=5
+15 real std=0.254 max=0.348 n=6
+16 real std=0.002 max=0.013 n=5
+17 real std=0.167 max=0.361 n=5
+18 real std=0.023 max=0.041 n=5
+19 real std=0.011 max=0.015 n=5
+20 real std=0.111 max=0.278 n=5
+21 real std=0.032 max=0.034 n=5
+22 real std=0.002 max=0.002 n=5
+23 real std=0.003 max=0.519 n=5
+24 real std=0.004 max=0.949 n=5
+25 real std=0.015 max=0.086 n=5
+26 real std=0.142 max=0.840 n=5
+27 real std=0.018 max=0.021 n=5
+28 real std=0.027 max=0.051 n=5
+29 real std=0.156 max=0.250 n=5
+30 real std=0.023 max=0.022 n=5
+31 real std=0.120 max=0.143 n=5
+32 real std=0.012 max=0.155 n=5
+33 real std=0.005 max=0.021 n=5
+34 real std=0.008 max=0.017 n=5
+35 real std=0.024 max=0.026 n=5
+36 real std=0.007 max=0.007 n=5
+37 real std=0.012 max=0.016 n=5
+38 real std=0.004 max=0.045 n=5
+39 real std=0.006 max=0.007 n=5
+40 real std=0.004 max=0.161 n=5
+41 real std=0.003 max=0.031 n=5
+42 real std=0.300 max=0.629 n=4
+43 real std=0.006 max=0.044 n=5
+44 real std=0.119 max=0.158 n=15
+45 real std=0.173 max=0.270 n=6
+46 real std=0.234 max=0.953 n=6
+47 real std=0.041 max=0.066 n=5
+48 real std=0.039 max=0.109 n=5
+49 real std=0.003 max=0.010 n=5
+50 real std=0.008 max=0.011 n=5
+51 real std=0.002 max=0.015 n=5
+52 real std=0.334 max=0.433 n=6
+53 real std=0.004 max=0.004 n=5
+54 real std=0.028 max=0.069 n=5
+55 real std=0.011 max=0.020 n=5
+56 real std=0.009 max=0.072 n=5
+57 real std=0.115 max=0.151 n=13
+58 real std=0.001 max=0.003 n=5
+59 real std=0.005 max=0.032 n=5
+60 fake std=0.830 max=0.976 n=7
+61 fake std=0.998 max=1.000 n=7
+62 fake std=0.999 max=0.999 n=7
+63 fake std=0.916 max=0.999 n=7
+64 fake std=0.993 max=0.995 n=7
+65 fake std=0.210 max=0.873 n=7
+66 fake std=0.999 max=0.999 n=4
+67 fake std=0.997 max=0.999 n=7
+68 fake std=0.998 max=0.999 n=4
+69 fake std=0.997 max=0.997 n=4
+70 fake std=0.998 max=0.998 n=7
+71 fake std=0.996 max=0.997 n=7
+72 fake std=0.999 max=0.999 n=4
+73 fake std=0.992 max=0.996 n=7
+74 fake std=0.999 max=0.999 n=7
+75 fake std=0.999 max=0.999 n=7
+76 fake std=0.647 max=0.918 n=7
+77 fake std=0.998 max=0.999 n=7
+78 fake std=0.999 max=0.999 n=4
+79 fake std=0.998 max=0.998 n=4
+80 fake std=0.541 max=0.988 n=7
+81 fake std=0.999 max=0.999 n=4
+82 fake std=0.664 max=0.988 n=7
+83 fake std=0.826 max=0.914 n=4
+84 fake std=0.999 max=0.999 n=7
+85 fake std=0.986 max=0.999 n=7
+86 fake std=0.999 max=1.000 n=7
+87 fake std=0.999 max=0.999 n=7
+88 fake std=0.998 max=0.999 n=4
+89 fake std=0.960 max=0.968 n=4
+90 fake std=0.993 max=0.995 n=4
+91 fake std=0.998 max=0.998 n=7
+92 fake std=0.997 max=0.999 n=4
+93 fake std=0.965 max=0.988 n=7
+94 fake std=0.998 max=0.999 n=7
+95 fake std=0.995 max=0.999 n=7
+96 fake std=0.991 max=0.993 n=7
+97 fake std=0.999 max=1.000 n=4
+98 fake std=0.998 max=0.999 n=7
+99 fake std=0.997 max=0.998 n=7
+100 fake std=0.998 max=0.999 n=4
+101 fake std=0.998 max=0.999 n=4
+102 fake std=0.999 max=1.000 n=7
+103 fake std=0.999 max=0.999 n=4
+104 fake std=0.999 max=0.999 n=4
+105 fake std=0.999 max=0.999 n=4
+106 fake std=0.928 max=0.987 n=7
+107 fake std=0.997 max=0.998 n=4
+108 fake std=0.196 max=0.247 n=7
+109 fake std=0.999 max=0.999 n=4
+110 fake std=0.997 max=0.998 n=4
+111 fake std=0.999 max=0.999 n=7
+112 fake std=0.999 max=1.000 n=4
+113 fake std=0.007 max=0.460 n=7
+114 fake std=0.999 max=0.999 n=4
+115 fake std=0.999 max=0.999 n=7
+116 fake std=0.998 max=0.999 n=4
+117 fake std=0.999 max=0.999 n=7
+118 fake std=0.999 max=0.999 n=7
+119 fake std=0.999 max=0.999 n=7
+120 splice std=0.008 max=0.999 n=6
+121 splice std=0.133 max=0.999 n=6
+122 splice std=0.122 max=0.964 n=6
+123 splice std=0.012 max=1.000 n=6
+124 splice std=0.811 max=0.990 n=6
+125 splice std=0.011 max=0.996 n=6
+126 splice std=0.355 max=0.901 n=6
+127 splice std=0.009 max=0.997 n=6
+128 splice std=0.006 max=0.998 n=6
+129 splice std=0.998 max=0.998 n=6
+130 splice std=0.012 max=0.996 n=6
+131 splice std=0.005 max=0.965 n=6
+132 splice std=0.004 max=0.998 n=6
+133 splice std=0.005 max=0.998 n=6
+134 splice std=0.046 max=0.999 n=6
+135 splice std=0.004 max=0.998 n=6
+136 splice std=0.985 max=1.000 n=6
+137 splice std=0.051 max=0.996 n=6
+138 splice std=0.012 max=0.998 n=6
+139 splice std=0.021 max=0.995 n=6
+140 splice std=0.115 max=0.996 n=6
+141 splice std=0.022 max=0.999 n=6
+142 splice std=0.005 max=0.999 n=6
+143 splice std=0.001 max=0.998 n=6
+144 splice std=0.003 max=0.966 n=6
+145 splice std=0.003 max=0.995 n=6
+146 splice std=0.927 max=0.962 n=6
+147 splice std=0.048 max=0.995 n=6
+148 splice std=0.001 max=0.331 n=6
+149 splice std=0.020 max=0.998 n=6
+150 splice std=0.006 max=0.998 n=6
+151 splice std=0.965 max=0.998 n=6
+152 splice std=0.003 max=0.999 n=6
+153 splice std=0.017 max=0.998 n=6
+154 splice std=0.179 max=0.999 n=6
+155 splice std=0.004 max=0.996 n=6
+156 splice std=0.009 max=0.999 n=6
+157 splice std=0.768 max=0.997 n=6
+158 splice std=0.008 max=0.998 n=6
+159 splice std=0.028 max=0.997 n=6
+160 splice std=0.013 max=0.999 n=6
+161 splice std=0.001 max=0.997 n=6
+162 splice std=0.007 max=0.999 n=6
+163 splice std=0.068 max=0.999 n=6
+164 splice std=0.003 max=0.046 n=6
+165 splice std=0.009 max=0.912 n=6
+166 splice std=0.003 max=0.998 n=6
+167 splice std=0.002 max=0.998 n=6
+168 splice std=0.010 max=0.995 n=6
+169 splice std=0.003 max=0.991 n=6
+170 splice std=0.003 max=0.996 n=6
+171 splice std=0.001 max=0.997 n=6
+172 splice std=0.002 max=0.998 n=6
+173 splice std=0.037 max=0.992 n=6
+174 splice std=0.030 max=0.998 n=6
+175 splice std=0.911 max=0.993 n=6
+176 splice std=0.011 max=0.999 n=6
+177 splice std=0.060 max=0.999 n=6
+178 splice std=0.071 max=1.000 n=6
+179 splice std=0.007 max=0.997 n=6
+180 real_real std=0.008 max=0.035 n=6
+181 real_real std=0.133 max=0.158 n=6
+182 real_real std=0.122 max=0.158 n=6
+183 real_real std=0.012 max=0.078 n=6
+184 real_real std=0.811 max=0.813 n=6
+185 real_real std=0.011 max=0.043 n=6
+186 real_real std=0.355 max=0.901 n=6
+187 real_real std=0.009 max=0.665 n=6
+188 real_real std=0.006 max=0.013 n=6
+189 real_real std=0.998 max=0.997 n=6
+190 real_real std=0.012 max=0.013 n=6
+191 real_real std=0.005 max=0.080 n=6
+192 real_real std=0.004 max=0.054 n=6
+193 real_real std=0.005 max=0.980 n=6
+194 real_real std=0.046 max=0.207 n=6
+195 real_real std=0.004 max=0.079 n=6
+196 real_real std=0.985 max=0.993 n=6
+197 real_real std=0.051 max=0.980 n=6
+198 real_real std=0.012 max=0.033 n=6
+199 real_real std=0.021 max=0.273 n=6
+200 real_real std=0.115 max=0.122 n=6
+201 real_real std=0.022 max=0.021 n=6
+202 real_real std=0.005 max=0.019 n=6
+203 real_real std=0.001 max=0.007 n=6
+204 real_real std=0.003 max=0.024 n=6
+205 real_real std=0.003 max=0.010 n=6
+206 real_real std=0.927 max=0.962 n=6
+207 real_real std=0.048 max=0.086 n=6
+208 real_real std=0.001 max=0.123 n=6
+209 real_real std=0.020 max=0.041 n=6
+210 real_real std=0.006 max=0.166 n=6
+211 real_real std=0.965 max=0.970 n=6
+212 real_real std=0.003 max=0.018 n=6
+213 real_real std=0.017 max=0.837 n=6
+214 real_real std=0.179 max=0.395 n=6
+215 real_real std=0.004 max=0.204 n=6
+216 real_real std=0.009 max=0.043 n=6
+217 real_real std=0.768 max=0.907 n=6
+218 real_real std=0.008 max=0.034 n=6
+219 real_real std=0.028 max=0.317 n=6
+220 real_real std=0.013 max=0.037 n=6
+221 real_real std=0.001 max=0.024 n=6
+222 real_real std=0.007 max=0.783 n=6
+223 real_real std=0.068 max=0.386 n=6
+224 real_real std=0.003 max=0.485 n=6
+225 real_real std=0.009 max=0.053 n=6
+226 real_real std=0.003 max=0.008 n=6
+227 real_real std=0.002 max=0.017 n=6
+228 real_real std=0.010 max=0.179 n=6
+229 real_real std=0.003 max=0.043 n=6
+230 real_real std=0.003 max=0.888 n=6
+231 real_real std=0.001 max=0.007 n=6
+232 real_real std=0.002 max=0.120 n=6
+233 real_real std=0.037 max=0.040 n=6
+234 real_real std=0.030 max=0.146 n=6
+235 real_real std=0.911 max=0.951 n=6
+236 real_real std=0.011 max=0.027 n=6
+237 real_real std=0.060 max=0.084 n=6
+238 real_real std=0.071 max=0.141 n=6
+239 real_real std=0.007 max=0.018 n=6
+{
+ "fake": {
+  "n": 60,
+  "mean_windows": 5.8,
+  "standard": 0.95,
+  "scan_max": 0.9666666666666667,
+  "scan_2": 0.9666666666666667
+ },
+ "real": {
+  "n": 60,
+  "mean_windows": 5.75,
+  "standard": 0.0,
+  "scan_max": 0.08333333333333333,
+  "scan_2": 0.05
+ },
+ "real_real": {
+  "n": 60,
+  "mean_windows": 6.0,
+  "standard": 0.11666666666666667,
+  "scan_max": 0.23333333333333334,
+  "scan_2": 0.2
+ },
+ "splice": {
+  "n": 60,
+  "mean_windows": 6.0,
+  "standard": 0.11666666666666667,
+  "scan_max": 0.9666666666666667,
+  "scan_2": 0.9666666666666667
+ },
+ "note": "rates are the share flagged fake; for real and real_real that is the false-positive rate, for fake and splice the recall"
+}
+EXIT 0

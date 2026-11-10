@@ -88,13 +88,14 @@ class Data:
         self.windows = [w for w in WINDOWS if w in self.bank["clip"]]
         # recompression / resampling-augmented training copies (compact: only the augmented rows are stored)
         self.augX, self.augpos, self.aug = {}, np.full(N, -1), False
-        dirs = [Path(root, "v2", "augml")] + ([Path(root, "v2", "augml_noise")] if os.environ.get("USE_AUG_NOISE") else [])
+        dirs = [Path(root, "v2", "augml")] + ([Path(root, "v2", "augml_noise")] if os.environ.get("USE_AUG_NOISE") else []) \
+            + ([Path(root, "v2", "augml_real")] if os.environ.get("USE_AUG_REAL") else [])
         files = [f for ad in dirs if ad.exists() for f in sorted(ad.glob("chunk_*.npz"))]   # row sets are disjoint across dirs
         if os.environ.get("USE_AUG") and files:
             ri_all = []
             for f in files:
                 c = np.load(f); ri_all.append(c["row_idx"][c["valid"]])
-            ri_all = np.concatenate(ri_all); tag = "aug" + ("_noise" if len(dirs) > 1 else "")
+            ri_all = np.concatenate(ri_all); tag = "aug" + ("_noise" if os.environ.get("USE_AUG_NOISE") else "") + ("_real" if os.environ.get("USE_AUG_REAL") else "")
             def fill_aug(out, key):
                 k = 0
                 for f in files:

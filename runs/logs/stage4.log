@@ -1,0 +1,8 @@
+14:54 scan EXIT 0
+14:54 start s1_real
+15:00 s1_real exit 0
+15:00 start probe_real
+15:19 probe_real exit 0
+15:19 start reports4
+15:26 reports4 exit 0
+STAGE4_DONE

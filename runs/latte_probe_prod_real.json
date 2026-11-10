@@ -1,0 +1,50 @@
+{
+ "real": {
+  "n": 150,
+  "flagged_fake": 0.006666666666666667,
+  "median_p": 0.022032831354098233,
+  "mean_logit": -4.00662039855208
+ },
+ "real_native256": {
+  "n": 150,
+  "flagged_fake": 0.006666666666666667,
+  "median_p": 0.020418882612365206,
+  "mean_logit": -4.047707784961684
+ },
+ "fake": {
+  "n": 150,
+  "flagged_fake": 1.0,
+  "median_p": 0.9981056335986213,
+  "mean_logit": 6.063792766741701
+ },
+ "fake_native256": {
+  "n": 150,
+  "flagged_fake": 1.0,
+  "median_p": 0.9980462652079809,
+  "mean_logit": 6.030443583100936
+ },
+ "latte": {
+  "n": 150,
+  "flagged_fake": 1.0,
+  "median_p": 0.9942968248870208,
+  "mean_logit": 5.085333347703363
+ },
+ "latte_upscaled": {
+  "n": 150,
+  "flagged_fake": 1.0,
+  "median_p": 0.993503559865564,
+  "mean_logit": 4.897250902562521
+ },
+ "pexels": {
+  "n": 150,
+  "flagged_fake": 0.16666666666666666,
+  "median_p": 0.1321126486644577,
+  "mean_logit": -1.3193119589819342
+ },
+ "pexels_as_gv": {
+  "n": 150,
+  "flagged_fake": 0.34,
+  "median_p": 0.2509504298122335,
+  "mean_logit": -0.5794762753907228
+ }
+}

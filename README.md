@@ -168,7 +168,8 @@ All data is under `data/raw/` (git-ignored). **No videos are redistributed.**
 | DAVIS 2017, raw 480p sequences (`emirkisa/DAVIS-2017-480p-mp4`) | 90 real | new real source: 52 train / 38 `test2` |
 | GenVidBench fakes (`jian-0/GenVidBench`): OpenAI Sora demos, Kling, Mora | 51 / 269 / 500 | `ext_test`: external fakes, never trained on |
 | GenVidBench ModelScope | 1,000 | 514 train / 486 `ext_test` (MD5 of the path) |
-| **Total** | **20,961** | |
+| Fourth real batch (after v1.0): 1,216 more Mixkit stock videos and 143 more Pexels clips ([fetch_real4.py](scripts/fetch_real4.py)) | 1,359 real | joins the Mixkit / Pexels sources: 653 train / 706 `test2`; used only by the production model (§6.16) |
+| **Total** | **22,320** | (20,961 for v1.0 and every result outside §6.16) |
 
 **Splits** ([synth_manifest.py](deepfake/data/synth_manifest.py), seed 1337). GenVideo reals 70 / 10 / 20; GenVideo fakes
 split per generator except **Pika and Latte, held out entirely**; all five modern generators held out entirely.
@@ -377,15 +378,22 @@ The real side here is GenVideo reals only; perturbed new-source reals were not t
   15 real clips but on only 4 of 15 fakes, and its "anomalies" include "the lamp is on". It fills the output schema rather than
   inspecting. **It is not a usable detector or reliable evidence; the VLM is off by default, never enters the fused probability,
   and its observations must not be trusted without human review.** 5.3 s per clip. (The CPU run on the first system gave AUC 0.07.)
-- **Reports** (deployed model, Qwen3-4B on GPU, [eval_reports2.py](scripts/eval_reports2.py)), two disjoint samples of 30 clips:
+  **A larger, newer VLM does not fix it** (`DEEPFAKE_VLM=qwen3vl-4b python scripts/eval_vlm.py 30 _qwen3vl`, same 30 clips):
+  Qwen3-VL-4B's anomaly score gives AUC 0.44 (95 % CI 0.26 to 0.64), i.e. chance rather than inverted; it often repeats one
+  observation to fill the array (10 of 30 clips), and counting each observation once (now done by the inspector) gives 0.32. A
+  second prompt, fixed before the run, asks the model directly for the likelihood that the frames are AI-generated ("judge"): AUC
+  0.66 (CI 0.46 to 0.82), but it answers 0.85–0.95 for every clip, real or fake, so it flags all 30. Qwen3-VL-4B is now the default
+  VLM when its files are present (it is no longer inverted); the conclusion above stands for both models.
+- **Reports** (deployed model, Qwen3-4B on GPU, [eval_reports2.py](scripts/eval_reports2.py)), three disjoint samples of 30 clips:
 
   | Sample | Claims written | Removed: universal quantifier / wrong binding / qualifier / verdict overreach | Kept | s / report |
   |---|---|---|---|---|
   | original (`runs/reports2/`) | 117 | 13 / 2 / 0 / 1 | 101 | 8.4 |
   | fresh, incl. new-source reals (`runs/reports3/`) | 111 | 11 / 7 / 1 / 1 | 91 | 8.2 |
+  | third, after the rule revision (`runs/reports4/`) | 119 | 11 / 8 / 0 / 1 (+ 2 number mismatches) | 97 | 9.3 |
 
-  No claim was removed for an invalid citation or a number mismatch: the LLM copies numbers faithfully. What it gets wrong is
-  meaning.
+  No claim was ever removed for an invalid citation, and only two (both in the third sample) for a number mismatch: the LLM copies
+  numbers faithfully. What it gets wrong is meaning.
 - **Semantic faithfulness, labelled by hand** ([eval_faithfulness.py](scripts/eval_faithfulness.py), one annotator). Every claim
   was labelled against its cited evidence as faithful, *unsupported* (generalises beyond it, e.g. "all frames" when three are
   listed), *wrong* (value bound to the wrong frame or field) or *overclaim* (a tool score presented as a verdict). Guardrail rules
@@ -395,12 +403,21 @@ The real side here is GenVideo reals only; perturbed new-source reals were not t
   | Set | Claims | Unfaithful | Kept, rules 1–4 | Kept, rules 1–6 (deployed) | Faithful claims removed |
   |---|---|---|---|---|---|
   | development (v1 reports, `runs/archive_v1/reports2/`) | 116 | 19 (16 %) | 5 of 101 unfaithful | **0 of 96** (≤ 3.8 %) | 1 |
-  | **held-out** (`runs/reports3/`) | 111 | 20 (18 %) | 11 of 99 (11.1 %) | **6 of 91 (6.6 %, ≤ 13.8 %)** | 6 |
+  | held-out for rules 1–6 (`runs/reports3/`) | 111 | 20 (18 %) | 11 of 99 (11.1 %) | 6 of 91 (6.6 %, ≤ 13.8 %) | 6 |
+  | **held-out for the revised rules** (`runs/reports4/`) | 119 | 16 (13 %) | 5 of 106 (4.7 %) | **3 of 97 (3.1 %, ≤ 8.8 %)** | 9 |
 
-  (≤ = one-sided 95 % Clopper–Pearson upper bound.) On held-out reports the guardrail removes 70 % of unfaithful claims and
-  roughly halves what gets through, but **about one kept claim in 15 is still unfaithful**. The rules are pattern checks: the
-  ones that slip through bind the clip score to a frame, call 0.072 "moderate" or call a weak tool's score "strong evidence".
-  Reports are literal restatements of tool scores with little added insight.
+  (≤ = one-sided 95 % Clopper–Pearson upper bound.) After the second set, the rules were revised on its misses (the quantifier rule
+  also catches "all sampled / listed frames"; "moderate" needs a value between 0.3 and 0.7; "clearly", "strong / compelling
+  evidence" count as overreach; a value written *before* "at frame N" must be frame N's), which makes the second set in-sample
+  (1 of 88 kept claims unfaithful). A third sample of 30 fresh clips (seed 31, disjoint from both) was then generated and labelled
+  with the revised rules frozen: **3.1 % of kept claims are unfaithful (upper bound 8.8 %), down from 6.6 %**, and 81 % of
+  unfaithful claims are removed. The revised rules also removed 9 faithful claims; 7 of those came from a bug found on this set
+  (the binding rule read "temporal head" as the separate `temporal` tool, and rejected a tool named by a cited knowledge-base entry
+  about it). With the bug fixed (deployed), 2 faithful claims are removed and 3 of 104 kept claims are unfaithful, but that figure
+  is in-sample. The three that still pass are subtle: a 0.999 clip score bound to frames whose values are 1.000, "0.002 across the
+  video frames" when the listed frames are 0.007–0.023, and a synth_video value said to be assigned "to clip_univfd#1". The rules
+  are pattern checks, not understanding, and every label comes from one annotator. Reports are literal restatements of tool scores
+  with little added insight.
 
 ### 6.7 Real video from new sources
 
@@ -542,7 +559,27 @@ attacked frames fed **directly** to the tools, and the frames **delivered as a f
 the model input. H.264 encoding removes part of the smallest attack, but at 8/255 the attack survives delivery as a file for
 83 % of fakes and frames every real clip. The non-differentiable temporal and frequency tools are not fooled, but they are too
 weak to carry the fusion (§6.2). The attack does not optimise through the codec (no expectation over transformations), so the
-file numbers understate a determined attacker. No defence was attempted. n = 40 / 20, so each rate is ±10–15 points.
+file numbers understate a determined attacker. n = 40 / 20, so each rate is ±10–15 points.
+
+**Randomised purification as a defence** (`deepfake analyze --purify 4`, [purify.py](deepfake/tools/purify.py),
+[adversarial_defense.py](scripts/adversarial_defense.py)). Each window is scored on K = 4 randomly purified copies (down-scaled by
+0.5–0.8 and back, JPEG at quality 40–70, light noise; tool logits averaged). It is tested against the attack above (*naive*: the
+attacker ignores the defence) and against an **adaptive** attack that knows it (PGD with expectation over 2 random purifications per
+step and a straight-through JPEG gradient). Attacked frames go directly to the tools; 20 held-out fakes, 10 test reals:
+
+| ε (of 255) | Fakes flagged: undefended | defended, naive | defended, adaptive | Reals flagged: undefended | defended, naive | defended, adaptive |
+|---|---|---|---|---|---|---|
+| 0 (no attack) | 85 % | 65 % | 65 % | 0 % | 10 % | 10 % |
+| 2 | 0 % | 55 % | 35 % | 100 % | 10 % | 20 % |
+| 4 | 0 % | 55 % | **5 %** | 100 % | 10 % | **70 %** |
+| 8 | 0 % | 35 % | **0 %** | 100 % | 30 % | **90 %** |
+
+On 300 clean clips (held-out fakes and test reals, seed 9) the defence lowers balanced accuracy from 86.0 % to 79.0 % (fake recall
+76.7 → 69.3 %, real false alarms 4.7 → 11.3 %): purification is itself a re-encoding, to which real footage is sensitive (§6.8).
+**The defence stops an attacker who does not know about it and blunts the weakest adaptive attack, but an adaptive attacker
+still wins at 4/255 and above, and it costs 7 points of clean accuracy.** It is therefore opt-in, for settings where a
+non-adaptive attacker is the realistic threat. A robust detector would need adversarial training or certified methods, which were
+not attempted. Samples are small (20 / 10 clips: ±15–20 points).
 
 ### 6.13 Face swaps (scope check)
 
@@ -576,6 +613,58 @@ Mixkit 17.4 %, DAVIS 18.4 %, the other five ≤ 1.2 %), but at the 0.5 threshold
 the fusion, and transfers worse to GenVidBench (Kling 75.5 %, Sora 74.5 %, against 86.5 % and 90.2 % for the fusion). Partial
 fine-tuning on this budget is not a better backbone; full fine-tuning was not possible on the hardware.
 
+### 6.15 Whole-video scan
+
+The deployed verdict uses the first two 2 s windows, so generated content later in a video was never examined.
+`deepfake analyze --scan` ([Suite2.scan](deepfake/tools/suite2.py)) also scores every 2 s window of the video (up to 30, all seven
+tools, fused) and reports the highest window, the first flagged window and the share flagged. [eval_scan.py](scripts/eval_scan.py)
+tests it on clips held out from the deployed model (seed 3, 60 per group, no threshold tuned):
+
+| Group (share flagged fake) | First windows (deployed) | Any window ≥ 0.5 | Two consecutive windows ≥ 0.5 |
+|---|---|---|---|
+| Held-out fakes (Sora 2, Veo 3, Wan 2), ≥ 8 s | 95.0 % | 96.7 % | 96.7 % |
+| **Splice: 6 s real, then 6 s fake** | 11.7 % | **96.7 %** | **96.7 %** |
+| Real clips, ≥ 8 s | 0 % | 8.3 % | 5.0 % |
+| Control splice: 6 s real, then 6 s of another real | 11.7 % | 23.3 % | 20.0 % |
+
+The scan finds generated content that starts after the opening: 58 of 60 spliced fakes are flagged, most at the window where the
+fake begins (6 s). It costs false alarms: scanning ~6 windows instead of 2 raises the real false-positive rate from 0 to 5–8 %, and
+a cut between two real clips is flagged 20 % of the time. Half of that is not the cut: the control clips are re-encoded to
+640×360, which alone is flagged 11.7 % of the time in the first windows (the re-encoding sensitivity of §6.8). The persistence rule
+(two consecutive windows) is the better trade-off and is the one the report's scan summary uses. The scan is opt-in because it
+roughly triples the analysis time.
+
+### 6.16 Re-encoded real footage in training, and a model trained on all generators
+
+**Re-encoding sensitivity (§6.8).** Training now optionally includes recompressed / resampled copies of half the training clips of
+the eight newer real sources (1,106 clips, the same augmentation families as the generated clips; `USE_AUG_REAL=1`,
+[extract_augml.py](scripts/extract_augml.py) `real`). On the system split (seed 0, compared with the same recipe without it)
+it changes almost nothing on the held-out tests (AUC 0.980 vs 0.982, balanced accuracy 85.6 vs 86.8 %, new-source false-positive
+rate 6.5 vs 6.6 %), but it halves the effect of re-encoding: held-out Pexels clips re-encoded like GenVideo are flagged 28.7 %
+instead of 41.3 % (same clips, paired difference −12.7 points, CI −19 to −6), against 19.3 % for both models on the native files.
+Its cost in that setting: **Latte, never trained on, is caught 9 points less often** (28.0 vs 37.3 %, CI −15 to −4), because
+Latte looks like low-quality re-encoded real footage.
+
+**Production model trained on all 17 generators** (`models/system2_full.joblib`, `HOLD_OUT= ` in
+[system2.py](scripts/system2.py), plus the fourth real batch: 1,216 more Mixkit and 143 more Pexels clips, half trained on). The
+held-out protocols of §6.1–6.2 cannot be applied to it, because it has seen every generator; it is evaluated on the GenVideo test
+split, the held-out halves of the eight newer real sources (now 2,902 clips) and GenVidBench. Two versions, identical except for
+the real-footage augmentation (seed 0):
+
+| Production candidate | GenVideo test bal. acc | New-source false positives (Mixkit / Pexels) | Pexels: native → re-encoded | GenVidBench Kling / Mora / Sora |
+|---|---|---|---|---|
+| without real-footage augmentation | 99.1 % | 6.8 % (12.5 / 16.5 %) | 18.7 → **55.3 %** (+37 points) | 87.7 / 98.6 / 90.2 % |
+| **with it (`system2_full.joblib`)** | **99.3 %** | 7.0 % (13.3 / 15.5 %) | 16.7 → **34.0 %** (+17 points) | 87.7 / 99.2 / 88.2 % |
+
+More native stock footage in training made re-encoding *worse* (+37 points, against +22 for v1.0): the model learns that pristine
+stock footage is real, so a re-encoded copy looks less real. The real-footage augmentation cuts that in half at no measurable cost,
+and the Latte cost does not apply once Latte is trained on, so **the production model uses it**. A re-encoding shift of 17 points
+remains. Mixkit false alarms fall from 23.9 % (v1.0) to 13.3 % with more Mixkit in training, but the held-out halves differ
+(the fourth batch added 636 clips), so the two numbers are not strictly comparable.
+
+Use it with `deepfake analyze clip.mp4 --model models/system2_full.joblib`. `models/system2.joblib` stays the evaluated v1.0
+model that every other number in this README describes; reports record which model produced them.
+
 ## 7. Setup and usage
 
 Requirements: Linux, Python ≥ 3.11, `ffmpeg` / `ffprobe` on the PATH, an NVIDIA GPU with 6 GB for training and the LLM policy
@@ -602,9 +691,12 @@ The CLIP ViT-L/14 weights (about 1.7 GB) download from Hugging Face on first use
 ### 7.2 Command line
 
 ```bash
-deepfake analyze clip.mp4 --policy scripted       # rule-based agent; writes runs/analyze/clip/report.json + report.md
-deepfake analyze clip.mp4 --vlm                   # default policy = LLM planner, + VLM inspector (needs .[llm] and models/llm/)
-deepfake analyze clip.mp4 --policy scripted --no-llm-report   # template report, no LLM at all
+deepfake analyze clip.mp4                         # default: rule-based agent; writes runs/analyze/clip/report.json + report.md
+deepfake analyze clip.mp4 --model models/system2_full.joblib   # production model trained on all generators (§6.16)
+deepfake analyze clip.mp4 --scan                  # + score every 2 s window of the whole video (timeline in the report, §6.15)
+deepfake analyze clip.mp4 --purify 4              # randomised purification defence, 4 copies per window (§6.12; costs accuracy)
+deepfake analyze clip.mp4 --policy llm --vlm      # LLM planner + VLM inspector (needs .[llm] and models/llm/; §6.4, §6.6)
+deepfake analyze clip.mp4 --no-llm-report         # template report, no LLM at all
 deepfake calibrate --name bodycam real_*.mp4       # per-domain threshold from >= 19 known-real clips (alpha 0.05)
 deepfake analyze clip.mp4 --policy scripted --calibration bodycam   # verdict from the domain-adjusted probability
 deepfake serve --port 8000                         # HTTP API (below)
@@ -684,34 +776,38 @@ scripts, kept for the comparison columns.
 
 1. **Real footage from an unfamiliar source is the dominant failure mode.** A real source never seen in training is flagged at
    up to 57 % (Mixkit; Pexels 53 %), and polished footage (stock, curated scenes) stays at 18–23 % even after training on half of
-   it (§6.7). Eight real sources cover some kinds of footage, not all (broadcast, screen recordings, animation, games, drone and
+   it (§6.7); with more stock footage in training, the production model brings this to 13–16 % (§6.16), still the highest. Eight real sources cover some kinds of footage, not all (broadcast, screen recordings, animation, games, drone and
    phone footage of other kinds are untested). Per-domain calibration controls the false-alarm rate, at a large recall cost
    exactly where the domain looks synthetic (§6.10).
 2. **Shortcuts are reduced, not ruled out.** Raw file metadata separates the classes perfectly (AUC 1.000) and audio presence
    identifies the collection, so neither is used, and all results go through the normalisation pipeline. Colour, sharpness and
    edge statistics of the *normalised* frames still give AUC 0.769 (§6.3), and re-encoding real footage at a lower quality shifts
-   its false-positive rate by about 20 points (Pexels 19 → 41 %, §6.8). Performance on native, un-normalised files was not measured.
+   its false-positive rate by about 20 points (Pexels 19 → 41 %, §6.8); training on re-encoded real footage reduces but does not
+   remove this (+17 points for the production model, §6.16). Performance on native, un-normalised files was not measured.
 3. **The headline depends on the protocol.** 96.5 % is leave-one-generator-out; 86.4 % is the split with four generators held out
    together. The 92 % target is met only under the first. Latte is the consistent weak spot (69.9 % LOGO; 41 % recall on the
    split), and the probe of §6.8 shows it is not explained by its encoding history.
 4. **Test sets are reused.** The same 1,159 GenVideo test reals are scored in every fold, and so are the 2,196 new-source `test2`
    clips. Folds are therefore not independent.
 5. **Not adversarially robust.** A white-box perturbation of 2/255 flips every verdict when the attacker controls the input, and
-   8/255 survives delivery as an H.264 file for 83 % of fakes (§6.12). Benign perturbations are handled (AUC ≥ 0.985 under all 12),
+   8/255 survives delivery as an H.264 file for 83 % of fakes (§6.12). The optional purification defence (`--purify`) stops a
+   non-adaptive attacker but not an adaptive one at 4/255 and above, and costs 7 points of clean accuracy. Benign perturbations are handled (AUC ≥ 0.985 under all 12),
    but heavy H.264 still costs about 8 points of recall, and perturbed new-source reals were not tested (§6.5).
-6. **The agent and retrieval add little.** The LLM planner equals the scripted policy at about 100× the time; retrieval and case
+6. **The verdict uses the first ~4 s.** `--scan` examines the whole video and finds generated content that starts later (58 of 60
+   splices), at the cost of more false alarms (5 % of real clips, 20 % of cuts between two real clips; §6.15).
+7. **The agent and retrieval add little.** The LLM planner equals the scripted policy at about 100× the time; retrieval and case
    memory do not change the decision; the temporal and frequency tools are weak alone (§6.4).
-7. **Sample sizes and repeats.** LOGO and the system split have 3 seeds (std 0.1 and 0.5 point). The LSOO rows, ablations,
+8. **Sample sizes and repeats.** LOGO and the system split have 3 seeds (std 0.1 and 0.5 point). The LSOO rows, ablations,
    robustness, adversarial, fine-tuning and probe runs are single runs, several on small samples (adversarial 40 + 20 clips,
-   VLM 30, reports 2 × 30, face swaps 5 pairs); their intervals are wide.
-8. **The VLM inspector is unreliable** (AUC 0.14, inverted) and **reports are literal**. On held-out reports about one kept claim
-   in 15 is still unfaithful (6.6 %, upper bound 13.8 %); the guardrail checks patterns, not meaning, and the faithfulness labels
-   come from one annotator (§6.6).
-9. **The knowledge base and the authored retrieval queries were written by the project team**, and the in-use relevance rule is
-   ours; retrieval numbers are optimistic.
-10. **Not tested:** face-swap datasets (only five illustrative pairs, §6.13), audio, content beyond the first ~4 s (two 2 s
-    windows), GenVidBench's real videos, the deferred datasets (DeeperForensics, FaceForensics++, DeepSpeak), and generators
-    released after the data was collected.
+   VLM 30, reports 3 × 30, face swaps 5 pairs); their intervals are wide.
+9. **The VLM inspector is unreliable** (AUC 0.14 inverted with Qwen2.5-VL-3B, 0.44 with Qwen3-VL-4B: chance) and **reports
+   are literal**. On the latest held-out reports about one kept claim in 30 is still unfaithful (3.1 %, upper bound 8.8 %); the guardrail checks patterns, not meaning, and the
+   faithfulness labels come from one annotator (§6.6).
+10. **The knowledge base and the authored retrieval queries were written by the project team**, and the in-use relevance rule is
+    ours; retrieval numbers are optimistic.
+11. **Not tested:** face-swap datasets (only five illustrative pairs, §6.13), audio, GenVidBench's real videos, the deferred
+    datasets (DeeperForensics, FaceForensics++, DeepSpeak), and generators released after the data was collected. The production
+    model (§6.16) has seen every generator, so its accuracy on a *new* generator can only be inferred from the held-out protocols.
 
 A low probability is not proof of authenticity. The system estimates the likelihood of full synthesis given the tools that ran.
 

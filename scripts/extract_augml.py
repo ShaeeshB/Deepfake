@@ -20,7 +20,9 @@ from deepfake.ingest.normalize import load_frames
 LAYERS = [7, 11, 15, 19, 23]
 
 
-VARIANT = sys.argv[1] if len(sys.argv) > 1 else "base"      # "base" (six families above) or "noise" (see below)
+VARIANT = sys.argv[1] if len(sys.argv) > 1 else "base"      # "base" (six families above), "noise" (see below) or "real":
+# "real" = the six base families applied to the new-source real training clips (real2 + real3), which "base" never covered;
+# it targets the false alarms on polished real footage and their sensitivity to re-encoding (README 6.7, 6.8).
 
 
 def perturbation(vid: str):
@@ -59,6 +61,9 @@ def aug_rows(df, variant):
     noise = training rows with MD5 odd and (MD5 >> 8) % 3 == 0 (disjoint from base), excluding the sources appended later
             (real3 sources and GenVidBench / ModelScope clips)."""
     train = ((df.label == 1) & ~df.split.isin(["test", "ext_test"])) | ((df.label == 0) & (df.split == "train"))
+    if variant == "real":                                       # new-source real training clips, MD5 even (50 %)
+        rows = np.where((df.label == 0) & (df.split == "train") & df.source_dataset.isin(REAL2 + REAL3))[0]
+        return np.array([i for i in rows if int(hashlib.md5(df.video_id.values[i].encode()).hexdigest(), 16) % 2 == 0], dtype=int)
     train &= ~df.source_dataset.isin(LATER + (REAL2 if variant != "noise" else ()))
     hs = {i: int(hashlib.md5(df.video_id.values[i].encode()).hexdigest(), 16) for i in np.where(train)[0]}
     if variant == "noise": return np.array([i for i, h in hs.items() if h % 2 == 1 and (h >> 8) % 3 == 0], dtype=int)
@@ -73,7 +78,7 @@ def main():
     grab = {}
     for L in LAYERS: m.visual.transformer.resblocks[L].register_forward_hook(lambda mod, i, o, L=L: grab.__setitem__(L, o))
     df = pd.read_csv("data/manifest/synthetic.csv")
-    sub = aug_rows(df, VARIANT); out = Path("data/features/v2/augml_noise" if VARIANT == "noise" else "data/features/v2/augml")
+    sub = aug_rows(df, VARIANT); out = Path({"noise": "data/features/v2/augml_noise", "real": "data/features/v2/augml_real"}.get(VARIANT, "data/features/v2/augml"))
     print("variant", VARIANT, "augmented rows:", len(sub), flush=True)
     out.mkdir(parents=True, exist_ok=True)
     for c0 in range(0, len(sub), 400):

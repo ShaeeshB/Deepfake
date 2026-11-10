@@ -16,10 +16,12 @@ their held-out halves is 6.6 %, and leave-one-real-source-out training shows tha
 drops from 96 % to 53 %, and five of eight sources stay at or below 6 % when unseen. Polished footage (stock, curated scenes) remains
 hard. Split-conformal calibration with 20 known-real clips brings any unseen domain to about 5 % false positives, at a recall cost
 that is large exactly where the domain looks synthetic. Augmentation keeps AUC at or above 0.985 under twelve benign
-perturbations, but a white-box PGD attack of 2/255 flips every verdict. In ablations, fusion beats the best single tool, the
+perturbations, but a white-box PGD attack of 2/255 flips every verdict, and randomised input purification stops only an
+attacker who ignores it. In ablations, fusion beats the best single tool, the
 LLM planner matches a hand-written rule policy at about 100 times the cost, and retrieval changes no decision. A VLM inspector
-failed validation (AUC 0.14, inverted). On held-out, hand-labelled reports, a six-rule guardrail lets 6.6 % unfaithful claims
-through (11.1 % with the first four rules). We report these as findings, not as confirmation of the architecture.
+failed validation (AUC 0.14 inverted; 0.44 with a larger model). On held-out, hand-labelled reports, a six-rule guardrail lets
+6.6 % unfaithful claims through (11.1 % with the first four rules), and 3.1 % after a revision tested on a third sample. Training on
+re-encoded copies of real footage halves the detector's sensitivity to how real footage was encoded. We report these as findings, not as confirmation of the architecture.
 
 ## 1. Introduction
 
@@ -258,7 +260,14 @@ mean fake / real recall over all twelve is 87.5 / 97.9 %.
 (40 fakes, 20 reals.) As for image detectors [@carlini2020evading], an imperceptible perturbation flips every verdict when the
 attacker controls the model input. Codec delivery removes part of the weakest attack, but at 8/255 it survives for 83 % of fakes,
 and the attack was not optimised through the codec. The non-differentiable tools are not fooled but are too weak to carry the
-fusion. **RQ5:** robust to benign degradation, not to a white-box attacker.
+fusion.
+
+**Purification defence.** Scoring each window on four randomly purified copies (down-scale by 0.5–0.8 and back, JPEG at quality
+40–70, light noise; logits averaged) restores 55 % fake recall against the 2–4/255 attack above when the attacker ignores the
+defence, but an adaptive attacker that optimises through the random transforms (expectation over transformation
+[@athalye2018obfuscated], straight-through JPEG gradient) brings fake recall to 5 % at 4/255 and flags 70 % of reals; the defence
+also costs 7 points of clean balanced accuracy (86.0 → 79.0 %, 300 clips), because purification is itself a re-encoding (20 fakes,
+10 reals attacked). **RQ5:** robust to benign degradation, not to a white-box attacker, with or without input purification.
 
 ### 5.6 Agent, retrieval and VLM (RQ2, RQ3)
 
@@ -280,7 +289,9 @@ every retriever saturates (recall@3 = 1.00). On the 380 distinct queries the age
 fixed by a rule before looking at results, precision@3 is 0.99 for BM25, 0.64 for hybrid and 0.29 for dense retrieval: the
 agent's queries are lists of tool names, which keyword matching handles and the small embedding model does not. The VLM
 inspector (Qwen2.5-VL-3B) did not validate even as a weak signal: on 30 clips its anomaly count gave AUC 0.14 (95 % CI 0.03 to
-0.28), inverted, reporting anomalies on 15 of 15 real clips and 4 of 15 fakes, so it is kept out of the fused probability.
+0.28), inverted, reporting anomalies on 15 of 15 real clips and 4 of 15 fakes, so it is kept out of the fused probability. A larger model
+(Qwen3-VL-4B) on the same clips is at chance (AUC 0.44, CI 0.26 to 0.64), and asking it directly for the likelihood of generation
+gives 0.85–0.95 for every clip.
 
 ### 5.7 Out-of-scope and backbone checks
 
@@ -299,8 +310,11 @@ or overclaim). On a development set (reports of an earlier model, read while wri
 unfaithful claim through (0 of 96). **On the held-out sample, generated and labelled after the rules were frozen, 6 of 91 kept claims
 are unfaithful (6.6 %; one-sided 95 % upper bound 13.8 %)**, against 11 of 99 (11.1 %) with the first four rules; the guardrail
 removes 70 % of unfaithful claims and 6 faithful ones. What passes binds the clip score to a frame, calls 0.072 "moderate", or calls
-a weak tool's score "strong evidence". RQ4 is partly answered: a small local LLM is numerically faithful, pattern rules halve the
-semantic errors, and roughly one kept claim in fifteen is still wrong in meaning.
+a weak tool's score "strong evidence". We revised the rules on these misses and froze them before generating and labelling a third
+sample of 30 clips: **3 of 97 kept claims are unfaithful (3.1 %; upper bound 8.8 %)**, and 81 % of unfaithful claims are removed.
+The third sample also exposed a tool-name bug in the binding rule that removed seven faithful claims; we report the frozen-rule
+numbers as the held-out result. RQ4 is partly answered: a small local LLM is numerically faithful, pattern rules remove most
+semantic errors, and roughly one kept claim in thirty is still wrong in meaning.
 
 ### 5.9 Choosing fusion tools without held-out data
 
@@ -308,16 +322,30 @@ Selecting the fusion subset by nested leave-generator-group-out CV on the traini
 and 96.5 % (LOGO), against 86.4 % and 96.5 % for all seven. A five-tool subset that scores 86.5 % on the split scores 95.6 % under
 LOGO; picking it from the split would be tuning on the test set.
 
+### 5.10 Whole-video scan and a production model
+
+**Scan.** The verdict uses the first two 2 s windows. Scoring every window (60 clips per group, held out from the model) flags 58 of
+60 clips that are real for 6 s and generated for 6 s, against 7 with the first windows only, at a cost of 5 % false alarms on real
+clips (two consecutive windows required) and 20 % on cuts between two real clips, half of which is due to their re-encoding.
+
+**Re-encoded real footage.** Adding recompressed and resampled copies of real training footage to training leaves the four-held-out
+split unchanged (AUC 0.980 vs 0.982) and halves the effect of re-encoding held-out stock footage (flagged 28.7 % instead of
+41.3 % after re-encoding, 19.3 % for both on the native files), at a cost of 9 points of recall on the never-seen Latte. In a
+model trained on all 17 generators and 1,359 more stock clips, more native stock footage made re-encoding *worse* (+37 points);
+the re-encoded copies bring this to +17 points, with 99.3 % balanced accuracy on the GenVideo test split and unchanged external
+recall. The effect of encoding on real footage is reduced, not removed.
+
 ## 6. Limitations
 
 Unseen real sources remain the dominant failure: a source never seen in training can be flagged at 57 %, polished footage stays
 at 18–23 % even when trained on, and eight real sources are not coverage of real-world footage. The same GenVideo test reals and
 new-source held-out halves serve every fold. Appearance statistics alone reach AUC 0.77. The headline depends on the protocol
 (96.5 % under LOGO, 86.4 % with four generators held out). LSOO, ablations, robustness, the attack and the probes are single runs,
-several on small samples (60 attacked clips, 30 VLM clips, 2 × 30 reports, five face-swap pairs). Faithfulness labels come from
+several on small samples (60 + 30 attacked clips, 30 VLM clips, 3 × 30 reports, five face-swap pairs). Faithfulness labels come from
 one annotator, and the knowledge base and authored retrieval queries were written by the authors. The detector is not
-adversarially robust and no defence was tried. Not evaluated: face-swap datasets, audio, content after the first 4 s,
-GenVidBench's real videos, and generators released after the data was collected.
+adversarially robust; input purification fails against an adaptive attacker, and adversarial training was not tried. Re-encoding
+real footage still moves its false-positive rate by about 17 points. Not evaluated: face-swap datasets, audio, GenVidBench's real
+videos, and generators released after the data was collected.
 
 ## 7. Conclusion
 

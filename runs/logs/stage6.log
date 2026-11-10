@@ -1,0 +1,15 @@
+17:41 start vlm_qwen3
+17:45 vlm_qwen3 exit 0
+17:45 start real4_prep
+17:46 real4_prep exit 0
+17:46 start real4
+18:11 real4 exit 0
+18:11 start prod_base
+18:21 prod_base exit 0
+18:21 start prod_real
+18:31 prod_real exit 0
+18:31 start probe_base
+18:49 probe_base exit 0
+18:49 start probe_real
+19:06 probe_real exit 0
+STAGE6_DONE

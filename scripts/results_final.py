@@ -13,6 +13,10 @@ eight new real sources; ModelScope's training half among the fakes. "v1" is the 
   EXT, EXT_logo      GenVidBench external recall (split 3-seed mean / LOGO mean);  CAL calibration;  RETU in-use retrieval
   rob, adv, abl, abl_llm, rep, rep3, vlm, lp, ft, fs, sc       stage-3 evaluations of the deployed model (None until run)
   faith, faith3      hand-labelled report faithfulness: development set (v1 reports, in-sample for rules 5-6) / held-out set
+  rep4, faith4       third report sample, held-out for the revised rules (faith4["held_out_frozen_rules"] = the frozen-rule result)
+  scan, advd, vlm3   whole-video scan, purification defence (naive / adaptive attack), Qwen3-VL-4B evaluation
+  prod, prodp        production candidates trained on all generators ("base" / "real" = + real-footage augmentation) and their
+                     re-encoding probes; lp_s1r = probe of the system-split model with real-footage augmentation
   rob1, robA, rob3   earlier robustness runs (first system / aug-only / v1)
 """
 import json
@@ -93,6 +97,10 @@ abl, abl_llm = Jo("ablation2_final_full.json"), Jo("ablation2_final_llm.json")
 rep, rep3, faith, faith3 = Jo("report_eval2.json"), Jo("report_eval_reports3.json"), Jo("faithfulness_eval.json"), Jo("faithfulness_eval_reports3.json")
 vlm, lp, ret = Jo("vlm_eval.json"), Jo("latte_probe.json"), J("retrieval.json")
 adv, ft, fs = Jo("adversarial.json"), Jo("finetune_clip.json"), Jo("faceswap_check.json")
+rep4, faith4 = Jo("report_eval_reports4.json"), Jo("faithfulness_eval_reports4.json")
+scan, advd, vlm3 = Jo("scan_eval.json"), Jo("adversarial_defense.json"), Jo("vlm_eval_qwen3vl.json")
+prod = {k: (Jo(f"system2_eval_prod_{k}.json") or {}).get("0") for k in ("base", "real")}
+prodp = {k: Jo(f"latte_probe_prod_{k}.json") for k in ("base", "real")}; lp_s1r = Jo("latte_probe_s1_real.json")
 
 if abl_llm:
     _a = abl_llm

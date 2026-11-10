@@ -13,7 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import CondPageBreak, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.results_final import LG, SP, R2, r2a_all, abl, abl_llm, rep, faith3, vlm, rob, RETU, sc
+from scripts.results_final import LG, SP, R2, r2a_all, abl, abl_llm, rep, faith3, faith4, vlm, vlm3, rob, RETU, sc
 
 FD = Path("/usr/share/fonts/noto")
 for n, f in (("NS", "NotoSans-Regular"), ("NS-B", "NotoSans-Bold"), ("NS-I", "NotoSans-Italic"), ("NS-BI", "NotoSans-BoldItalic"), ("NM", "NotoSansMono-Regular")):
@@ -243,9 +243,9 @@ s += [P("6. Retrieval and case memory", "h1"), d_rag(), cap("Figure 5. Two retri
       table([["", "Content", "Size", "Used for"], ["Knowledge base", "Forensic text chunks with ids", "28 chunks", "Context for the agent and citations in the report"],
              ["Case memory", "Mean CLIP embeddings of training fakes", "6,771 × 768", "Optional fusion feature"]], [30, 62, 28, 54]),
       P("7. VLM inspector (experimental)", "h1"),
-      P("A local vision-language model (Qwen2.5-VL-3B, 4-bit) looks at four keyframes (frames 0, 5, 10 and 15 of the window) and returns schema-constrained observations: a category "
+      P("A local vision-language model (Qwen3-VL-4B when present, otherwise Qwen2.5-VL-3B; 4-bit; DEEPFAKE_VLM selects) looks at four keyframes (frames 0, 5, 10 and 15 of the window) and returns schema-constrained observations: a category "
         "(anatomy, text, lighting and shadows, physics and motion, texture and background, or none found), the frame, a short description and a confidence. It is designed as an <b>evidence-only</b> component: its output can be cited in a "
-        "report but is never an input to the fusion, and the agent can invoke it as an action. In evaluation it did not separate real from generated clips (AUC " + f"{vlm['auc']:.2f}" + ", inverted), so it is off by default and its notes should not be treated as reliable evidence. "
+        "report but is never an input to the fusion, and the agent can invoke it as an action. In evaluation it did not separate real from generated clips (AUC " + f"{vlm['auc']:.2f}" + ", inverted, with Qwen2.5-VL; " + f"{vlm3['auc']:.2f}" + " with Qwen3-VL), so it is off by default and its notes should not be treated as reliable evidence. "
         "On a 6 GB GPU the image encoder's default warm-up does not fit next to the language model, so the warm-up is skipped and the image size capped (keyframes are 256×256).", "body"), PageBreak()]
 
 s += [P("8. Report generation and the guardrail", "h1"), d_report(), cap("Figure 6. The verdict is written by a template; the LLM only writes claims, and each claim is checked before it appears."),
@@ -253,10 +253,11 @@ s += [P("8. Report generation and the guardrail", "h1"), d_report(), cap("Figure
              ["2  Numbers match", "Every decimal or percentage in the claim must equal a number in the cited evidence (tolerance 0.006)", "Dropped: 'number mismatch'"],
              ["3  No over-generalisation", "No universal wording such as 'all frames' or 'every frame', since the evidence lists only a few frames", "Dropped: 'overgeneralisation'"],
              ["4  Qualifier agrees", "A claim that says 'high' must cite values of at least 0.6 somewhere; 'low' must cite a value of at most 0.4", "Dropped: 'qualifier mismatch'"],
-             ["5  Binding", "A value must be attributed to the tool, frame or field it belongs to in the cited evidence (no clip score presented as a frame value, no invented frames)", "Dropped: 'binding mismatch'"],
-             ["6  No verdict overreach", "No categorical verdict wording such as 'confirms' or 'proves' for a single tool score", "Dropped: 'verdict overreach'"]], [38, 100, 36]),
+             ["5  Binding", "A value must be attributed to the tool, frame or field it belongs to in the cited evidence (no clip score presented as a frame value, no invented frames; a value written before 'at frame N' must be frame N's; 'temporal head' is a different tool from 'temporal')", "Dropped: 'binding mismatch'"],
+             ["6  No verdict overreach", "No categorical verdict wording such as 'confirms', 'proves', 'clearly' or 'strong evidence' for a single tool score", "Dropped: 'verdict overreach'"]], [38, 100, 36]),
       P(f"The rate of claims removed is recorded, so how often the LLM writes unsupported claims is measurable (deployed model, {rep['videos']} videos: {rep['raw']} claims, {rep['dropped_invalid_citation']} invalid citations, {rep['dropped_number']} number mismatches, {rep['dropped_overgeneralisation']} removed for over-generalisation, {rep['dropped_binding']} for binding, {rep['dropped_overreach']} for overreach). "
-        f"Hand labelling of a held-out sample shows what the rules miss: {faith3['new']['kept_unfaithful']} of {faith3['new']['kept']} kept claims were still unfaithful. "
+        f"Hand labelling of held-out samples shows what the rules miss: 6 of 91 kept claims were still unfaithful before the last revision, and "
+        f"{faith4['held_out_frozen_rules']['kept_unfaithful']} of {faith4['held_out_frozen_rules']['kept']} on a new sample after it. "
         "Outputs are <font name='NM'>report.json</font> (verdict, probability, suspicious time ranges, kept and dropped claims, all evidence, the agent trace) and a readable <font name='NM'>report.md</font>.", "body"),
       P("Example of a rendered report (excerpt, from an earlier run)", "h2"),
       P("<b>Verdict:</b> likely fully AI-generated<br/><b>Calibrated probability:</b> 0.999<br/><i>The verdict and probability come from the calibrated fusion model, not from the language model.</i><br/>"
@@ -272,7 +273,8 @@ s += [CondPageBreak(60 * mm), P("9. Runtime and deployment", "h1"),
       P("<b>Measured timings</b> (RTX 3060 laptop GPU): the LLM agent about " + f"{abl_llm['full_agent']['wall_s_per_video']:.1f}" + " s per video on cached features (" + f"{abl_llm['scripted_agent']['wall_s_per_video']:.2f}" + " s for the rule-based agent); a written report about " + f"{rep['mean_report_seconds']:.0f}" + " s; a complete command-line run on a new clip about 26 s, including loading all models; "
         "loading the 4B model takes about 3 s.", "body"),
       P("Interfaces", "h2"),
-      *BL(["<b>CLI:</b> <font name='NM'>deepfake analyze video.mp4 --policy llm</font> writes <font name='NM'>report.json</font> and <font name='NM'>report.md</font>; <font name='NM'>--policy run_all|scripted|llm</font>, <font name='NM'>--vlm</font>, <font name='NM'>--calibration NAME</font>.",
+      *BL(["<b>CLI:</b> <font name='NM'>deepfake analyze video.mp4</font> writes <font name='NM'>report.json</font> and <font name='NM'>report.md</font>; <font name='NM'>--policy scripted|run_all|llm</font> (scripted by default), "
+           "<font name='NM'>--model</font> (e.g. the production model <font name='NM'>models/system2_full.joblib</font>), <font name='NM'>--scan</font> (every 2 s window), <font name='NM'>--purify K</font>, <font name='NM'>--vlm</font>, <font name='NM'>--calibration NAME</font>.",
            "<b>Per-domain calibration:</b> <font name='NM'>deepfake calibrate clips/*.mp4 --name studio</font> fits a split-conformal threshold from at least 19 known-real clips of a domain; reports then show the domain-adjusted probability.",
            "<b>HTTP API:</b> <font name='NM'>deepfake serve</font> starts a FastAPI job queue (POST /v1/jobs, GET /v1/jobs/{id}, GET /v1/health); a CPU Docker image wraps it.",
            "<b>Gradio demo:</b> <font name='NM'>deepfake demo</font>: upload a video, pick a policy, see the verdict, the report and the agent's steps. <b>Model:</b> <font name='NM'>deepfake fetch-model</font> downloads the v1.0.0 release."]),
@@ -302,8 +304,8 @@ s += [P("10. Training and evaluation architecture", "h1"), d_train(), cap("Figur
              ["Agent", "Spend tool calls only when the first result is unclear", f"Within {100 * (abl['tools_only_2win']['bal_acc'] - abl['scripted_agent']['bal_acc']):.1f} point of running everything with {abl['scripted_agent']['mean_calls']:.1f} instead of {abl['tools_only_2win']['mean_calls']:.1f} calls"],
              ["LLM planner (vs rules)", "Let a model choose the next check", "No accuracy gain over the scripted rules; about 100× slower"],
              ["Knowledge base, case memory", "Ground explanations; match known fakes", "No decision changed; BM25 supplies precise, citable context for reports"],
-             ["VLM inspector", "Semantic cues (hands, text, shadows)", f"Did not validate (AUC {vlm['auc']:.2f}, inverted); evidence-only and off by default"],
-             ["Report guardrail", "Keep explanations tied to evidence", f"0 invalid citations or wrong numbers; on held-out reports {100 * faith3['new']['kept_unfaithful_rate']:.1f} % of kept claims still unfaithful ({100 * faith3['old']['kept_unfaithful_rate']:.1f} % with the first four rules)"]], [38, 62, 74]),
+             ["VLM inspector", "Semantic cues (hands, text, shadows)", f"Did not validate (AUC {vlm['auc']:.2f} inverted; {vlm3['auc']:.2f} with Qwen3-VL); evidence-only and off by default"],
+             ["Report guardrail", "Keep explanations tied to evidence", f"0 invalid citations; on the latest held-out reports {100 * faith4['held_out_frozen_rules']['kept_unfaithful_rate']:.1f} % of kept claims still unfaithful (6.6 % before the last revision, 11.1 % with the first four rules)"]], [38, 62, 74]),
       P("Glossary", "h2"),
       table([["Term", "Meaning"], ["Out-of-fold score", "A score produced by a model that was not trained on that example's generator"], ["Logit", "log(p / (1 − p)); the scale on which scores are averaged and fused"],
              ["Balanced accuracy", "Mean of fake recall and real recall"], ["AUC", "Chance that a random fake scores above a random real; ignores the threshold"], ["Leave-one-generator-out", "Train on all generators but one; test on the one left out"],

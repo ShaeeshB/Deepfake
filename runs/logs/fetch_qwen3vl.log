@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/nigesh/Deepfake/models/llm/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+/home/nigesh/Deepfake/models/llm/Qwen3VL-4B-Instruct-Q4_K_M.gguf
+EXIT 0

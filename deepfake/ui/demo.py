@@ -14,7 +14,7 @@ def run(video, policy, vlm):
 def main():
     with gr.Blocks(title="Agentic AI-generated video detector") as app:
         gr.Markdown("# Agentic detector for fully AI-generated video\nResearch demo. The probability comes from a calibrated fusion of forensic tools, not from the LLM.")
-        v = gr.Video(label="Video"); pol = gr.Radio(["llm", "scripted", "run_all"], value="llm", label="Agent policy"); vlm = gr.Checkbox(label="VLM keyframe inspection (slow, experimental: did not validate)")
+        v = gr.Video(label="Video"); pol = gr.Radio(["scripted", "run_all", "llm"], value="scripted", label="Agent policy"); vlm = gr.Checkbox(label="VLM keyframe inspection (slow, experimental: did not validate)")
         b = gr.Button("Analyse"); out = gr.Textbox(label="Verdict"); rep = gr.Markdown(); tr = gr.Textbox(label="Agent trace", lines=6)
         b.click(run, [v, pol, vlm], [out, rep, tr])
     app.launch()

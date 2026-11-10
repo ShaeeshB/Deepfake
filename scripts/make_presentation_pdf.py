@@ -19,7 +19,7 @@ pdfmetrics.registerFontFamily("NS", normal="NS", bold="NS-B", italic="NS-I", bol
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.results_final import v2, va, LG, LG_std, SP, R2, r2a, r2a_all, LSOO, LSOO_v1, NAMES, SRC8, EXT, CAL, abl, abl_llm, rep, rob, adv, faith3, vlm, macro as _macro
+from scripts.results_final import v2, va, LG, LG_std, SP, R2, r2a, r2a_all, LSOO, LSOO_v1, NAMES, SRC8, EXT, CAL, abl, abl_llm, rep, rob, adv, faith3, faith4, vlm, vlm3, advd, scan, macro as _macro
 diag = {k: LSOO[NAMES[k]][k] for k in SRC8 if k != "all"}
 
 OUT = Path("docs/Presentation_Report.pdf")
@@ -143,7 +143,8 @@ s += [P("Results: new domains, other benchmarks, attackers", "h"),
       *BL([f"<b>Calibration has a price.</b> Where a domain looks synthetic to the detector, recall falls with the threshold (Pexels {pct(CAL['sources']['pexels']['tpr_default'])} to "
            f"{pct(CAL['sources']['pexels']['k20']['tpr_mean'])}): it exposes where the detector cannot separate real from fake instead of hiding it in false alarms.",
            "<b>External fakes transfer.</b> Mora and ModelScope are caught even when no clip of them was in training; Kling and the 2024 Sora are the hardest.",
-           f"<b>Not adversarially robust.</b> Delivered as an H.264 file, an 8/255 attack still hides {pct(1 - adv['fake_eps8']['flagged_fake_file'])} of fakes. "
+           f"<b>Not adversarially robust.</b> Delivered as an H.264 file, an 8/255 attack still hides {pct(1 - adv['fake_eps8']['flagged_fake_file'])} of fakes; input purification "
+           f"stops only an attacker who ignores it (adaptive attack at 4/255: {pct(advd['fake']['adaptive_def']['4'])} of fakes caught). "
            f"Benign degradations are fine: AUC {min(v['auc'] for v in rob.values()):.3f} or above under 12 perturbations."]), PageBreak()]
 
 # 6 ---------------------------------------------------------------- components
@@ -151,9 +152,9 @@ rows = [["Component", "Result"]]
 rows += [["Fusion vs the best single tool", f"AUC {abl['tools_only_2win']['auc']:.3f} vs {abl['best_single']['auc']:.3f}; balanced accuracy {pct(abl['tools_only_2win']['bal_acc'])} vs {pct(abl['best_single']['bal_acc'])} (non-overlapping 95% intervals)"],
          ["Agent efficiency", f"Within {100 * (abl['tools_only_2win']['bal_acc'] - abl['scripted_agent']['bal_acc']):.1f} point of running every tool, with {abl['scripted_agent']['mean_calls']:.1f} tool calls per video instead of {abl['tools_only_2win']['mean_calls']:.1f}"],
          ["LLM planner vs fixed rules", f"Same accuracy ({pct(abl_llm['full_agent']['bal_acc'])} vs {pct(abl_llm['scripted_agent']['bal_acc'])}); the LLM takes {abl_llm['full_agent']['wall_s_per_video']:.1f} s per video"],
-         ["Reports", f"Every citation valid and every quoted number matched; on held-out reports {faith3['new']['kept_unfaithful']} of {faith3['new']['kept']} kept claims are still wrong in meaning (hand-labelled)"],
+         ["Reports", f"Every citation valid and nearly every quoted number matched; on the latest held-out reports {faith4['held_out_frozen_rules']['kept_unfaithful']} of {faith4['held_out_frozen_rules']['kept']} kept claims are still wrong in meaning (hand-labelled)"],
          ["Robustness", f"AUC {min(v['auc'] for v in rob.values()):.3f} or above under 12 perturbations, 5 of them never seen in training; fake recall {pct(rob['h264_crf35']['tpr'])} even at H.264 CRF 35"],
-         ["Retrieval and VLM", f"BM25 is 99% precise on the agent's real queries but changes no decision; the VLM inspector failed (AUC {vlm['auc']:.2f}, inverted)"]]
+         ["Retrieval and VLM", f"BM25 is 99% precise on the agent's real queries but changes no decision; the VLM inspector failed with two models (AUC {vlm['auc']:.2f} inverted, {vlm3['auc']:.2f})"]]
 s += [P("Results: what each layer adds", "h"), P("Every layer is measured against a simpler alternative.", "kick"), table(rows, [70, 198]), Spacer(1, 6 * mm),
       cards([(f"+{100 * (abl['tools_only_2win']['bal_acc'] - abl['best_single']['bal_acc']):.1f} pts", "balanced accuracy from fusion"),
              (f"{abl['tools_only_2win']['mean_calls'] / abl['scripted_agent']['mean_calls']:.1f}×", "fewer tool calls with the agent"), ("68", "automated tests passing")]), PageBreak()]
@@ -178,12 +179,13 @@ s += [P("Takeaways", "h"), P("", "kick"),
            "The verdict is a <b>calibrated probability</b>; the LLM only plans checks and writes a <b>cited, guardrailed</b> explanation.",
            "Fusing complementary tools beats the best single detector, and the agent comes close to the full pipeline with <b>less than half the tool calls</b>.",
            f"<b>Real footage from unfamiliar sources is the weak point:</b> up to {pct(max(diag.values()))} false positives on a source never trained on. Diversity and per-domain calibration help; this must be reported, not hidden.",
-           "The LLM planner, retrieval and the VLM add little accuracy; the detector is <b>not robust to a white-box attacker</b>.",
+           "The LLM planner, retrieval and the VLM add little accuracy; the detector is <b>not robust to a white-box attacker</b>, even with input purification.",
+           f"<b>Whole-video scan</b> finds generated content that starts later ({pct(scan['splice']['scan_2'])} of splices), and a <b>production model</b> trained on all generators halves the effect of re-encoding real footage.",
            "Runs end to end on a <b>single 6 GB laptop GPU</b>, with a command-line tool, a demo and a reproducible evaluation."]),
       Spacer(1, 6 * mm), P("Next steps", "kick"),
       *BL(["Many more, deliberately different real-video sources, with leave-one-source-out false-positive rates as a standard metric.",
            "Ship per-domain calibration with every deployment, and report recall at the calibrated threshold.",
-           "Targeted data for low-resolution generators such as Latte; adversarial hardening if attackers matter."]), Spacer(1, 6 * mm),
+           "Targeted data for low-resolution generators such as Latte; adversarial training if adaptive attackers matter."]), Spacer(1, 6 * mm),
       P("Full technical details, tables and limitations: <b>Final_Report.pdf</b> &nbsp;|&nbsp; code and instructions: <b>README.md</b>", "note")]
 
 doc = SimpleDocTemplate(str(OUT), pagesize=landscape(A4), leftMargin=18 * mm, rightMargin=18 * mm, topMargin=14 * mm, bottomMargin=16 * mm,

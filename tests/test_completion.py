@@ -192,7 +192,8 @@ def test_logo_ci_balanced_accuracy():
 
 
 @pytest.mark.parametrize("reports,ann", [("runs/archive_v1/reports2", "runs/report_faithfulness_annotations.csv"),
-                                         ("runs/reports3", "runs/report_faithfulness_annotations_reports3.csv")])
+                                         ("runs/reports3", "runs/report_faithfulness_annotations_reports3.csv"),
+                                         ("runs/reports4", "runs/report_faithfulness_annotations_reports4.csv")])
 def test_faithfulness_annotations_cover_every_claim(reports, ann):
     if not Path(ann).exists(): pytest.skip("annotations not present")
     a = pd.read_csv(ann, dtype={"report": str})
@@ -200,3 +201,50 @@ def test_faithfulness_annotations_cover_every_claim(reports, ann):
               for c in (lambda r: r["claims"] + r["dropped_claims"])(json.loads(f.read_text()))]
     assert sorted(claims) == sorted(zip(a.report, a.claim))
     assert set(a.label) <= {"faithful", "unsupported", "wrong", "overclaim"}
+
+
+def _ev(text):
+    return {"clip_univfd#1": {"text": text, "nums": [float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)]}}
+
+
+CLIP_EV = "clip_univfd score=0.022 confidence=0.96; clip_univfd P(synthetic)=0.022; frame 8 P(synthetic)=0.126; frame 1 P(synthetic)=0.113; frame 4 P(synthetic)=0.110"
+
+
+@pytest.mark.parametrize("text,ok", [
+    ("The clip_univfd score of 0.022 with a P(synthetic) of 0.022 at frame 8 indicates a low synthetic probability.", False),   # clip score bound to a frame
+    ("Frame 8 has a synthetic probability of 0.126, as reported in clip_univfd#1.", True),
+    ("The clip_univfd tool assigns 0.126 to frame 8.", True)])
+def test_binding_rule_checks_values_written_before_a_frame(text, ok):
+    assert G._binding_ok({"text": text, "evidence_ids": ["clip_univfd#1"]}, _ev(CLIP_EV)) is ok
+
+
+def test_revised_quantifier_overreach_and_moderate_rules():
+    assert G.UNIVERSAL.search("and all sampled frames have a synthetic probability of 0.000")
+    assert not G.UNIVERSAL.search("frames 6, 7 and 13 have a synthetic probability of 0.001")
+    assert G._overreach("The frequency detector assigns 0.912, indicating strong evidence of synthetic generation.")
+    assert not G._overreach("The frequency detector assigns a synthetic probability of 0.912.")
+    ev = {"synth_video#2": {"text": "synth_video score=0.072 confidence=0.86", "nums": [0.072, 0.86]}}
+    assert not G._qualifier_ok({"text": "A score of 0.072 suggests a moderate synthetic likelihood.", "evidence_ids": ["synth_video#2"]}, ev)
+    assert G._qualifier_ok({"text": "A score of 0.45 suggests a moderate synthetic likelihood.", "evidence_ids": ["synth_video#2"]}, ev)
+
+
+def test_scan_summary_persistence_rule():
+    from deepfake.cli import scan_summary
+    w = lambda *ps: [dict(start=2.0 * i, end=2.0 * i + 2, p=p) for i, p in enumerate(ps)]
+    s = scan_summary(w(0.1, 0.7, 0.2, 0.6))                    # two isolated hits: flagged windows, not persistent
+    assert s["windows_flagged"] == 2 and s["first_flagged_s"] == 2.0 and not s["persistent"] and s["max_probability"] == 0.7
+    assert scan_summary(w(0.1, 0.2, 0.8, 0.9))["persistent"]      # consecutive hits after the opening
+    assert scan_summary(w(0.9))["persistent"] and not scan_summary(w(0.4))["persistent"]
+    assert scan_summary(w(0.1, 0.2))["first_flagged_s"] is None
+
+
+def test_binding_rule_reads_written_out_tool_names():
+    from deepfake.report.generator import _binding_ok
+    ev = {"temporal_head#4": dict(text="temporal_head score=0.001 confidence=1.00; temporal_head P(synthetic)=0.001", nums=[0.001, 1.0, 0.001]),
+          "temporal#7": dict(text="temporal score=0.629 confidence=0.26; temporal P(synthetic)=0.629", nums=[0.629, 0.26, 0.629]),
+          "tool-ml-probe": dict(text="Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe ...", nums=[])}
+    ok = lambda text, ids: _binding_ok(dict(text=text, evidence_ids=ids), ev)
+    assert ok("The temporal head detector reports a synthetic probability of 0.001 with 100% confidence.", ["temporal_head#4"])
+    assert not ok("The temporal head detects a synthetic probability of 0.506.", ["temporal#7"])        # temporal head is not the temporal tool
+    assert not ok("The temporal tool reports a score of 0.001.", ["temporal_head#4"])
+    assert ok("The multi-layer CLIP probe (ml_univfd) analyzes intermediate CLIP layers.", ["tool-ml-probe"])  # named by the cited KB entry

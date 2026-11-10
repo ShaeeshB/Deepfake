@@ -1,0 +1,45 @@
+{
+ "claims": 119,
+ "unfaithful": 16,
+ "by_label": {
+  "faithful": 103,
+  "unsupported": 12,
+  "wrong": 3,
+  "overclaim": 1
+ },
+ "old": {
+  "kept": 106,
+  "kept_unfaithful": 5,
+  "kept_unfaithful_rate": 0.04716981132075472,
+  "kept_unfaithful_rate_upper95": 0.10665145090580011,
+  "dropped_faithful": 2,
+  "recall_of_unfaithful": 0.6875,
+  "precision_of_drops": 0.8461538461538461,
+  "drops_by_rule": {
+   "overgeneralisation": 11,
+   "number mismatch": 2
+  }
+ },
+ "new": {
+  "kept": 104,
+  "kept_unfaithful": 3,
+  "kept_unfaithful_rate": 0.028846153846153848,
+  "kept_unfaithful_rate_upper95": 0.08199127589212106,
+  "dropped_faithful": 2,
+  "recall_of_unfaithful": 0.8125,
+  "precision_of_drops": 0.8666666666666667,
+  "drops_by_rule": {
+   "overgeneralisation": 11,
+   "number mismatch": 2,
+   "verdict overreach": 1,
+   "binding mismatch": 1
+  }
+ },
+ "held_out_frozen_rules": {
+  "kept": 97,
+  "kept_unfaithful": 3,
+  "kept_unfaithful_rate": 0.030927835051546393,
+  "dropped_faithful": 9,
+  "note": "rules 1-6 as frozen before reports4 was generated (the held-out result). 'new' above is after fixing a tool-name bug found on this set ('temporal' matched inside 'temporal head'; tools named by a cited knowledge-base entry), so 'new' is in-sample here"
+ }
+}

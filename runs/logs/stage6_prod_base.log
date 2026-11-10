@@ -1,0 +1,22 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(870), 'pexels': np.int64(390), 'ssv2': np.int64(506)} excluded []
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+  external fakes recall (fusion): GVB-Kling 87.7%  GVB-Mora 98.6%  GVB-Sora 90.2%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 1.4%  dashcam 0.0%  davis 2.6%  epic 0.0%  hmdb51 1.4%  mixkit 12.5%  pexels 16.5%  ssv2 2.6%  all 6.8%
+seed 0 (493s): fusion_all AUC 0.999 bal 0.991 tpr 0.999  fusion_v1tools AUC 0.998 bal 0.980 tpr 0.983  fusion_clip_ml AUC 0.999 bal 0.991 tpr 0.999  fusion_deployed AUC 0.999 bal 0.991 tpr 0.999  fusion_selected AUC 0.999 bal 0.990 tpr 0.999  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head+temporal
+  ablation clip_univfd: full AUC 0.995 bal 0.964 | no-aug AUC 0.996 bal 0.962 | w0-only AUC 0.993 bal 0.960
+  ablation synth_video: full AUC 0.994 bal 0.954 | no-aug AUC 0.995 bal 0.956 | w0-only AUC 0.992 bal 0.952
+  ablation ml_univfd: full AUC 0.999 bal 0.980 | no-aug AUC 0.999 bal 0.986 | w0-only AUC 0.999 bal 0.980
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.995±0.000  bal.acc 0.964±0.000
+  synth_video     AUC 0.994±0.000  bal.acc 0.954±0.000
+  temporal_head   AUC 0.991±0.000  bal.acc 0.971±0.000
+  ml_univfd       AUC 0.999±0.000  bal.acc 0.980±0.000
+  ml_head         AUC 0.998±0.000  bal.acc 0.990±0.000
+  temporal        AUC 0.713±0.000  bal.acc 0.658±0.000
+  frequency       AUC 0.694±0.000  bal.acc 0.632±0.000
+  fusion_all      AUC 0.999±0.000  bal.acc 0.991±0.000
+  fusion_v1tools  AUC 0.998±0.000  bal.acc 0.980±0.000
+  fusion_clip_ml  AUC 0.999±0.000  bal.acc 0.991±0.000
+  fusion_deployed AUC 0.999±0.000  bal.acc 0.991±0.000
+  fusion_selected AUC 0.999±0.000  bal.acc 0.990±0.000

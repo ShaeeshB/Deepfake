@@ -22,6 +22,7 @@ real_test = np.where((y == 0) & (sp == "test"))[0]; real_pool = np.where((y == 0
 real_test2 = np.where((y == 0) & (sp == "test2"))[0]          # held-out halves of the non-GenVideo real sources (never trained on)
 EXCL_GEN = [x for x in os.environ.get("EXCLUDE_GENERATORS", "").split(",") if x]   # e.g. ModelScope, to measure what it adds
 TRAINABLE = (sp != "test") & (sp != "ext_test") & ~np.isin(gen, EXCL_GEN)       # ext_test = external benchmark clips, never trained on
+HELD = [x for x in os.environ.get("HOLD_OUT", "Sora2,Veo3,Latte,Wan2").split(",") if x]   # system mode: generators held out together
 fake_pool = np.where((y == 1) & TRAINABLE)[0]
 ext_fake = np.where((y == 1) & (sp == "ext_test"))[0]          # GenVidBench (cross-dataset) fakes + the ModelScope test half
 EXTRA = np.concatenate([real_test2, ext_fake])                  # scored with every model alongside the held-out set
@@ -60,7 +61,7 @@ def export(models, oof, tr, path=None, deploy_tools=None):
             fusion[k] = LogisticRegression(C=1.0, max_iter=1000).fit(F, y[tr], sample_weight=w)
             fusion[k + "|cm"] = LogisticRegression(C=1.0, max_iter=1000).fit(np.c_[F, oof["cm"]], y[tr], sample_weight=w)
     tools = {t: (m.b, m.kind, ({k: v.cpu() for k, v in m.m.state_dict().items()} if m.kind == "head" else m.m)) for t, m in models.items()}
-    joblib.dump(dict(tools=tools, fusion=fusion, meta=dict(version="synth2-" + time.strftime("%Y%m%d"), held_out=["Sora2", "Veo3", "Latte", "Wan2"], pool_size=int(len(tr)),
+    joblib.dump(dict(tools=tools, fusion=fusion, meta=dict(version="synth2-" + time.strftime("%Y%m%d"), held_out=HELD, pool_size=int(len(tr)),
                                                        deploy_tools=list(deploy_tools) if deploy_tools else None),
                      case_memory=d.mean_clip[tr[y[tr] == 1]].astype(np.float32)), path)
 
@@ -125,9 +126,11 @@ if __name__ == "__main__":
             m = {q: np.mean([res[g][k][q] for g in res]) for q in ("auc", "tpr", "tnr", "bal_acc", "ece")}
             print(f"  {k:15s} AUC {m['auc']:.3f}  TPR {m['tpr']:.3f}  TNR {m['tnr']:.3f}  bal.acc {m['bal_acc']:.3f}  ECE {m['ece']:.3f}")
     else:
-        HELD = ["Sora2", "Veo3", "Latte", "Wan2"]
+        # HOLD_OUT="" trains on every generator (the release model): it is then scored on the GenVideo test split (seen generators,
+        # unseen clips), and EXTRA still gives the new-source test2 false-positive rate and GenVidBench recall, none of them trained on.
         tr = np.concatenate([np.where((y == 1) & TRAINABLE & ~np.isin(gen, HELD))[0], real_pool])
-        held = np.concatenate([np.where(np.isin(gen, HELD))[0], real_test]); yh = y[held]; out = {}
+        held_fake = np.where(np.isin(gen, HELD))[0] if HELD else np.where((y == 1) & (sp == "test"))[0]
+        held = np.concatenate([held_fake, real_test]); yh = y[held]; out = {"held_out": HELD, "train_size": int(len(tr))}
         import os
         for seed in [int(x) for x in os.environ.get("SEEDS", "0,1,2").split(",")]:
             models, oof, S = run(tr, held, seed, EXTRA); sel = S.pop("selected_tools"); E = S.pop("extra", None)

@@ -11,7 +11,8 @@ We swap that history across classes and watch the deployed model's probability m
                    CRF 28 (if FPR collapses: encoding / resolution history, not content, drives the false alarms)
   plus the unmodified controls. Only the four generators held out from the deployed model are used.
 
-  python scripts/latte_probe.py [N]      -> runs/latte_probe.json, runs/latte_probe_scores.csv
+  python scripts/latte_probe.py [N] [TAG]      -> runs/latte_probe[TAG].json, runs/latte_probe_scores[TAG].csv
+  (DEEPFAKE_MODEL=path scores a model other than models/system2.joblib)
 """
 import json, subprocess, sys, tempfile
 from pathlib import Path
@@ -35,7 +36,7 @@ def run(ag, path, args, td):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 150; TAG = sys.argv[2] if len(sys.argv) > 2 else ""
     df = pd.read_csv("data/manifest/synthetic.csv"); rng = np.random.default_rng(11)
     pick = lambda m, k: rng.choice(np.where(m)[0], k, replace=False)
     reals = pick((df.label == 0) & (df.split == "test"), n)
@@ -56,5 +57,5 @@ if __name__ == "__main__":
             out[name] = {"n": int(np.isfinite(P).sum()), "flagged_fake": float(np.nanmean(P >= 0.5)), "median_p": float(np.nanmedian(P)),
                          "mean_logit": float(np.nanmean(np.log(np.clip(P, 1e-4, 1 - 1e-4) / (1 - np.clip(P, 1e-4, 1 - 1e-4)))))}
             print(f"{name:15s} n={out[name]['n']}  flagged fake {out[name]['flagged_fake']*100:5.1f}%  median p {out[name]['median_p']:.3f}  mean logit {out[name]['mean_logit']:+.2f}", flush=True)
-    pd.DataFrame(rows, columns=["condition", "video_id", "generator", "p"]).to_csv("runs/latte_probe_scores.csv", index=False)
-    Path("runs/latte_probe.json").write_text(json.dumps(out, indent=1))
+    pd.DataFrame(rows, columns=["condition", "video_id", "generator", "p"]).to_csv(f"runs/latte_probe_scores{TAG}.csv", index=False)
+    Path(f"runs/latte_probe{TAG}.json").write_text(json.dumps(out, indent=1))

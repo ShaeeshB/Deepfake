@@ -1,0 +1,22 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+mixkit 0 / 1200
+mixkit 100 / 1200
+mixkit 200 / 1200
+mixkit 300 / 1200
+Error while downloading from https://huggingface.co/datasets/FastVideo/Mixkit-Src/resolve/main/Girl/mixkit-mother-and-her-daughter-reading-before-going-to-sleep-10391_clip_1.mp4: The read operation timed out
+Trying to resume download...
+mixkit 400 / 1200
+mixkit 500 / 1200
+mixkit 600 / 1200
+mixkit 700 / 1200
+mixkit 800 / 1200
+mixkit 900 / 1200
+mixkit 1000 / 1200
+mixkit 1100 / 1200
+Error while downloading from https://huggingface.co/datasets/zengxianyu/open-sora-pexels-subset/resolve/main/videos/5000_0_shard_0007.tar: The read operation timed out
+Trying to resume download...
+pexels videos/5000_0_shard_0007.tar
+Error while downloading from https://huggingface.co/datasets/zengxianyu/open-sora-pexels-subset/resolve/main/videos/5000_0_shard_0008.tar: The read operation timed out
+Trying to resume download...
+pexels videos/5000_0_shard_0008.tar
+EXIT 0

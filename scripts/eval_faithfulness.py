@@ -4,7 +4,9 @@ Every claim the LLM wrote (kept and dropped) was labelled by hand against its ci
   development set  the 30 reports of the v1 model in runs/archive_v1/reports2/ (runs/report_faithfulness_annotations.csv); guardrail
                    rules 5-6 were written after reading these, so their numbers on this set are in-sample
   held-out set     30 different clips, deployed model, in runs/reports3/ (runs/report_faithfulness_annotations_reports3.csv);
-                   generated and labelled after the rules were frozen
+                   generated and labelled after the rules were frozen; the rules were then revised on its misses (now in-sample)
+  third set        30 more clips, deployed model, seed 31, in runs/reports4/ (runs/report_faithfulness_annotations_reports4.csv);
+                   generated and labelled with the revised rules frozen (README 6.6)
 Labels:
   faithful     every statement follows from the cited evidence
   unsupported  generalises beyond the evidence (e.g. "all frames" when only three frames are listed)
@@ -15,6 +17,7 @@ with the labels: how many unfaithful claims each version lets through, and how m
 
   python scripts/eval_faithfulness.py                                   -> runs/faithfulness_eval.json (development set)
   python scripts/eval_faithfulness.py runs/reports3 runs/report_faithfulness_annotations_reports3.csv runs/faithfulness_eval_reports3.json
+  python scripts/eval_faithfulness.py runs/reports4 runs/report_faithfulness_annotations_reports4.csv runs/faithfulness_eval_reports4.json
 """
 import json, re, sys
 from pathlib import Path

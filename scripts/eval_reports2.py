@@ -2,7 +2,9 @@
 
   python scripts/eval_reports2.py 30                         # original sample (seed 11) -> runs/reports2/, runs/report_eval2.json
   python scripts/eval_reports2.py 30 21 runs/reports3        # a fresh sample that excludes the original clips, with new-source reals
-                                                             # -> runs/reports3/, runs/report_eval_reports3.json (held-out faithfulness test)
+                                                             # -> runs/reports3/, runs/report_eval_reports3.json
+  python scripts/eval_reports2.py 30 31 runs/reports4        # a third sample excluding both -> runs/reports4/ (held-out test of the
+                                                             # guardrail as revised after labelling reports3)
 """
 import json, sys, time
 from pathlib import Path
@@ -22,11 +24,18 @@ d = Data(); df = d.df; HELD = ["Sora2", "Veo3", "Latte", "Wan2"]; rng = np.rando
 idx = np.concatenate([rng.choice(np.where(df.generator.values == g)[0], 25, replace=False) for g in HELD] +
                      [rng.choice(np.where((d.y == 0) & (d.sp == "test"))[0], 100, replace=False)])
 r2 = np.random.default_rng(11); sel = np.concatenate([r2.choice(idx[d.y[idx] == 1], N // 2, replace=False), r2.choice(idx[d.y[idx] == 0], N - N // 2, replace=False)])
-if SEED != 11:                      # fresh clips: held-out generators, GenVideo test reals and new-source test2 reals, none used before
-    r3 = np.random.default_rng(SEED); used = set(sel.tolist())
+def fresh(seed, used):
+    """Fresh clips: held-out generators, GenVideo test reals and new-source test2 reals, none in `used`."""
+    r3 = np.random.default_rng(seed)
     fakes = np.array([i for i in np.where(np.isin(df.generator.values, HELD))[0] if i not in used])
     reals = np.array([i for i in np.where((d.y == 0) & np.isin(d.sp, ["test", "test2"]))[0] if i not in used])
-    sel = np.concatenate([r3.choice(fakes, N // 2, replace=False), r3.choice(reals, N - N // 2, replace=False)])
+    return np.concatenate([r3.choice(fakes, N // 2, replace=False), r3.choice(reals, N - N // 2, replace=False)])
+
+
+if SEED != 11:                      # each later sample (21 -> reports3, 31 -> reports4, ...) also excludes every earlier sample's clips
+    used = set(sel.tolist())
+    for prev in [s for s in (21, 31, 41, 51) if s < SEED]: used |= set(fresh(prev, used).tolist())
+    sel = fresh(SEED, used)
 
 
 def feats(i, k):

@@ -1,6 +1,6 @@
 """Inference-time interface for the improved system (two backbones, multi-window). Drop-in for tools.suite.Suite:
 the agent calls run_tool / case_similarity / fuse and reads BASE / OPTIONAL / ALL / COST from the suite object."""
-import time
+import os, time
 
 import joblib
 import numpy as np
@@ -24,6 +24,10 @@ def fusion_key(tools, cm=False): return "+".join(sorted(tools)) + ("|cm" if cm e
 def window_features(path, start=0.0, hand=True):
     fr, n = load_frames(path, start)
     if n == 0 or (start > 0 and n < 12): return None
+    return frame_features(fr, n, start, hand)
+
+
+def frame_features(fr, n, start=0.0, hand=True):
     clip_e, ml_e = clipmod.embed_clip_ml(fr)
     f = dict(emb=dict(clip=clip_e, ml=ml_e) if start == 0 else dict(clip=clip_e), n_frames=n, start=start, frames=fr)
     if hand:
@@ -33,10 +37,11 @@ def window_features(path, start=0.0, hand=True):
 
 class Suite2:
     BASE, OPTIONAL, ALL, COST = BASE, OPTIONAL, ALL, COST
-    window_features = staticmethod(lambda path, start=0.0: window_features(path, start))
-
-    def __init__(self, path="models/system2.joblib", device="cuda"):
-        d = joblib.load(path); self.tools, self.fusion, self.meta, self.cm, self.device = d["tools"], d["fusion"], d["meta"], d["case_memory"], device
+    def __init__(self, path=None, device="cuda", purify=0):
+        """purify=K > 0: score every window as the logit mean over K randomly purified copies (deepfake.tools.purify), an optional
+        defence against small adversarial perturbations that costs K times the compute."""
+        self.purify = int(purify)
+        d = joblib.load(path or os.environ.get("DEEPFAKE_MODEL", "models/system2.joblib")); self.tools, self.fusion, self.meta, self.cm, self.device = d["tools"], d["fusion"], d["meta"], d["case_memory"], device
         self.heads = {}
         for name, (b, kind, obj) in self.tools.items():
             if kind == "head":
@@ -46,7 +51,17 @@ class Suite2:
         """Tools beyond the first window must be ones that were trained on later windows; others need first-window features."""
         return name in WINDOWED or f["start"] == 0 and (TOOLS[name][0] == "hand" or TOOLS[name][0] in f["emb"])
 
+    def window_features(self, path, start=0.0):
+        f = window_features(path, start)
+        if f is None or not self.purify: return f
+        from deepfake.tools.purify import params, purify_frames
+        rng = np.random.default_rng()                     # fresh, unpredictable transforms on every call
+        f["variants"] = [frame_features(purify_frames(f["frames"], params(rng)), f["n_frames"], start) for _ in range(self.purify)]
+        return f
+
     def score(self, name, f):
+        if f.get("variants"):
+            return float(1 / (1 + np.exp(-np.mean([logit(np.array(self.score(name, v))) for v in f["variants"]]))))
         b, kind = TOOLS[name]
         if b == "hand":
             x = f["temporal"] if kind == "temporal" else f["freq"]
@@ -75,3 +90,19 @@ class Suite2:
         x = [float(np.mean(logit(np.array(scores[t])))) for t in sorted(tools)]
         if cm_sim is not None: x.append(cm_sim)
         return float(self.fusion[fusion_key(tools, cm_sim is not None)].predict_proba(np.array([x]))[0, 1])
+
+    def scan(self, path, step=2.0, max_windows=30):
+        """Whole-video scan: every `step` seconds, a 2 s window gets the full feature set and all seven tools, and the deployed fusion
+        turns it into a per-window probability. Returns [{start, end, p}], in order, up to max_windows windows (60 s by default).
+        This localises suspicious segments anywhere in the video; the calibrated verdict itself still comes from the standard
+        first-window(s) analysis, because the tools were trained and the fusion calibrated on clip starts."""
+        out = []
+        for k in range(max_windows):
+            start = k * step; fr, n = load_frames(path, start)
+            if n == 0 or (k > 0 and n < 12): break
+            clip_e, ml_e = clipmod.embed_clip_ml(fr)
+            f = dict(emb=dict(clip=clip_e, ml=ml_e), n_frames=n, start=start, frames=fr,
+                     temporal=temporal_stats(fr) if n >= 2 else np.zeros(10, np.float32), freq=frequency_stats(fr))
+            p = self.fuse({t: [self.score(t, f)] for t in ALL})
+            out.append(dict(start=round(start, 2), end=round(start + n / 8, 2), p=round(p, 4)))
+        return out

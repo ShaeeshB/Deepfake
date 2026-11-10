@@ -1,0 +1,31 @@
+{
+ "fake": {
+  "n": 60,
+  "mean_windows": 5.8,
+  "standard": 0.95,
+  "scan_max": 0.9666666666666667,
+  "scan_2": 0.9666666666666667
+ },
+ "real": {
+  "n": 60,
+  "mean_windows": 5.75,
+  "standard": 0.0,
+  "scan_max": 0.08333333333333333,
+  "scan_2": 0.05
+ },
+ "real_real": {
+  "n": 60,
+  "mean_windows": 6.0,
+  "standard": 0.11666666666666667,
+  "scan_max": 0.23333333333333334,
+  "scan_2": 0.2
+ },
+ "splice": {
+  "n": 60,
+  "mean_windows": 6.0,
+  "standard": 0.11666666666666667,
+  "scan_max": 0.9666666666666667,
+  "scan_2": 0.9666666666666667
+ },
+ "note": "rates are the share flagged fake; for real and real_real that is the false-positive rate, for fake and splice the recall"
+}

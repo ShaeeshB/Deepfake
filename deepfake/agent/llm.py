@@ -1,5 +1,5 @@
 """Local LLM / VLM wrappers on llama.cpp (llama-cpp-python), JSON-schema constrained decoding, greedy, fixed seed."""
-import base64, gc, json
+import base64, os, gc, json
 from pathlib import Path
 
 import cv2
@@ -30,16 +30,28 @@ def chat_json(system: str, user: str, schema: dict, max_tokens=400):
     return json.loads(r["choices"][0]["message"]["content"])
 
 
+VLMS = {"qwen3vl-4b": ("Qwen3VL-4B-Instruct-Q4_K_M.gguf", "mmproj-Qwen3VL-4B-Instruct-F16.gguf", "MTMDChatHandler"),
+        "qwen2.5vl-3b": ("Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf", "mmproj-F16.gguf", "Qwen25VLChatHandler")}
+
+
+def vlm_name():
+    """DEEPFAKE_VLM selects the model; by default Qwen3-VL-4B when its files are in models/llm/, else Qwen2.5-VL-3B."""
+    want = os.environ.get("DEEPFAKE_VLM")
+    if want: return want
+    return "qwen3vl-4b" if all((MODELS / f).exists() for f in VLMS["qwen3vl-4b"][:2]) else "qwen2.5vl-3b"
+
+
 def vlm():
     if "vlm" not in _cache:
         _free("llm")
         from llama_cpp import Llama
-        from llama_cpp.llama_chat_format import Qwen25VLChatHandler
+        import llama_cpp.llama_chat_format as cf
+        weights, proj, handler = VLMS[vlm_name()]
 
-        class Handler(Qwen25VLChatHandler):
+        class Handler(getattr(cf, handler)):
             """The image encoder's default warm-up reserves ~4.9 GB for a 1288x1288 dummy image, which does not fit next to the
             language model on a 6 GB GPU; the failed reservation then segfaults on the first real image. Keyframes are 256x256
-            (81 image tokens), so skip the warm-up and cap the image size: encoding of our frames is unchanged."""
+            (64-81 image tokens), so skip the warm-up and cap the image size: encoding of our frames is unchanged."""
             def _init_mtmd_context(self, model):
                 mod = self._mtmd_cpp; default = mod.mtmd_context_params_default
                 def params():
@@ -48,9 +60,8 @@ def vlm():
                 try: super()._init_mtmd_context(model)
                 finally: mod.mtmd_context_params_default = default
 
-        h = Handler(clip_model_path=str(MODELS / "mmproj-F16.gguf"), verbose=False)
-        _cache["vlm"] = Llama(model_path=str(MODELS / "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf"), chat_handler=h, n_ctx=4096,
-                              n_threads=6, n_gpu_layers=-1, seed=0, verbose=False)
+        h = Handler(clip_model_path=str(MODELS / proj), verbose=False)
+        _cache["vlm"] = Llama(model_path=str(MODELS / weights), chat_handler=h, n_ctx=4096, n_threads=6, n_gpu_layers=-1, seed=0, verbose=False)
     return _cache["vlm"]
 
 

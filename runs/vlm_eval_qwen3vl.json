@@ -1,0 +1,448 @@
+{
+ "model": "qwen3vl-4b",
+ "n": 30,
+ "auc": 0.4444444444444445,
+ "auc_ci": [
+  0.25552455357142856,
+  0.6370949074074074
+ ],
+ "judge_auc": 0.66,
+ "judge_auc_ci": [
+  0.45772222222222225,
+  0.8191363636363636
+ ],
+ "judge_flagged_fake": 1.0,
+ "judge_flagged_real": 1.0,
+ "mean_obs_fake": 0.55,
+ "mean_obs_real": 0.65,
+ "mean_runtime_s": 6.275300566355387,
+ "rows": [
+  {
+   "i": 7311,
+   "label": 1,
+   "generator": "Latte",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The kayaker's right arm is raised with an unnatural, exaggerated bend and position, suggesting an anatomical error or AI generation artifact. (conf 0.80)",
+    "anatomy: The kayaker's right arm is raised with an unnatural, exaggerated bend and position, suggesting an anatomical error or AI generation artifact. (conf 0.80)",
+    "anatomy: The kayaker's right arm is raised with an unnatural, exaggerated bend and position, suggesting an anatomical error or AI generation artifact. (conf 0.80)",
+    "anatomy: The kayaker's right arm is raised with an unnatural, exaggerated bend and position, suggesting an anatomical error or AI generation artifact. (conf 0.80)"
+   ],
+   "runtime_s": 12.173362255096436,
+   "judge": 0.9,
+   "judge_reason": "The kayaker\u2019s anatomy is distorted and inconsistent across frames, the paddle and kayak exhibit unnatural motion and texture, and the water physics and lighting"
+  },
+  {
+   "i": 658,
+   "label": 1,
+   "generator": "Latte",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: The person's left foot is planted firmly, but the right foot is slightly lifted and angled backward, suggesting a transition in stance. The posture is otherwise (conf 0.70)"
+   ],
+   "runtime_s": 2.661952257156372,
+   "judge": 0.85,
+   "judge_reason": "The subject's limbs and posture exhibit unnatural, overly smooth motion and proportions, with inconsistent hand and foot placement across frames, suggesting AI-"
+  },
+  {
+   "i": 12454,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "text: The text on the left tube reads 'st-butranol' and 'ertalkane', which is likely a garbled or incorrect chemical name. The text on the right tube reads 'etecction (conf 0.95)"
+   ],
+   "runtime_s": 3.2335073947906494,
+   "judge": 0.95,
+   "judge_reason": "The text labels on the test tubes are inconsistent and appear to be AI-generated, with 'etecion' and 'ertalkane' being nonsensical, while the liquid levels and "
+  },
+  {
+   "i": 13224,
+   "label": 1,
+   "generator": "Wan2",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The lamp has a standard cylindrical base and a conical lampshade, with no visible structural anomalies. (conf 0.95)",
+    "anatomy: The lamp has a standard cylindrical base and a conical lampshade, with no visible structural anomalies. (conf 0.95)",
+    "anatomy: The lamp has a standard cylindrical base and a conical lampshade, with no visible structural anomalies. (conf 0.95)",
+    "anatomy: The lamp has a standard cylindrical base and a conical lampshade, with no visible structural anomalies. (conf 0.95)"
+   ],
+   "runtime_s": 7.496534585952759,
+   "judge": 0.9,
+   "judge_reason": "The scene exhibits unnatural, static motion between frames with no discernible camera movement or subject action, and the lamp\u2019s illumination remains perfectly,"
+  },
+  {
+   "i": 12206,
+   "label": 1,
+   "generator": "Sora2",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 0.6496288776397705,
+   "judge": 0.95,
+   "judge_reason": "The four frames are nearly identical with no perceptible motion or change in lighting, texture, or physics \u2014 a hallmark of AI-generated sequences that repeat or"
+  },
+  {
+   "i": 12346,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: The beaker on the left has a visible measurement scale with clear markings (e.g., '20' and '10'), which is anatomically correct for a lab beaker. The beaker on  (conf 0.98)"
+   ],
+   "runtime_s": 3.458197593688965,
+   "judge": 0.9,
+   "judge_reason": "The beaker markings are inconsistent and misaligned, the liquid flow lacks realistic physics and texture, and the motion between frames appears overly smooth/\u2018p"
+  },
+  {
+   "i": 12234,
+   "label": 1,
+   "generator": "Sora2",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: Hand appears to have a slightly unnatural, overly smooth and uniform texture with no visible skin pores or natural finger joint contours, suggesting AI artifact (conf 0.80)"
+   ],
+   "runtime_s": 2.7620913982391357,
+   "judge": 0.9,
+   "judge_reason": "The hand\u2019s fingers appear unnaturally smooth and uniformly lit with no realistic skin texture or subtle motion blur, and the spring\u2019s coils exhibit perfect, non"
+  },
+  {
+   "i": 12972,
+   "label": 1,
+   "generator": "Wan2",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The object's nose cone and wing structure appear to have a smooth, continuous curve with no visible seams or joints, which is anatomically plausible for a paper (conf 0.95)",
+    "anatomy: The object's nose cone and wing structure appear to have a smooth, continuous curve with no visible seams or joints, which is anatomically plausible for a paper (conf 0.95)",
+    "anatomy: The object's nose cone and wing structure appear to have a smooth, continuous curve with no visible seams or joints, which is anatomically plausible for a paper (conf 0.95)",
+    "anatomy: The object's nose cone and wing structure appear to have a smooth, continuous curve with no visible seams or joints, which is anatomically plausible for a paper (conf 0.95)"
+   ],
+   "runtime_s": 9.889302253723145,
+   "judge": 0.95,
+   "judge_reason": "The four frames are identical, showing no motion or change in lighting, texture, or physics \u2014 a hallmark of AI-generated sequences that often repeat or \u2018freeze\u2019"
+  },
+  {
+   "i": 12376,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The subject's hands appear to be holding the test tube and pipette in a way that suggests a natural, coordinated grip, with no visible anatomical errors. (conf 0.95)",
+    "anatomy: The subject's hands appear to be holding the test tube and pipette in a way that suggests a natural, coordinated grip, with no visible anatomical errors. (conf 0.95)",
+    "anatomy: The subject's hands appear to be holding the test tube and pipette in a way that suggests a natural, coordinated grip, with no visible anatomical errors. (conf 0.95)",
+    "anatomy: The subject's hands appear to be holding the test tube and pipette in a way that suggests a natural, coordinated grip, with no visible anatomical errors. (conf 0.95)"
+   ],
+   "runtime_s": 9.979756832122803,
+   "judge": 0.95,
+   "judge_reason": "The sequence shows unnaturally smooth, identical motion and lighting across frames with no subtle camera shake or realistic fluid dynamics, and the lab glass is"
+  },
+  {
+   "i": 12433,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "text: The word 'CASH' is rendered with a slightly irregular, non-uniform font style and inconsistent letter spacing compared to the 'CURRE' in the same frame. (conf 0.80)",
+    "text: The word 'CASH' appears to be slightly misaligned or offset relative to the grid lines, suggesting a rendering artifact or inconsistent positioning. (conf 0.70)",
+    "text: The word 'INCOME' is displayed with a blocky, 3D-rendered appearance that is inconsistent with the flat, 2D style of the surrounding grid and labels. (conf 0.80)",
+    "text: The word 'INCOME' is rendered with a slightly warped perspective, appearing to be tilted or skewed relative to the grid, which is inconsistent with the other UI (conf 0.70)"
+   ],
+   "runtime_s": 10.105287790298462,
+   "judge": 0.95,
+   "judge_reason": "The text 'CASH' and 'CURRENT' is rendered with perfect, stylized typography and glowing effects that are inconsistent with real-world camera footage, and the 'C"
+  },
+  {
+   "i": 12984,
+   "label": 1,
+   "generator": "Wan2",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: None (conf 0.98)",
+    "anatomy: None (conf 0.98)",
+    "anatomy: None (conf 0.98)",
+    "anatomy: None (conf 0.98)"
+   ],
+   "runtime_s": 4.861066579818726,
+   "judge": 0.95,
+   "judge_reason": "The liquid level in the graduated cylinder remains perfectly static across all four frames despite the implied motion of a pipette, and the text 'MA-0' is impen"
+  },
+  {
+   "i": 4293,
+   "label": 1,
+   "generator": "Latte",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 9.263855934143066,
+   "judge": 0.95,
+   "judge_reason": "The facial features exhibit unnatural smoothness, overly uniform skin texture, and inconsistent lip movement across frames, with subtle motion blur and lighting"
+  },
+  {
+   "i": 12379,
+   "label": 1,
+   "generator": "Veo3",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: The hand holding the test tube appears to have two fingers visible, but the thumb is not clearly distinguishable, suggesting an anatomical inconsistency in the  (conf 0.70)"
+   ],
+   "runtime_s": 2.9722166061401367,
+   "judge": 0.9,
+   "judge_reason": "The motion between frames is overly smooth and lacks realistic physics\u2014such as the droplet\u2019s deformation, the liquid\u2019s surface tension, and the subtle hand trem"
+  },
+  {
+   "i": 12250,
+   "label": 1,
+   "generator": "Sora2",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The digital display on the hot plate shows a red LED segment that is not forming a coherent number or symbol. The display appears to be a garbled or non-numeric (conf 0.95)",
+    "anatomy: The digital display on the hot plate shows a red LED segment that is not forming a coherent number or symbol. The display appears to be a garbled or non-numeric (conf 0.95)",
+    "anatomy: The digital display on the hot plate shows a red LED segment that is not forming a coherent number or symbol. The display appears to be a garbled or non-numeric (conf 0.95)",
+    "anatomy: The digital display on the hot plate shows a red LED segment that is not forming a coherent number or symbol. The display appears to be a garbled or non-numeric (conf 0.95)"
+   ],
+   "runtime_s": 10.83907675743103,
+   "judge": 0.95,
+   "judge_reason": "The four frames show identical, static compositions with no motion, subtle lighting inconsistencies, and unnaturally uniform textures on the lab equipment and v"
+  },
+  {
+   "i": 5242,
+   "label": 1,
+   "generator": "Latte",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 0.6487751007080078,
+   "judge": 0.95,
+   "judge_reason": "The four frames exhibit near-identical composition, lighting, and motion\u2014no discernible camera movement, wave dynamics, or environmental changes\u2014suggesting AI-s"
+  },
+  {
+   "i": 11130,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The doll-like figure on the left has disproportionately large eyes with a cartoonish, exaggerated style, which is common in stylized toy or animation characters (conf 0.95)",
+    "anatomy: The figure on the right has a stylized, non-human face with large eyes, a wide mouth, and a decorative headpiece, consistent with cartoon or animated character, (conf 0.95)",
+    "anatomy: The figure on the right has a stylized, non-human face with large eyes, a wide mouth, and a decorative headpiece, consistent with cartoon or animated character, (conf 0.95)",
+    "anatomy: The figure on the right has a stylized, non-human face with large eyes, a wide mouth, and a decorative headpiece, consistent with cartoon or animated character, (conf 0.95)"
+   ],
+   "runtime_s": 10.493842840194702,
+   "judge": 0.95,
+   "judge_reason": "The figures exhibit unnatural, stylized proportions and textures, with inconsistent lighting and motion between frames that suggest generative AI rather than a "
+  },
+  {
+   "i": 11042,
+   "label": 0,
+   "generator": "real",
+   "score": 0.75,
+   "n_obs": 3,
+   "obs": [
+    "anatomy: Hands appear to have an unnatural, elongated finger structure with blurred, indistinct joints, suggesting possible anatomical distortion or rendering artifact. (conf 0.75)",
+    "anatomy: Fingers show inconsistent proportions and joint alignment; the right hand appears to have an extra finger or fused digits, which is anatomically implausible. (conf 0.80)",
+    "anatomy: Head and neck appear to be slightly misaligned with the shoulders, and the hairline and facial features are indistinct, suggesting possible AI generation or low (conf 0.65)"
+   ],
+   "runtime_s": 7.662014722824097,
+   "judge": 0.9,
+   "judge_reason": "The hands show unnatural, overly smooth motion and inconsistent finger positioning across frames, with blurred, smeared textures and a uniform, soft-focus bokeh"
+  },
+  {
+   "i": 6519,
+   "label": 0,
+   "generator": "real",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: The central figure's left arm is bent at an unnatural angle, with the elbow appearing to be bent backward, and the hand is positioned in a way that suggests a 3 (conf 0.80)"
+   ],
+   "runtime_s": 3.2257912158966064,
+   "judge": 0.95,
+   "judge_reason": "The figures exhibit uniform, stylized anatomy and motion with no natural variation, and the background elements like the bridge and boat are cartoonishly flat, "
+  },
+  {
+   "i": 9598,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The player in the foreground has a visible, slightly elongated right arm and hand, suggesting an unnatural or distorted limb shape. (conf 0.75)",
+    "anatomy: The player in the foreground has a visible, slightly elongated right arm and hand, suggesting an unnatural or distorted limb shape. (conf 0.75)",
+    "anatomy: The player in the foreground has a visible, slightly elongated right arm and hand, suggesting an unnatural or distorted limb shape. (conf 0.75)",
+    "anatomy: The player in the foreground has a visible, slightly elongated right arm and hand, suggesting an unnatural or distorted limb shape. (conf 0.75)"
+   ],
+   "runtime_s": 9.007492065429688,
+   "judge": 0.85,
+   "judge_reason": "The motion between frames is overly smooth and lacks natural human biomechanics, with the player\u2019s arm and body posture appearing slightly stiff and unnatural, "
+  },
+  {
+   "i": 11241,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The man in the white tank top and black pants has an unusually large, exaggerated shoulder and upper arm, suggesting an anatomical distortion. (conf 0.80)",
+    "anatomy: The child in the yellow shirt has a disproportionately large head and limbs, with limbs appearing to be fused or deformed. (conf 0.70)",
+    "anatomy: The child in the blue shirt has limbs that appear to be fused or deformed, with an unnatural joint structure. (conf 0.70)",
+    "anatomy: The child in the red outfit has limbs that appear to be fused or deformed, with an unnatural joint structure. (conf 0.70)"
+   ],
+   "runtime_s": 8.650826692581177,
+   "judge": 0.85,
+   "judge_reason": "The video exhibits subtle but consistent anatomical and motion inconsistencies\u2014such as the child\u2019s limbs appearing unnaturally positioned and the adult\u2019s body\u59ff\u6001"
+  },
+  {
+   "i": 6839,
+   "label": 0,
+   "generator": "real",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: The person on the right has an arm position that appears to be crossing over their own shoulder or torso in an unnatural way, suggesting a possible anatomical/3 (conf 0.75)"
+   ],
+   "runtime_s": 3.1220204830169678,
+   "judge": 0.95,
+   "judge_reason": "The figures exhibit unnatural, exaggerated motion and facial expressions, with inconsistent lighting, blurry textures, and text that appears to be digitally cut"
+  },
+  {
+   "i": 10222,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "text: Text overlay is present and legible, but appears to be a placeholder or watermark for a research project. The text is not garbled or distorted. (conf 0.95)",
+    "text: Text overlay is present and legible, consistent with frame 0. No garbling or distortion. (conf 0.95)",
+    "text: Text overlay is present and legible, consistent with frames 0 and 1. No garbling or distortion. (conf 0.95)",
+    "text: Text overlay is present and legible, consistent with previous frames. No garbling or distortion. (conf 0.95)"
+   ],
+   "runtime_s": 8.599647283554077,
+   "judge": 0.85,
+   "judge_reason": "The chicken's anatomy and feather texture are inconsistent and overly smooth, the text overlay is poorly rendered with uneven font and spacing, and the motion/\u5e27"
+  },
+  {
+   "i": 9092,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The man's head and neck appear slightly distorted, with the jawline and ear not aligning naturally with the rest of the face. The eyes are not properly focused, (conf 0.75)",
+    "anatomy: The man's head and neck appear slightly distorted, with the jawline and ear not aligning naturally with the rest of the face. The eyes are not properly focused, (conf 0.75)",
+    "anatomy: The man's head and neck appear slightly distorted, with the jawline and ear not aligning naturally with the rest of the face. The eyes are not properly focused, (conf 0.75)",
+    "anatomy: The man's head and neck appear slightly distorted, with the jawline and ear not aligning naturally with the rest of the face. The eyes are not properly focused, (conf 0.75)"
+   ],
+   "runtime_s": 10.695470094680786,
+   "judge": 0.9,
+   "judge_reason": "The inconsistent, blurry, and unnatural motion of the speech bubble text, combined with the odd, non-physical interaction between the man and the money, points\u5f3a"
+  },
+  {
+   "i": 4842,
+   "label": 0,
+   "generator": "real",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "text: The Chinese text '\u4f60\u4eec\u771f\u7684\u662f\u4eb2\u621a' appears at the bottom of the frame, which is a common AI-generated text artifact. (conf 0.95)"
+   ],
+   "runtime_s": 2.9190359115600586,
+   "judge": 0.9,
+   "judge_reason": "The characters' anatomy and expressions are slightly off\u2014especially the woman's arms and facial features\u2014and the text overlay is inconsistent with the scene, a "
+  },
+  {
+   "i": 3570,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "anatomy: The model's hands are clasped together in front of her, with fingers interlaced, which is anatomically plausible. No obvious errors in hand or finger structure. (conf 0.95)",
+    "anatomy: The model's hands are in a dynamic pose with fingers slightly curled, consistent with natural human movement. No anatomical errors are visible. (conf 0.95)",
+    "anatomy: The model's hand is raised in a waving gesture, with fingers naturally curved and the wrist positioned correctly. No anatomical errors are visible. (conf 0.95)",
+    "anatomy: The model's hand is raised with a pointing gesture, fingers extended and wrist bent in a natural way. No anatomical errors are visible. (conf 0.95)"
+   ],
+   "runtime_s": 9.950084924697876,
+   "judge": 0.95,
+   "judge_reason": "The subject's hands, posture, and clothing details exhibit unnatural smoothness and slight inconsistencies across frames, with the belt buckle and fabric folds\u2014"
+  },
+  {
+   "i": 1312,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "text: The Chinese text '\u90a3\u8fd9\u4e2a\u4ea4\u6613\u7684\u4ef7\u683c' is visible and legible. (conf 0.95)",
+    "text: The Chinese text '\u90a3\u8fd9\u4e2a\u4ea4\u6613\u7684\u4ef7\u683c' is visible and legible. (conf 0.95)",
+    "text: The Chinese text '\u6253\u4f4f' is visible and legible. (conf 0.95)",
+    "text: No text is visible in this frame. (conf 0.95)"
+   ],
+   "runtime_s": 6.76874041557312,
+   "judge": 0.95,
+   "judge_reason": "The character\u2019s face shows unnatural, overly smooth skin texture and slightly inconsistent hair rendering across frames, with identical expressions and text in "
+  },
+  {
+   "i": 9630,
+   "label": 0,
+   "generator": "real",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 0.6802852153778076,
+   "judge": 0.85,
+   "judge_reason": "The hand\u2019s motion is overly smooth and repetitive with unnatural consistency across frames, and the plastic glove shows uniform, slightly distorted texture with"
+  },
+  {
+   "i": 3788,
+   "label": 0,
+   "generator": "real",
+   "score": 0.25,
+   "n_obs": 1,
+   "obs": [
+    "anatomy: The person lying on the table has a visible neck and head, but the head appears to be slightly tilted back and the neck is not clearly defined, which may be an  (conf 0.70)"
+   ],
+   "runtime_s": 3.1772608757019043,
+   "judge": 0.85,
+   "judge_reason": "The child's limbs and facial features appear unnaturally smooth and slightly distorted, with inconsistent motion between frames and a lack of realistic texture,"
+  },
+  {
+   "i": 10601,
+   "label": 0,
+   "generator": "real",
+   "score": 0.0,
+   "n_obs": 0,
+   "obs": [],
+   "runtime_s": 3.0921366214752197,
+   "judge": 0.85,
+   "judge_reason": "The players' movements and positioning are unnaturally synchronized and lack realistic individual dynamics, with inconsistent body proportions and motion blur, "
+  },
+  {
+   "i": 11534,
+   "label": 0,
+   "generator": "real",
+   "score": 1.0,
+   "n_obs": 4,
+   "obs": [
+    "text: Text '\u5ba2\u5bb6\u6545\u4e8b' is present, but the characters are not clearly legible due to low resolution and pixelation. (conf 0.80)",
+    "text: Text '\u745f\u745f\u53d1\u6296' is present, but the characters are not clearly legible due to low resolution and pixelation. (conf 0.80)",
+    "text: Text '\u90fd\u88ab\u8fd9\u4e2a\u6545\u4e8b\u5413\u8fc7' is present, but the characters are not clearly legible due to low resolution and pixelation. (conf 0.80)",
+    "text: Text '\u6709\u4e24\u59d0\u5f1f\u53bb\u5916\u5a46\u5bb6' is present, but the characters are not clearly legible due to low resolution and pixelation. (conf 0.80)"
+   ],
+   "runtime_s": 9.219755411148071,
+   "judge": 0.95,
+   "judge_reason": "The cartoon character's anatomy is inconsistent (e.g., the head and body proportions, the eye shape), the text is poorly rendered with irregular fonts and missh"
+  }
+ ]
+}
