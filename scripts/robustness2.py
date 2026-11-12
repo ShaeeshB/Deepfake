@@ -35,7 +35,12 @@ if __name__ == "__main__":
     spec = [x.split("=") for x in os.environ.get("MODELS", "deployed=" + os.environ.get("MODEL", "models/system2.joblib")).split(",")]
     agents = {k: Agent(Suite2(v), "run_all", use_cm=False, all_windows=True) for k, v in spec}
     out = {k: {} for k in agents}
+    # RESUME=1 keeps the perturbations already saved in out_path (same seed, so the same clips) and runs only the rest
+    if os.environ.get("RESUME") and out_path.exists():
+        prev = json.loads(out_path.read_text()); prev = prev if len(agents) > 1 else {next(iter(agents)): prev}
+        out = {k: dict(prev.get(k, {})) for k in agents}
     for name, args in perts.items():
+        if all(name in out[k] for k in agents): print(f"skip {name} (saved)", flush=True); continue
         P = {k: [] for k in agents}
         with tempfile.TemporaryDirectory() as td:
             for i in sel:
