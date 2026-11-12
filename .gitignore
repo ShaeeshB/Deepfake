@@ -10,3 +10,4 @@ runs/analyze*/
 runs/reports/
 runs/*.npy
 runs/**/*.npy
+runs/stage7_models/

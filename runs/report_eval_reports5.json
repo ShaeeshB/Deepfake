@@ -1,0 +1,17 @@
+{
+ "videos": 30,
+ "raw": 115,
+ "kept": 92,
+ "dropped": 23,
+ "dropped_invalid_citation": 0,
+ "dropped_number": 0,
+ "dropped_overgeneralisation": 0,
+ "dropped_qualifier": 0,
+ "dropped_binding": 0,
+ "dropped_overreach": 0,
+ "no_claim_videos": 0,
+ "llm_seconds": 174.86796736717224,
+ "dropped_structure": 23,
+ "unsupported_rate_before_guardrail": 0.2,
+ "mean_report_seconds": 5.828932245572408
+}

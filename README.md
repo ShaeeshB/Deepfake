@@ -418,6 +418,20 @@ The real side here is GenVideo reals only; perturbed new-source reals were not t
   video frames" when the listed frames are 0.007–0.023, and a synth_video value said to be assigned "to clip_univfd#1". The rules
   are pattern checks, not understanding, and every label comes from one annotator. Reports are literal restatements of tool scores
   with little added insight.
+- **Structured claims (deployed after v1.0; `generate(..., claims="structured")`, the default).** Every remaining failure above is
+  the LLM *writing* a sentence: binding a value to the wrong tool or frame, rounding drift (0.999 for 1.000), misattribution,
+  generalising, interpreting. The LLM now only *selects* findings: a claim kind (`fusion`, `tool_score`, `listed_frames`,
+  `tool_comparison`, `window_change`, `background`) plus the evidence ids, and code renders each sentence from the cited values
+  (e.g. "3 of the 4 cited tool results score at or above 0.5: clip_univfd 0.965, …"; counts are computed, never written). A
+  selection that does not fit its kind (wrong number of ids, two different tools for `window_change`, a result without listed frames
+  for `listed_frames`) is dropped. A unit test renders every kind with every citation combination and checks that each number is a
+  value of the cited evidence bound to its own tool, frame and window ([test_structured_claims.py](tests/test_structured_claims.py)).
+  A fourth held-out sample (30 fresh clips, seed 41, disjoint from all earlier samples; `runs/reports5/`,
+  `runs/report_eval_reports5.json`): 115 selections, 23 dropped as malformed (mostly one `background` item citing three
+  knowledge-base entries), **92 kept, 0 unfaithful**: every number in every kept claim appears verbatim in the evidence it cites, and
+  a rendered sentence has no qualifier, generalisation or verdict wording to get wrong. 5.8 s per report (was 9.3). The price is
+  expressiveness: findings are restatements by design. The free-text design stays available (`claims="free"`) and is what the table
+  above measures.
 
 ### 6.7 Real video from new sources
 

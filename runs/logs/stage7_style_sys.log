@@ -1,0 +1,22 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(870), 'pexels': np.int64(390), 'ssv2': np.int64(506)} excluded []
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+  external fakes recall (fusion): GVB-Kling 85.1%  GVB-Mora 98.4%  GVB-Sora 80.4%  ModelScope 100.0%
+  new-source test reals FPR (deployed fusion): charades 0.9%  dashcam 0.0%  davis 10.5%  epic 0.0%  hmdb51 0.4%  mixkit 11.3%  pexels 13.7%  ssv2 2.6%  all 6.0%
+seed 0 (533s): fusion_all AUC 0.978 bal 0.856 tpr 0.728  fusion_v1tools AUC 0.977 bal 0.855 tpr 0.732  fusion_clip_ml AUC 0.978 bal 0.856 tpr 0.728  fusion_deployed AUC 0.978 bal 0.856 tpr 0.728  fusion_selected AUC 0.973 bal 0.853 tpr 0.721  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head
+  ablation clip_univfd: full AUC 0.962 bal 0.833 | no-aug AUC 0.958 bal 0.826 | w0-only AUC 0.960 bal 0.825
+  ablation synth_video: full AUC 0.968 bal 0.816 | no-aug AUC 0.967 bal 0.796 | w0-only AUC 0.964 bal 0.808
+  ablation ml_univfd: full AUC 0.919 bal 0.824 | no-aug AUC 0.919 bal 0.825 | w0-only AUC 0.919 bal 0.824
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.962±0.000  bal.acc 0.833±0.000
+  synth_video     AUC 0.968±0.000  bal.acc 0.816±0.000
+  temporal_head   AUC 0.890±0.000  bal.acc 0.843±0.000
+  ml_univfd       AUC 0.919±0.000  bal.acc 0.824±0.000
+  ml_head         AUC 0.900±0.000  bal.acc 0.832±0.000
+  temporal        AUC 0.735±0.000  bal.acc 0.673±0.000
+  frequency       AUC 0.584±0.000  bal.acc 0.556±0.000
+  fusion_all      AUC 0.978±0.000  bal.acc 0.856±0.000
+  fusion_v1tools  AUC 0.977±0.000  bal.acc 0.855±0.000
+  fusion_clip_ml  AUC 0.978±0.000  bal.acc 0.856±0.000
+  fusion_deployed AUC 0.978±0.000  bal.acc 0.856±0.000
+  fusion_selected AUC 0.973±0.000  bal.acc 0.853±0.000

@@ -1,0 +1,99 @@
+{
+ "verdict": "likely fully AI-generated",
+ "probability": 0.9656,
+ "calibration": null,
+ "claim_mode": "structured",
+ "suspicious_ranges": [
+  {
+   "t0": 1.0,
+   "t1": 1.125,
+   "detail": "frame 8 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.25,
+   "t1": 1.375,
+   "detail": "frame 10 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 1.5,
+   "t1": 1.625,
+   "detail": "frame 12 P(synthetic)=1.000",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "kind": "fusion",
+   "text": "The calibrated fusion of the tool scores gives a probability of full AI generation of 0.966.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "kind": "tool_comparison",
+   "text": "3 of the 4 cited tool results score at or above 0.5: clip_univfd 0.999, clip_univfd 1.000 (window at 2 s), ml_univfd 0.997, synth_video 0.467.",
+   "evidence_ids": [
+    "clip_univfd#1",
+    "clip_univfd#8",
+    "ml_univfd#3",
+    "synth_video#2"
+   ]
+  }
+ ],
+ "dropped_claims": [
+  {
+   "kind": "tool_score",
+   "evidence_ids": [
+    "ml_head#6",
+    "temporal_head#7",
+    "temporal_head#10"
+   ],
+   "reason": "structure"
+  },
+  {
+   "kind": "background",
+   "evidence_ids": [
+    "tool-ml-head",
+    "tool-temporal-head",
+    "tool-ml-probe"
+   ],
+   "reason": "structure"
+  }
+ ],
+ "n_claims_raw": 4,
+ "unsupported_rate_before_guardrail": 0.5,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.966",
+  "clip_univfd#1": "clip_univfd score=0.999 confidence=1.00; clip_univfd P(synthetic)=0.999; frame 12 P(synthetic)=1.000; frame 8 P(synthetic)=1.000; frame 10 P(synthetic)=1.000",
+  "synth_video#2": "synth_video score=0.467 confidence=0.07; synth_video P(synthetic)=0.467",
+  "ml_univfd#3": "ml_univfd score=0.997 confidence=0.99; ml_univfd P(synthetic)=0.997",
+  "temporal#4": "temporal score=0.430 confidence=0.14; temporal P(synthetic)=0.430",
+  "frequency#5": "frequency score=0.374 confidence=0.25; frequency P(synthetic)=0.374",
+  "ml_head#6": "ml_head score=1.000 confidence=1.00; ml_head P(synthetic)=1.000",
+  "temporal_head#7": "temporal_head score=1.000 confidence=1.00; temporal_head P(synthetic)=1.000",
+  "clip_univfd#8": "clip_univfd score=1.000 confidence=1.00; clip_univfd P(synthetic)=1.000; frame 12 P(synthetic)=1.000; frame 13 P(synthetic)=1.000; frame 10 P(synthetic)=1.000",
+  "synth_video#9": "synth_video score=0.756 confidence=0.51; synth_video P(synthetic)=0.756",
+  "temporal_head#10": "temporal_head score=1.000 confidence=1.00; temporal_head P(synthetic)=1.000",
+  "tool-ml-head": "Tool: multi-layer temporal head: The multi-layer head (ml_head) is the small frame-sequence transformer applied to the intermediate-layer CLIP features. In our leave-one-generator-out evaluation it has the best single-tool accuracy at the 0.5 threshold. Its errors are correlated with the other CLIP-based tools, so agreement among them is not independent evidence.",
+  "tool-temporal-head": "Tool: temporal head: The temporal head is a small transformer over the sequence of 16 frame embeddings. It sees ordering and consistency over time, which summary statistics discard. Its score is highly correlated with the synthetic-video detector, so agreement between them is weaker evidence than it looks.",
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.897",
+  "act: run_tool:temporal (Temporal analysis can reveal inconsistencies in motion dynamics that synthetic videos often exhibit, providing low-cost,)",
+  "act: run_tool:frequency (Frequency analysis is low-cost and can detect synthetic patterns in video frames that are not caught by temporal or univ)",
+  "act: run_tool:ml_head (ml_head is a low-cost, high-impact tool that complements ml_univfd's strong score (1.00), potentially resolving ambiguit)",
+  "act: run_tool:temporal_head (temporal_head extends temporal consistency analysis beyond current tools; it is low-cost and directly addresses a key AI)",
+  "act: query_kb (The high scores from ml_univfd, clip_univfd, and temporal_head suggest strong AI-generated indicators; querying the KB ()",
+  "act: second_window (The high scores from ml_univfd, clip_univfd, and temporal_head suggest strong AI-generated signatures; a second window ()",
+  "act: finish (The fused probability of 0.966 indicates high confidence that the video is AI-generated, with strong support from tools\u5982)",
+  "final p=0.966 calls=11 wall=13.6s"
+ ],
+ "tool_calls": 11,
+ "wall_s": 13.6,
+ "truth": 1,
+ "generator": "Wan2"
+}

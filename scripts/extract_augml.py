@@ -20,7 +20,7 @@ from deepfake.ingest.normalize import load_frames
 LAYERS = [7, 11, 15, 19, 23]
 
 
-VARIANT = sys.argv[1] if len(sys.argv) > 1 else "base"      # "base" (six families above), "noise" (see below) or "real":
+VARIANT = sys.argv[1] if len(sys.argv) > 1 else "base"      # "base" (six families above), "noise", "real" or "style" (see perturbation):
 # "real" = the six base families applied to the new-source real training clips (real2 + real3), which "base" never covered;
 # it targets the false alarms on polished real footage and their sensitivity to re-encoding (README 6.7, 6.8).
 
@@ -28,6 +28,13 @@ VARIANT = sys.argv[1] if len(sys.argv) > 1 else "base"      # "base" (six famili
 def perturbation(vid: str):
     h = int(hashlib.md5(vid.encode()).hexdigest(), 16); rng = np.random.default_rng(h % (2 ** 32)); k = h % 6
     x264 = lambda crf: ["-c:v", "libx264", "-crf", str(int(crf))]
+    if VARIANT == "style":       # colour grading / sharpening / vignette ("polish"), then H.264 from light to very heavy (README §8, limits 1, 2, 7)
+        u = lambda a, b: float(rng.uniform(a, b)); f = [f"eq=contrast={u(0.85, 1.3):.2f}:saturation={u(0.7, 1.5):.2f}:brightness={u(-0.06, 0.06):.3f}:gamma={u(0.85, 1.15):.2f}"]
+        if rng.random() < 0.5: f.append(f"unsharp=5:5:{u(0.4, 1.5):.2f}:5:5:0")
+        if rng.random() < 0.35: f.append(f"colorbalance=rs={u(-0.1, 0.1):.2f}:bs={u(-0.1, 0.1):.2f}:rh={u(-0.1, 0.1):.2f}:bh={u(-0.1, 0.1):.2f}")
+        if rng.random() < 0.25: f.append(f"vignette=PI/{u(4, 6):.2f}")
+        crf = rng.integers(36, 46) if rng.random() < 1 / 3 else rng.integers(18, 36)
+        return ["-vf", ",".join(f), *x264(crf)]
     if VARIANT == "noise":       # mild sensor-style noise (spatial, or spatio-temporal) then a light H.264 encode
         return ["-vf", f"noise=alls={int(rng.integers(4, 15))}:allf={'t' if rng.random() < 0.5 else 'p'}", *x264(rng.integers(18, 29))]
     ev = lambda f: f"trunc(iw*{f}/2)*2:trunc(ih*{f}/2)*2"          # even dimensions
@@ -61,6 +68,10 @@ def aug_rows(df, variant):
     noise = training rows with MD5 odd and (MD5 >> 8) % 3 == 0 (disjoint from base), excluding the sources appended later
             (real3 sources and GenVidBench / ModelScope clips)."""
     train = ((df.label == 1) & ~df.split.isin(["test", "ext_test"])) | ((df.label == 0) & (df.split == "train"))
+    if variant == "style":                                      # every training row (both classes, every real source), MD5 odd and
+        rows = np.where(train)[0]                               # (MD5 >> 8) % 3 == 1: disjoint from base, noise and real
+        hs = {i: int(hashlib.md5(df.video_id.values[i].encode()).hexdigest(), 16) for i in rows}
+        return np.array([i for i, h in hs.items() if h % 2 == 1 and (h >> 8) % 3 == 1], dtype=int)
     if variant == "real":                                       # new-source real training clips, MD5 even (50 %)
         rows = np.where((df.label == 0) & (df.split == "train") & df.source_dataset.isin(REAL2 + REAL3))[0]
         return np.array([i for i in rows if int(hashlib.md5(df.video_id.values[i].encode()).hexdigest(), 16) % 2 == 0], dtype=int)
@@ -78,7 +89,7 @@ def main():
     grab = {}
     for L in LAYERS: m.visual.transformer.resblocks[L].register_forward_hook(lambda mod, i, o, L=L: grab.__setitem__(L, o))
     df = pd.read_csv("data/manifest/synthetic.csv")
-    sub = aug_rows(df, VARIANT); out = Path({"noise": "data/features/v2/augml_noise", "real": "data/features/v2/augml_real"}.get(VARIANT, "data/features/v2/augml"))
+    sub = aug_rows(df, VARIANT); out = Path({"noise": "data/features/v2/augml_noise", "real": "data/features/v2/augml_real", "style": "data/features/v2/augml_style"}.get(VARIANT, "data/features/v2/augml"))
     print("variant", VARIANT, "augmented rows:", len(sub), flush=True)
     out.mkdir(parents=True, exist_ok=True)
     for c0 in range(0, len(sub), 400):

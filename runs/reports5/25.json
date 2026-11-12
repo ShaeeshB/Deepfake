@@ -1,0 +1,70 @@
+{
+ "verdict": "no strong evidence of full AI generation (not proof of authenticity)",
+ "probability": 0.011,
+ "calibration": null,
+ "claim_mode": "structured",
+ "suspicious_ranges": [
+  {
+   "t0": 0.0,
+   "t1": 0.125,
+   "detail": "frame 0 P(synthetic)=0.006",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 0.625,
+   "t1": 0.75,
+   "detail": "frame 5 P(synthetic)=0.001",
+   "evidence_id": "clip_univfd#1"
+  },
+  {
+   "t0": 0.875,
+   "t1": 1.0,
+   "detail": "frame 7 P(synthetic)=0.006",
+   "evidence_id": "clip_univfd#1"
+  }
+ ],
+ "claims": [
+  {
+   "kind": "fusion",
+   "text": "The calibrated fusion of the tool scores gives a probability of full AI generation of 0.011.",
+   "evidence_ids": [
+    "fusion#1"
+   ]
+  },
+  {
+   "kind": "tool_score",
+   "text": "clip_univfd gives P(synthetic) = 0.000, confidence 1.00.",
+   "evidence_ids": [
+    "clip_univfd#1"
+   ]
+  },
+  {
+   "kind": "tool_score",
+   "text": "synth_video gives P(synthetic) = 0.021, confidence 0.96.",
+   "evidence_ids": [
+    "synth_video#2"
+   ]
+  }
+ ],
+ "dropped_claims": [],
+ "n_claims_raw": 3,
+ "unsupported_rate_before_guardrail": 0.0,
+ "evidence": {
+  "fusion#1": "calibrated fusion probability of full AI generation = 0.011",
+  "clip_univfd#1": "clip_univfd score=0.000 confidence=1.00; clip_univfd P(synthetic)=0.000; frame 7 P(synthetic)=0.006; frame 0 P(synthetic)=0.006; frame 5 P(synthetic)=0.001",
+  "synth_video#2": "synth_video score=0.021 confidence=0.96; synth_video P(synthetic)=0.021",
+  "ml_univfd#3": "ml_univfd score=0.000 confidence=1.00; ml_univfd P(synthetic)=0.000",
+  "tool-ml-probe": "Tool: multi-layer CLIP probe: The multi-layer probe (ml_univfd) applies a linear probe to the class tokens of five intermediate CLIP ViT-L/14 blocks (8, 12, 16, 20 and 24), averaged over the frames. Intermediate layers keep more low-level detail than the final embedding, which helps across generators but makes the tool more sensitive to heavy compression unless training includes recompressed copies. It has very few false alarms on familiar real footage.",
+  "tool-clip-frame": "Tool: CLIP frame detector: The CLIP frame detector (UnivFD-style) applies a linear probe to frozen CLIP ViT-L/14 embeddings of sampled frames and averages them. It generalises across generators better than training a CNN from scratch, but it can also pick up content and style differences between real and generated footage.",
+  "tool-ml-head": "Tool: multi-layer temporal head: The multi-layer head (ml_head) is the small frame-sequence transformer applied to the intermediate-layer CLIP features. In our leave-one-generator-out evaluation it has the best single-tool accuracy at the 0.5 threshold. Its errors are correlated with the other CLIP-based tools, so agreement among them is not independent evidence."
+ },
+ "trace": [
+  "plan: policy=llm cm=on vlm=off",
+  "initial tools -> p=0.011",
+  "final p=0.011 calls=3 wall=0.0s"
+ ],
+ "tool_calls": 3,
+ "wall_s": 0.0,
+ "truth": 0,
+ "generator": "real"
+}

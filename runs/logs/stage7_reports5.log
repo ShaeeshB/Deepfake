@@ -1,0 +1,49 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5014.64it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0 p=0.20 truth=1 raw=3 kept=2 llm=4.2s
+1 p=0.99 truth=1 raw=4 kept=4 llm=3.3s
+2 p=1.00 truth=1 raw=4 kept=4 llm=3.1s
+3 p=0.77 truth=1 raw=4 kept=3 llm=4.9s
+4 p=1.00 truth=1 raw=4 kept=4 llm=3.7s
+5 p=0.99 truth=1 raw=3 kept=3 llm=2.9s
+6 p=0.88 truth=1 raw=3 kept=3 llm=3.9s
+7 p=0.97 truth=1 raw=4 kept=2 llm=6.6s
+8 p=0.13 truth=1 raw=3 kept=2 llm=4.7s
+9 p=1.00 truth=1 raw=4 kept=4 llm=3.8s
+10 p=0.80 truth=1 raw=3 kept=2 llm=4.6s
+11 p=0.36 truth=1 raw=4 kept=4 llm=7.2s
+12 p=1.00 truth=1 raw=4 kept=4 llm=3.8s
+13 p=0.80 truth=1 raw=4 kept=2 llm=7.7s
+14 p=1.00 truth=1 raw=4 kept=4 llm=4.9s
+15 p=0.11 truth=0 raw=4 kept=3 llm=5.8s
+16 p=0.13 truth=0 raw=3 kept=2 llm=5.5s
+17 p=0.21 truth=0 raw=5 kept=4 llm=8.7s
+18 p=0.04 truth=0 raw=5 kept=4 llm=6.3s
+19 p=0.09 truth=0 raw=5 kept=4 llm=9.0s
+20 p=0.01 truth=0 raw=3 kept=2 llm=4.4s
+21 p=0.23 truth=0 raw=5 kept=4 llm=6.8s
+22 p=0.01 truth=0 raw=5 kept=4 llm=9.4s
+23 p=0.06 truth=0 raw=3 kept=2 llm=4.3s
+24 p=0.59 truth=0 raw=4 kept=2 llm=10.9s
+25 p=0.01 truth=0 raw=3 kept=3 llm=4.0s
+26 p=0.18 truth=0 raw=4 kept=3 llm=5.7s
+27 p=0.82 truth=0 raw=3 kept=3 llm=5.5s
+28 p=0.04 truth=0 raw=3 kept=2 llm=6.7s
+29 p=0.17 truth=0 raw=5 kept=3 llm=12.5s
+{
+ "videos": 30,
+ "raw": 115,
+ "kept": 92,
+ "dropped": 23,
+ "dropped_invalid_citation": 0,
+ "dropped_number": 0,
+ "dropped_overgeneralisation": 0,
+ "dropped_qualifier": 0,
+ "dropped_binding": 0,
+ "dropped_overreach": 0,
+ "no_claim_videos": 0,
+ "llm_seconds": 174.86796736717224,
+ "dropped_structure": 23,
+ "unsupported_rate_before_guardrail": 0.2,
+ "mean_report_seconds": 5.828932245572408
+}

@@ -13,7 +13,8 @@ Two evaluation points per clip and eps:
 Only the first window is used (single-window agent), so these numbers are for the 2 s that are attacked.
 This is not an adaptive attack through the codec / JPEG; a stronger attacker (expectation over transformations) could do better.
 
-  python scripts/adversarial.py [N_PER_GEN=10]   -> runs/adversarial.json   (2 x N real clips are attacked the other way)
+  python scripts/adversarial.py [N_PER_GEN=10] [TAG]   -> runs/adversarial[TAG].json   (2 x N real clips are attacked the other way)
+  (DEEPFAKE_MODEL=path attacks and scores another model: the attack is always white-box against the model being scored)
 """
 import json, subprocess, sys, tempfile
 from pathlib import Path
@@ -104,7 +105,7 @@ def via_file(fr, td):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 10; TAG = sys.argv[2] if len(sys.argv) > 2 else ""
     df = pd.read_csv("data/manifest/synthetic.csv"); rng = np.random.default_rng(5)
     fakes = np.concatenate([rng.choice(np.where(df.generator.values == g)[0], n, replace=False) for g in ("Sora2", "Veo3", "Latte", "Wan2")])
     reals = rng.choice(np.where((df.label.values == 0) & (df.split.values == "test"))[0], 2 * n, replace=False)
@@ -119,7 +120,7 @@ if __name__ == "__main__":
                     linf = float(np.abs(adv.astype(int) - fr.astype(int)).max()) / 255
                     rows.append(dict(kind=kind, idx=int(i), generator=df.generator.iloc[i], eps=eps, linf=linf, p_input=p_in, p_file=p_file, **{f"t_{t}": v for t, v in tools.items()}))
                 print(kind, k, df.generator.iloc[i], " ".join(f"{r['eps'] * 255:.0f}:{r['p_input']:.2f}/{r['p_file']:.2f}" for r in rows[-len(EPS):]), flush=True)
-    R = pd.DataFrame(rows); R.to_csv("runs/adversarial_scores.csv", index=False)
+    R = pd.DataFrame(rows); R.to_csv(f"runs/adversarial_scores{TAG}.csv", index=False)
     out = {}
     for (kind, eps), g in R.groupby(["kind", "eps"]):
         key = f"{kind}_eps{round(eps * 255)}"
@@ -127,4 +128,4 @@ if __name__ == "__main__":
         out[key] = {"n": len(g), "flagged_fake_input": flag("p_input"), "flagged_fake_file": flag("p_file"), "median_p_input": float(g.p_input.median()),
                     "median_p_file": float(g.p_file.median()), "flagged_by_tool_input": {t: float((g[f"t_{t}"] >= 0.5).mean()) for t in ALL}}
         if kind == "fake": out[key]["by_generator_input"] = {gg: float((h.p_input >= 0.5).mean()) for gg, h in g.groupby("generator")}
-    Path("runs/adversarial.json").write_text(json.dumps(out, indent=1)); print(json.dumps({k: (v["flagged_fake_input"], v["flagged_fake_file"]) for k, v in out.items()}, indent=1))
+    Path(f"runs/adversarial{TAG}.json").write_text(json.dumps(out, indent=1)); print(json.dumps({k: (v["flagged_fake_input"], v["flagged_fake_file"]) for k, v in out.items()}, indent=1))

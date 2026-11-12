@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+final      clean         AUC 0.989  bal.acc 0.912  TPR 0.844  TNR 0.981
+style      clean         AUC 0.982  bal.acc 0.900  TPR 0.825  TNR 0.975
+final      h264_crf35    AUC 0.986  bal.acc 0.875  TPR 0.769  TNR 0.981
+style      h264_crf35    AUC 0.985  bal.acc 0.887  TPR 0.794  TNR 0.981
+final      h264_crf28    AUC 0.988  bal.acc 0.900  TPR 0.819  TNR 0.981
+style      h264_crf28    AUC 0.986  bal.acc 0.906  TPR 0.838  TNR 0.975

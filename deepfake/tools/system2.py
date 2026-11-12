@@ -89,13 +89,15 @@ class Data:
         # recompression / resampling-augmented training copies (compact: only the augmented rows are stored)
         self.augX, self.augpos, self.aug = {}, np.full(N, -1), False
         dirs = [Path(root, "v2", "augml")] + ([Path(root, "v2", "augml_noise")] if os.environ.get("USE_AUG_NOISE") else []) \
-            + ([Path(root, "v2", "augml_real")] if os.environ.get("USE_AUG_REAL") else [])
+            + ([Path(root, "v2", "augml_real")] if os.environ.get("USE_AUG_REAL") else []) \
+            + ([Path(root, "v2", "augml_style")] if os.environ.get("USE_AUG_STYLE") else []) \
+            + ([Path(root, "v2", "augml_adv")] if os.environ.get("USE_AUG_ADV") else [])
         files = [f for ad in dirs if ad.exists() for f in sorted(ad.glob("chunk_*.npz"))]   # row sets are disjoint across dirs
         if os.environ.get("USE_AUG") and files:
             ri_all = []
             for f in files:
                 c = np.load(f); ri_all.append(c["row_idx"][c["valid"]])
-            ri_all = np.concatenate(ri_all); tag = "aug" + ("_noise" if os.environ.get("USE_AUG_NOISE") else "") + ("_real" if os.environ.get("USE_AUG_REAL") else "")
+            ri_all = np.concatenate(ri_all); tag = "aug" + ("_noise" if os.environ.get("USE_AUG_NOISE") else "") + ("_real" if os.environ.get("USE_AUG_REAL") else "") + ("_style" if os.environ.get("USE_AUG_STYLE") else "") + ("_adv" if os.environ.get("USE_AUG_ADV") else "")
             def fill_aug(out, key):
                 k = 0
                 for f in files:

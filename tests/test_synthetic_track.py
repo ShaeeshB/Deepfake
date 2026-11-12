@@ -83,7 +83,7 @@ def _res(p=0.9):
 
 def _gen(monkeypatch, claims):
     monkeypatch.setattr(G.L, "chat_json", lambda *a, **k: {"claims": claims})
-    return G.generate(_res())
+    return G.generate(_res(), claims="free")
 
 
 def test_guardrail_keeps_supported_claims(monkeypatch):

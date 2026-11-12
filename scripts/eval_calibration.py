@@ -6,7 +6,8 @@ threshold (deepfake.calibrate, target false-positive rate alpha); the false-posi
 held-out clips of s, and the fake recall on the held-out generators (Sora 2, Veo 3, Latte, Wan 2) with that same threshold.
 Repeated over 200 random draws per (s, k). The default threshold (0.5) is the uncalibrated baseline.
 
-  python scripts/eval_calibration.py   -> runs/calibration_eval.json
+  python scripts/eval_calibration.py                 -> runs/calibration_eval.json
+  python scripts/eval_calibration.py style_lsoo      -> runs/calibration_eval_style_lsoo.json (LSOO models of another recipe)
 """
 import json, sys
 from pathlib import Path
@@ -20,8 +21,9 @@ KS, ALPHA, DRAWS = (10, 20, 50, 100), 0.05, 200
 
 if __name__ == "__main__":
     man = pd.read_csv("data/manifest/synthetic.csv"); src, y = man.source_dataset.values, man.label.values; out = {}
-    for f in sorted(Path("runs").glob("system2_scores_lsoo_*_seed0.npz")):
-        s = f.stem[len("system2_scores_lsoo_"):-len("_seed0")]; z = np.load(f)
+    PRE = sys.argv[1] if len(sys.argv) > 1 else "lsoo"
+    for f in sorted(Path("runs").glob(f"system2_scores_{PRE}_*_seed0.npz")):
+        s = f.stem[len(f"system2_scores_{PRE}_"):-len("_seed0")]; z = np.load(f)
         ex, pe = z["extra"], z["E_fusion_all"]; held, ph = z["held"], z["S_fusion_all"]
         reals = pe[(src[ex] == s) & (y[ex] == 0)]; fakes = ph[y[held] == 1]
         if len(reals) < 20: continue
@@ -39,4 +41,4 @@ if __name__ == "__main__":
                             "tpr_p10": float(np.quantile(tpr, 0.1)), "never_flag_draws": inf}
         out[s] = res
         print(s, {k: (round(v["fpr_mean"], 3), round(v["tpr_mean"], 3)) if isinstance(v, dict) else round(v, 3) for k, v in res.items()}, flush=True)
-    Path("runs/calibration_eval.json").write_text(json.dumps({"alpha": ALPHA, "draws": DRAWS, "sources": out}, indent=1))
+    Path("runs/calibration_eval.json" if PRE == "lsoo" else f"runs/calibration_eval_{PRE}.json").write_text(json.dumps({"alpha": ALPHA, "draws": DRAWS, "sources": out}, indent=1))
