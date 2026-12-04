@@ -13,7 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import CondPageBreak, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.results_final import LG, SP, R2, r2a_all, abl, abl_llm, rep, faith3, faith4, vlm, vlm3, rob, RETU, sc
+from scripts.results_final import LG, SP, R2, r2a_all, abl, abl_llm, rep, faith3, faith4, vlm, vlm3, rob, RETU, sc, rep5
 
 FD = Path("/usr/share/fonts/noto")
 for n, f in (("NS", "NotoSans-Regular"), ("NS-B", "NotoSans-Bold"), ("NS-I", "NotoSans-Italic"), ("NS-BI", "NotoSans-BoldItalic"), ("NM", "NotoSansMono-Regular")):
@@ -258,6 +258,9 @@ s += [P("8. Report generation and the guardrail", "h1"), d_report(), cap("Figure
       P(f"The rate of claims removed is recorded, so how often the LLM writes unsupported claims is measurable (deployed model, {rep['videos']} videos: {rep['raw']} claims, {rep['dropped_invalid_citation']} invalid citations, {rep['dropped_number']} number mismatches, {rep['dropped_overgeneralisation']} removed for over-generalisation, {rep['dropped_binding']} for binding, {rep['dropped_overreach']} for overreach). "
         f"Hand labelling of held-out samples shows what the rules miss: 6 of 91 kept claims were still unfaithful before the last revision, and "
         f"{faith4['held_out_frozen_rules']['kept_unfaithful']} of {faith4['held_out_frozen_rules']['kept']} on a new sample after it. "
+        f"<b>Structured claims (the default since 12 November).</b> The LLM no longer writes sentences: it selects a claim kind (fusion, tool score, listed frames, tool comparison, "
+        f"window change, background) and the evidence ids, and code renders the sentence from the cited values; a selection that does not fit its kind is dropped. On a fresh "
+        f"sample of 30 clips none of {rep5['kept']} kept claims was unfaithful. The free-text mode with the six rules above remains available. "
         "Outputs are <font name='NM'>report.json</font> (verdict, probability, suspicious time ranges, kept and dropped claims, all evidence, the agent trace) and a readable <font name='NM'>report.md</font>.", "body"),
       P("Example of a rendered report (excerpt, from an earlier run)", "h2"),
       P("<b>Verdict:</b> likely fully AI-generated<br/><b>Calibrated probability:</b> 0.999<br/><i>The verdict and probability come from the calibrated fusion model, not from the language model.</i><br/>"

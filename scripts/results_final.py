@@ -108,3 +108,18 @@ if abl_llm:
            f"and {_a['full_agent']['wall_s_per_video']:.2f} s per clip, against {100 * _a['scripted_agent']['bal_acc']:.1f} % with {_a['scripted_agent']['mean_calls']:.1f} calls "
            f"and {_a['scripted_agent']['wall_s_per_video']:.2f} s for the scripted rules, and {100 * _a['tools_only_2win']['bal_acc']:.1f} % with "
            f"{_a['tools_only_2win']['mean_calls']:.1f} calls for run-all.")
+
+# Stage 7-9, one seed (seed 0) of the four-generator split. "base4" is the matched baseline: the v1.0 recipe retrained on the current
+# data (which adds the fourth real batch); "style" adds style augmentation, "sr" style + re-encoded real copies, "adv" PGD copies;
+# "final" is v1.0's seed 0. aug_latte: Latte recall; aug_lsoo: false-positive rate on each source when left out of training.
+AUG = ("final", "base4", "style", "sr", "adv")
+augs = {k: J(f"system2_eval_{k}.json")["0"] for k in AUG}
+aug_latte = {}
+for _k in AUG:
+    _z = np.load(R / f"system2_scores_{_k}_seed0.npz")
+    aug_latte[_k] = float((_z["S_fusion_all"][_man.generator.values[_z["held"]] == "Latte"] >= 0.5).mean())
+aug_lsoo = {k: {s: J(f"system2_eval_{p}lsoo_{s}.json")["0"]["real2_fpr"]["fusion_deployed"][s] for s in ("pexels", "mixkit", "davis", "ssv2")}
+            for k, p in (("final", ""), ("base4", "base4_"), ("style", "style_"), ("sr", "sr_"))}
+lp_aug = {"final": lp, "style": Jo("latte_probe_style.json"), "sr": Jo("latte_probe_sr.json")}
+adv_t, frame, rep5 = Jo("adversarial_advtrained.json"), Jo("framing_probe.json"), Jo("report_eval_reports5.json")
+rob_style, cal_style = Jo("robustness_style.json"), Jo("calibration_eval_style_lsoo.json")

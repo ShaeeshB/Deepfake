@@ -21,7 +21,11 @@ attacker who ignores it. In ablations, fusion beats the best single tool, the
 LLM planner matches a hand-written rule policy at about 100 times the cost, and retrieval changes no decision. A VLM inspector
 failed validation (AUC 0.14 inverted; 0.44 with a larger model). On held-out, hand-labelled reports, a six-rule guardrail lets
 6.6 % unfaithful claims through (11.1 % with the first four rules), and 3.1 % after a revision tested on a third sample. Training on
-re-encoded copies of real footage halves the detector's sensitivity to how real footage was encoded. We report these as findings, not as confirmation of the architecture.
+re-encoded copies of real footage halves the detector's sensitivity to how real footage was encoded. Against a matched baseline,
+style augmentation, style plus re-encoded real footage, and adversarial training each failed to lower false alarms on every unseen
+real source and each lowered Latte recall, while more real training data did lower them. Adversarial training on 400 clips leaves
+the white-box attack fully effective on direct input. When the LLM only selects findings and code renders the sentences, 0 of 92
+kept claims are unfaithful. We report these as findings, not as confirmation of the architecture.
 
 ## 1. Introduction
 
@@ -267,7 +271,15 @@ fusion.
 defence, but an adaptive attacker that optimises through the random transforms (expectation over transformation
 [@athalye2018obfuscated], straight-through JPEG gradient) brings fake recall to 5 % at 4/255 and flags 70 % of reals; the defence
 also costs 7 points of clean balanced accuracy (86.0 → 79.0 %, 300 clips), because purification is itself a re-encoding (20 fakes,
-10 reals attacked). **RQ5:** robust to benign degradation, not to a white-box attacker, with or without input purification.
+10 reals attacked).
+
+**Adversarial training.** We added PGD copies of 200 fake and 200 real training clips (ε of 2, 4 or 8/255, attacked against the
+deployed model) and recomputed the attack against the retrained model. On direct input it still flips every verdict at 2/255.
+Only the linear CLIP probe became robust (78 % of attacked fakes flagged, against 10 %); the intermediate-layer tools and the
+temporal head did not. Attacked frames delivered as H.264 now lose their effect (97.5 % of fakes flagged at 8/255, against
+17.5 %), but this attack does not optimise through the codec. The copies cost 0.7 points of balanced accuracy and raised new-source
+false alarms from 5.9 to 7.4 % (Section 5.11). **RQ5:** robust to benign degradation, not to a white-box attacker, with input
+purification or small-scale adversarial training.
 
 ### 5.6 Agent, retrieval and VLM (RQ2, RQ3)
 
@@ -316,6 +328,12 @@ The third sample also exposed a tool-name bug in the binding rule that removed s
 numbers as the held-out result. RQ4 is partly answered: a small local LLM is numerically faithful, pattern rules remove most
 semantic errors, and roughly one kept claim in thirty is still wrong in meaning.
 
+**Structured claims.** Every remaining error is the LLM writing a sentence. In the deployed generator the LLM only selects a claim
+kind (fusion, tool score, listed frames, tool comparison, window change, background) and the evidence it cites, and code renders
+the sentence from the cited values; a selection that does not fit its kind is dropped. On a fourth held-out sample of 30 clips,
+115 selections gave 92 kept claims, none unfaithful, at 5.8 s per report instead of 9.3 s. The price is expressiveness: the
+findings restate tool scores by design.
+
 ### 5.9 Choosing fusion tools without held-out data
 
 Selecting the fusion subset by nested leave-generator-group-out CV on the training scores kept five tools and gave 86.0 % (split)
@@ -335,6 +353,36 @@ model trained on all 17 generators and 1,359 more stock clips, more native stock
 the re-encoded copies bring this to +17 points, with 99.3 % balanced accuracy on the GenVideo test split and unchanged external
 recall. The effect of encoding on real footage is reduced, not removed.
 
+### 5.11 Augmentation against real-source shift
+
+Can augmentation stand in for more real sources? We compared three recipes with a **matched baseline**, the deployed recipe
+retrained on the current data, which adds 1,359 stock clips (half trained on). *Style* applies colour grading, sharpening, vignette
+and H.264 at CRF 18–45 to a further sixth of the training rows; *style + re-encoded* adds the re-encoded real copies of Section
+5.10; *adversarial* adds the PGD copies of Section 5.5. All runs are one seed of the four-held-out split.
+
+**Table 5. Four generators held out, and false-positive rate (%) on a real source left out of training.**
+
+| Recipe | Balanced acc | Latte recall | New-source FPR | Pexels unseen | Mixkit unseen | DAVIS unseen | SSv2 unseen |
+|---|---|---|---|---|---|---|---|
+| Deployed recipe, before the extra stock clips | 86.8 % | 42.8 % | 6.6 % | 53.1 | 56.5 | 28.9 | 16.0 |
+| **Matched baseline** | **86.9 %** | **44.1 %** | **5.9 %** | **32.6** | **51.1** | **18.4** | **16.0** |
+| + style | 85.6 % | 36.9 % | 6.0 % | 26.8 | 45.6 | 26.3 | 14.8 |
+| + style + re-encoded | 85.1 % | 34.9 % | 6.7 % | 36.9 | 51.6 | 21.1 | 15.6 |
+| + adversarial | 86.2 % | 41.6 % | 7.4 % | | | | |
+
+The first row's new-source FPR is on a smaller real test set, because the extra clips also enlarged the Mixkit and Pexels held-out halves.
+
+More real data moved unseen-source false alarms more than any augmentation: the extra stock clips cut an unseen Pexels from 53.1 to
+32.6 % and an unseen DAVIS from 28.9 to 18.4 %. Style augmentation moved them both ways (−5.8 Pexels, −5.5 Mixkit, +7.9 DAVIS
+points) and did not improve robustness to the twelve benign perturbations. Combining it with re-encoded copies gave the smallest
+re-encoding effect (+16 points, against +22 for the deployed model and +29 for style alone) but returned unseen-source false alarms
+to the baseline or above. Every recipe lowered Latte recall. None was adopted.
+
+**Framing.** Re-framing the same clips with ffmpeg and scoring them with the deployed model (120 held-out fakes, 60 GenVideo reals,
+60 new-source reals): a vertical crop or a pillarbox changes nothing, letterbox bars lower fake recall from 85.8 to 73.3 %, and real
+footage from new sources is flagged at 23 % when placed over a blurred copy of itself (social-media vertical framing), 32 % at
+144p and 47 % at 96p, against 8 % native. Very small or re-framed real video is outside what the detector has learned to call real.
+
 ## 6. Limitations
 
 Unseen real sources remain the dominant failure: a source never seen in training can be flagged at 57 %, polished footage stays
@@ -343,8 +391,9 @@ new-source held-out halves serve every fold. Appearance statistics alone reach A
 (96.5 % under LOGO, 86.4 % with four generators held out). LSOO, ablations, robustness, the attack and the probes are single runs,
 several on small samples (60 + 30 attacked clips, 30 VLM clips, 3 × 30 reports, five face-swap pairs). Faithfulness labels come from
 one annotator, and the knowledge base and authored retrieval queries were written by the authors. The detector is not
-adversarially robust; input purification fails against an adaptive attacker, and adversarial training was not tried. Re-encoding
-real footage still moves its false-positive rate by about 17 points. Not evaluated: face-swap datasets, audio, GenVidBench's real
+adversarially robust; input purification fails against an adaptive attacker, and adversarial training on 400 clips does not stop
+the direct attack. Re-encoding real footage still moves its false-positive rate by about 17 points, and very low resolution or
+social-media framing raises it to 23–47 %. The augmentation comparisons are single seeds. Not evaluated: face-swap datasets, audio, GenVidBench's real
 videos, and generators released after the data was collected.
 
 ## 7. Conclusion
@@ -354,15 +403,17 @@ leave-one-generator-out evaluation and transfer to an independent benchmark; cal
 recompression and noise augmentation make the fixed threshold robust to common degradations, though not to an attacker. The harder
 problem is the real class. The detector learns what its training reals look like; diversity in the real training data is what
 reduces false alarms on unfamiliar footage, and it transfers in part to sources never seen, but polished footage stays close to
-the decision boundary. A few known-real clips from a deployment domain fix the false-positive rate, and in doing so reveal where
+the decision boundary. Augmentation is not a substitute: style, re-encoding and adversarial copies each traded one source's
+false alarms for another's and cost recall on the hardest generator, while more real footage helped. A few known-real clips from a deployment domain fix the false-positive rate, and in doing so reveal where
 the detector cannot separate the classes. Evaluations of AI-video detectors should report false-positive rates on real sources
 held out from training, not only accuracy on held-out generators. The surrounding agentic machinery is functional but its measured
 benefit is small: it saves tool calls without improving accuracy over rules, retrieval only serves the report, the VLM failed
-validation, and pattern-based guardrails reduce but do not remove unfaithful report claims.
+validation, and pattern-based guardrails reduce but do not remove unfaithful free-text claims; letting code write the sentences
+removes them at the cost of reports that only restate scores.
 
 ## Reproducibility
 
-See the README: scripts, seeds, splits, environment variables and exact commands (`scripts/run_stage{1,2,3}.sh`). Raw outputs are
+See the README: scripts, seeds, splits, environment variables and exact commands (`scripts/run_stage{1..9}.sh`). Raw outputs are
 in `runs/`; the deployed model is released as v1.0.0; the full report is `docs/FINAL_REPORT.md`.
 
 ## References

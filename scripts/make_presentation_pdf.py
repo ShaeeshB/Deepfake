@@ -185,7 +185,7 @@ s += [P("Takeaways", "h"), P("", "kick"),
       Spacer(1, 6 * mm), P("Next steps", "kick"),
       *BL(["Many more, deliberately different real-video sources, with leave-one-source-out false-positive rates as a standard metric.",
            "Ship per-domain calibration with every deployment, and report recall at the calibrated threshold.",
-           "Targeted data for low-resolution generators such as Latte; adversarial training if adaptive attackers matter."]), Spacer(1, 6 * mm),
+           "Targeted data for low-resolution generators such as Latte; adversarial training at scale if adaptive attackers matter (400 copies were not enough)."]), Spacer(1, 6 * mm),
       P("Full technical details, tables and limitations: <b>Final_Report.pdf</b> &nbsp;|&nbsp; code and instructions: <b>README.md</b>", "note")]
 
 doc = SimpleDocTemplate(str(OUT), pagesize=landscape(A4), leftMargin=18 * mm, rightMargin=18 * mm, topMargin=14 * mm, bottomMargin=16 * mm,
