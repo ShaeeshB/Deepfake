@@ -151,12 +151,12 @@ class Fitted:
             Xh = d.hand[kind][tr]
             self.m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000, class_weight="balanced")).fit(Xh, d.y[tr])
         else:
-            if kind == "head":                    # stream chunks straight to the GPU
+            if kind == "head":                    # rows stay in pinned host RAM; train() copies each batch to the GPU (fits beside other GPU users)
                 ys, o, Xg = [], 0, None
                 for x, yc in _row_chunks(d, b, tr, use_aug):
                     if Xg is None:                # preallocate once (a torch.cat would briefly need 2x VRAM)
-                        n = _n_rows(d, b, tr, use_aug); Xg = torch.empty((n,) + x.shape[1:], dtype=torch.float16, device="cuda")
-                    Xg[o:o + len(x)] = torch.from_numpy(x).cuda(); o += len(x); ys.append(yc)
+                        n = _n_rows(d, b, tr, use_aug); Xg = torch.empty((n,) + x.shape[1:], dtype=torch.float16, pin_memory=True)
+                    Xg[o:o + len(x)] = torch.from_numpy(x); o += len(x); ys.append(yc)
                 y = np.concatenate(ys)
                 self.m = temporal_head.train(Xg, torch.from_numpy(y).cuda(), seed); del Xg; torch.cuda.empty_cache()
             else:                                 # only the per-row features are kept on the host

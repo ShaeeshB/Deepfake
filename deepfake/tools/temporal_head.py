@@ -40,7 +40,7 @@ def fit_predict(E, y, tr_idx, pred_idx, epochs=20, seed=0, dev="cuda", return_mo
 
 
 def train(Xt, yt, seed=0, epochs=20, dev="cuda"):
-    """Train a Head on GPU tensors Xt (n,16,D fp16) / yt (n,) and return the model (used by the multi-window system)."""
+    """Train a Head on Xt (n,16,D fp16, GPU or pinned CPU; batches are copied to dev) / yt (n,) on dev, return the model."""
     torch.manual_seed(seed)
     m = Head(Xt.shape[-1]).to(dev)
     opt = torch.optim.AdamW(m.parameters(), 1e-3, weight_decay=1e-2)
@@ -49,7 +49,7 @@ def train(Xt, yt, seed=0, epochs=20, dev="cuda"):
     for _ in range(epochs):
         m.train(); perm = torch.randperm(len(Xt), device=dev)
         for i in range(0, len(perm), 128):
-            b = perm[i:i + 128]; x = Xt[b].float() * (torch.rand(len(b), 16, 1, device=dev) > 0.1)
+            b = perm[i:i + 128]; x = Xt[b.to(Xt.device)].to(dev).float() * (torch.rand(len(b), 16, 1, device=dev) > 0.1)
             loss = nn.functional.binary_cross_entropy_with_logits(m(x), yf[b], pos_weight=pw)
             opt.zero_grad(); loss.backward(); opt.step(); sched.step()
     return m.eval()
