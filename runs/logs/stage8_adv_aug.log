@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+adversarial copies: 400 rows {np.int64(0): np.int64(200), np.int64(1): np.int64(200)}
+wrote chunk_0000.npz 50
+wrote chunk_0001.npz 50
+wrote chunk_0002.npz 50
+wrote chunk_0003.npz 50
+wrote chunk_0004.npz 50
+wrote chunk_0005.npz 50
+wrote chunk_0006.npz 50
+wrote chunk_0007.npz 50

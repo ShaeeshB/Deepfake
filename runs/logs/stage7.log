@@ -13,3 +13,6 @@
 15:35 start style_probe
 15:57 style_probe exit 0
 15:57 start style_robust
+17:08 resume style_robust
+19:23 style_robust exit 0
+STAGE7_DONE

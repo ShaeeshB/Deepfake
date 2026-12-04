@@ -1,0 +1,121 @@
+{
+ "native": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.8583333333333333,
+   "median_p": 0.9948435064046178
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.0,
+   "median_p": 0.005162212292013866
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.08333333333333333,
+   "median_p": 0.060615138737155086
+  }
+ },
+ "vertical_crop": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.8666666666666667,
+   "median_p": 0.9867637189521774
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.016666666666666666,
+   "median_p": 0.010527504583050438
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.08333333333333333,
+   "median_p": 0.055286690737697285
+  }
+ },
+ "vertical_blur": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.8583333333333333,
+   "median_p": 0.9930942695499783
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.016666666666666666,
+   "median_p": 0.007936878597978682
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.23333333333333334,
+   "median_p": 0.09329951481983395
+  }
+ },
+ "letterbox": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.7333333333333333,
+   "median_p": 0.981834203642566
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.016666666666666666,
+   "median_p": 0.009254909291317427
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.15,
+   "median_p": 0.06774956032416397
+  }
+ },
+ "pillarbox": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.8666666666666667,
+   "median_p": 0.9947360864217492
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.0,
+   "median_p": 0.00497271997533603
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.08333333333333333,
+   "median_p": 0.06441755254307228
+  }
+ },
+ "lowres_144p": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.75,
+   "median_p": 0.987358713578135
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.0,
+   "median_p": 0.009250462161787647
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.31666666666666665,
+   "median_p": 0.09420893884197637
+  }
+ },
+ "lowres_96p": {
+  "fake": {
+   "n": 120,
+   "flagged_fake": 0.825,
+   "median_p": 0.9877954859504334
+  },
+  "real_genvideo": {
+   "n": 60,
+   "flagged_fake": 0.08333333333333333,
+   "median_p": 0.020507717218248844
+  },
+  "real_new_sources": {
+   "n": 60,
+   "flagged_fake": 0.4666666666666667,
+   "median_p": 0.2703757346301255
+  }
+ }
+}

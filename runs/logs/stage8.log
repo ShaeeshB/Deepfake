@@ -1,0 +1,21 @@
+19:23 start base4_sys
+19:31 base4_sys exit 0
+19:31 start base4_lsoo_pexels
+19:39 base4_lsoo_pexels exit 0
+19:39 start base4_lsoo_mixkit
+19:48 base4_lsoo_mixkit exit 0
+19:48 start base4_lsoo_davis
+19:59 base4_lsoo_davis exit 0
+19:59 start base4_lsoo_ssv2
+20:09 base4_lsoo_ssv2 exit 0
+20:09 start framing
+21:39 framing exit 0
+21:39 start adv_aug
+23:21 adv_aug exit 0
+23:21 start adv_sys
+23:32 adv_sys exit 0
+23:32 start adv_attack
+02:13 adv_attack STOPPED manually at ~47/60 clips (paused since 00:39); partial per-clip results in stage8_adv_attack_PARTIAL_2026-11-13.log; rerun this step only
+17:39 restart adv_attack
+18:25 adv_attack exit 0
+STAGE8_DONE

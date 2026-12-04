@@ -1,0 +1,22 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(870), 'pexels': np.int64(390)} excluded ['ssv2']
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+  external fakes recall (fusion): GVB-Kling 85.9%  GVB-Mora 98.4%  GVB-Sora 84.3%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 0.5%  dashcam 0.0%  davis 13.2%  epic 0.0%  hmdb51 0.4%  mixkit 12.2%  pexels 15.9%  ssv2 16.0%  all 8.8%
+seed 0 (609s): fusion_all AUC 0.983 bal 0.872 tpr 0.757  fusion_v1tools AUC 0.979 bal 0.861 tpr 0.742  fusion_clip_ml AUC 0.983 bal 0.872 tpr 0.757  fusion_deployed AUC 0.983 bal 0.872 tpr 0.757  fusion_selected AUC 0.983 bal 0.870 tpr 0.754  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head+temporal
+  ablation clip_univfd: full AUC 0.963 bal 0.839 | no-aug AUC 0.961 bal 0.828 | w0-only AUC 0.960 bal 0.834
+  ablation synth_video: full AUC 0.970 bal 0.822 | no-aug AUC 0.969 bal 0.803 | w0-only AUC 0.966 bal 0.814
+  ablation ml_univfd: full AUC 0.932 bal 0.841 | no-aug AUC 0.937 bal 0.833 | w0-only AUC 0.932 bal 0.841
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.963±0.000  bal.acc 0.839±0.000
+  synth_video     AUC 0.970±0.000  bal.acc 0.822±0.000
+  temporal_head   AUC 0.901±0.000  bal.acc 0.845±0.000
+  ml_univfd       AUC 0.932±0.000  bal.acc 0.841±0.000
+  ml_head         AUC 0.910±0.000  bal.acc 0.836±0.000
+  temporal        AUC 0.734±0.000  bal.acc 0.676±0.000
+  frequency       AUC 0.596±0.000  bal.acc 0.568±0.000
+  fusion_all      AUC 0.983±0.000  bal.acc 0.872±0.000
+  fusion_v1tools  AUC 0.979±0.000  bal.acc 0.861±0.000
+  fusion_clip_ml  AUC 0.983±0.000  bal.acc 0.872±0.000
+  fusion_deployed AUC 0.983±0.000  bal.acc 0.872±0.000
+  fusion_selected AUC 0.983±0.000  bal.acc 0.870±0.000
