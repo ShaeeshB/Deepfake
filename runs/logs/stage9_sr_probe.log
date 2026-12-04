@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+real            n=150  flagged fake   0.7%  median p 0.011  mean logit -4.56
+real_native256  n=150  flagged fake   0.7%  median p 0.010  mean logit -4.67
+fake            n=150  flagged fake  98.0%  median p 0.999  mean logit +6.27
+fake_native256  n=150  flagged fake  96.0%  median p 0.999  mean logit +6.01
+latte           n=150  flagged fake  26.7%  median p 0.164  mean logit -0.74
+latte_upscaled  n=150  flagged fake  23.3%  median p 0.152  mean logit -0.96
+pexels          n=150  flagged fake  16.7%  median p 0.145  mean logit -1.27
+pexels_as_gv    n=150  flagged fake  32.7%  median p 0.195  mean logit -0.63

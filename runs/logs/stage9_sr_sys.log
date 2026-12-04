@@ -1,17 +1,22 @@
 windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'mixkit': np.int64(870), 'pexels': np.int64(390), 'ssv2': np.int64(506)} excluded []
 external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
-[W1201 18:51:22.973565206 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3061841920 bytes (free: 3050307584, total: 6108020736).
-[W1201 18:51:22.980244277 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3061841920 bytes (free: 3109027840, total: 6108020736).
-Traceback (most recent call last):
-  File "/home/nigesh/Deepfake/scripts/system2.py", line 136, in <module>
-    models, oof, S = run(tr, held, seed, EXTRA); sel = S.pop("selected_tools"); E = S.pop("extra", None)
-                     ~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/nigesh/Deepfake/scripts/system2.py", line 79, in run
-    oof = oof_scores(tr, seed, CANDIDATES); sel, _ = select_subset(oof, tr)
-  File "/home/nigesh/Deepfake/scripts/system2.py", line 38, in oof_scores
-    for t in tools: oof[t][fold == k] = Fitted(d, t, trk, seed).predict(prk)
-                                        ~~~~~~^^^^^^^^^^^^^^^^^
-  File "/home/nigesh/Deepfake/deepfake/tools/system2.py", line 158, in __init__
-    n = _n_rows(d, b, tr, use_aug); Xg = torch.empty((n,) + x.shape[1:], dtype=torch.float16, device="cuda")
-                                         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.85 GiB. GPU 0 has a total capacity of 5.69 GiB of which 2.90 GiB is free. Process 1227 has 2.01 GiB memory in use. Including non-PyTorch memory, this process has 196.00 MiB memory in use. Of the allocated memory 16.25 MiB is allocated by PyTorch, and 31.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+  external fakes recall (fusion): GVB-Kling 83.3%  GVB-Mora 98.6%  GVB-Sora 84.3%  ModelScope 100.0%
+  new-source test reals FPR (deployed fusion): charades 0.5%  dashcam 0.0%  davis 7.9%  epic 0.0%  hmdb51 0.4%  mixkit 13.3%  pexels 15.5%  ssv2 2.0%  all 6.7%
+seed 0 (827s): fusion_all AUC 0.977 bal 0.851 tpr 0.715  fusion_v1tools AUC 0.975 bal 0.844 tpr 0.713  fusion_clip_ml AUC 0.977 bal 0.851 tpr 0.715  fusion_deployed AUC 0.977 bal 0.851 tpr 0.715  fusion_selected AUC 0.977 bal 0.850 tpr 0.714  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head+temporal
+  ablation clip_univfd: full AUC 0.959 bal 0.830 | no-aug AUC 0.958 bal 0.826 | w0-only AUC 0.957 bal 0.823
+  ablation synth_video: full AUC 0.964 bal 0.809 | no-aug AUC 0.967 bal 0.796 | w0-only AUC 0.961 bal 0.801
+  ablation ml_univfd: full AUC 0.912 bal 0.824 | no-aug AUC 0.919 bal 0.825 | w0-only AUC 0.912 bal 0.824
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.959±0.000  bal.acc 0.830±0.000
+  synth_video     AUC 0.964±0.000  bal.acc 0.809±0.000
+  temporal_head   AUC 0.877±0.000  bal.acc 0.834±0.000
+  ml_univfd       AUC 0.912±0.000  bal.acc 0.824±0.000
+  ml_head         AUC 0.882±0.000  bal.acc 0.824±0.000
+  temporal        AUC 0.735±0.000  bal.acc 0.673±0.000
+  frequency       AUC 0.584±0.000  bal.acc 0.556±0.000
+  fusion_all      AUC 0.977±0.000  bal.acc 0.851±0.000
+  fusion_v1tools  AUC 0.975±0.000  bal.acc 0.844±0.000
+  fusion_clip_ml  AUC 0.977±0.000  bal.acc 0.851±0.000
+  fusion_deployed AUC 0.977±0.000  bal.acc 0.851±0.000
+  fusion_selected AUC 0.977±0.000  bal.acc 0.850±0.000

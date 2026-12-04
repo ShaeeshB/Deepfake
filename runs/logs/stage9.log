@@ -3,3 +3,22 @@
 18:51 start sr_lsoo_pexels
 18:52 sr_lsoo_pexels exit 1
 18:52 start sr_lsoo_mixkit
+11:32 rerun after OOM (jarvis-stt still on GPU, expandable_segments)
+11:32 start sr_sys
+11:34 sr_sys exit 1
+11:34 start sr_lsoo_pexels
+11:35 stopped manually: OOM again (jarvis-stt + a game on the GPU); rerun with the GPU free
+11:39 rerun: training rows now kept in host RAM (batches copied to GPU)
+11:39 start sr_sys
+11:54 sr_sys exit 0
+11:54 start sr_lsoo_pexels
+12:09 sr_lsoo_pexels exit 0
+12:09 start sr_lsoo_mixkit
+12:31 sr_lsoo_mixkit exit 0
+12:31 start sr_lsoo_davis
+12:46 sr_lsoo_davis exit 0
+12:46 start sr_lsoo_ssv2
+13:01 sr_lsoo_ssv2 exit 0
+13:01 start sr_probe
+13:18 sr_probe exit 0
+STAGE9_DONE
