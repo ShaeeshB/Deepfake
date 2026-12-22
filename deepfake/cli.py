@@ -8,7 +8,7 @@
 
 (`python -m deepfake.cli ...` works the same without installing the package.)
 """
-import argparse, json, os, subprocess
+import argparse, json, os, urllib.request
 from pathlib import Path
 
 MODEL = Path("models/system2.joblib"); REPO = "ShaeeshB/Deepfake"
@@ -63,12 +63,13 @@ def calibrate(clips, name, alpha=0.05, policy="run_all"):
 
 def fetch_model(tag="v1.0.0", repo=REPO):
     MODEL.parent.mkdir(parents=True, exist_ok=True)
+    url, part = f"https://github.com/{repo}/releases/download/{tag}/{MODEL.name}", MODEL.with_suffix(".part")
     try:
-        subprocess.run(["gh", "release", "download", tag, "-R", repo, "-p", MODEL.name, "-D", str(MODEL.parent), "--clobber"], check=True)
-    except (FileNotFoundError, subprocess.CalledProcessError) as e:
-        raise SystemExit(f"could not download {MODEL.name} from {repo} release {tag} ({e}); the repository is private, so install the "
-                         "GitHub CLI and run `gh auth login`, or download the asset from the release page into models/")
-    return MODEL
+        urllib.request.urlretrieve(url, part)
+    except OSError as e:
+        part.unlink(missing_ok=True)
+        raise SystemExit(f"could not download {url} ({e}); download it from the release page into models/")
+    return part.replace(MODEL)              # rename only a complete download, so a failed one never leaves a broken model
 
 
 def main(argv=None):

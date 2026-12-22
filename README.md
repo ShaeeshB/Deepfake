@@ -693,7 +693,7 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[rag,api]"          # core detector + BM25/dense retrieval + HTTP API
 #   extras: llm (llama.cpp agent and reports), ui (Gradio demo), docs (PDF scripts), dev (pytest), all
 #   exact versions used for the results: pip install -r requirements-lock.txt
-deepfake fetch-model                 # models/system2.joblib from the v1.0.0 release (needs `gh auth login` while the repo is private)
+deepfake fetch-model                 # models/system2.joblib from the v1.0.0 release
 pytest -q                            # 62 tests, CPU only, no model or data needed
 ```
 
