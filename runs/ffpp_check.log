@@ -1,0 +1,20 @@
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/nigesh/Deepfake/.venv/lib/python3.14/site-packages/open_clip/factory.py:450: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+DeepFakeDetection done
+Deepfakes done
+Face2Face done
+FaceShifter done
+FaceSwap done
+NeuralTextures done
+original done
+DeepFakeDetection              fake n=1000  flagged fake  36.0%  median p 0.329  AUC vs original 0.715
+Deepfakes                      fake n=1000  flagged fake  45.0%  median p 0.347  AUC vs original 0.641
+Face2Face                      fake n=1000  flagged fake  25.3%  median p 0.142  AUC vs original 0.532
+FaceShifter                    fake n=1000  flagged fake  31.0%  median p 0.193  AUC vs original 0.569
+FaceSwap                       fake n=1000  flagged fake  36.6%  median p 0.210  AUC vs original 0.589
+NeuralTextures                 fake n=1000  flagged fake  25.0%  median p 0.144  AUC vs original 0.522
+original                       real n=1000  flagged fake  22.5%  median p 0.124

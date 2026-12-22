@@ -121,6 +121,14 @@ def verdict(p):
     return "inconclusive"
 
 
+def face_line(f):
+    """One line for the face-manipulation check (deepfake.tools.face), flagged at the model's threshold."""
+    if f["p"] is None: return f"not applicable: no face of at least 40 px in {f['frames']} sampled frames"
+    t = f.get("threshold", 0.5)
+    v = "likely face-manipulated (face swap or re-enactment)" if f["p"] >= t else "no strong evidence of face manipulation (not proof of authenticity)"
+    return f"{v}, P = {f['p']:.3f}, flagged at P >= {t:.2f} ({f['faces']} of {f['frames']} sampled frames had a face)"
+
+
 def _evidence_table(res, p):
     ev = {"fusion#1": dict(text=f"calibrated fusion probability of full AI generation = {p:.3f}", nums=[p])}
     for r in res["results"]:
@@ -255,22 +263,30 @@ def generate(res: dict, use_llm=True, calibration=None, claims="structured") -> 
     from deepfake.calibrate import adjust
     p_dom = adjust(p, calibration)
     cal = None if calibration is None else dict(name=calibration["name"], alpha=calibration["alpha"], n_real=calibration["n_real"],
-                                                 domain_adjusted_probability=round(p_dom, 4))
+                                                 domain_adjusted_probability=round(p_dom, 4),
+                                                 **{k: calibration[k] for k in ("expected_recall", "recall_warning") if k in calibration})
     return dict(verdict=verdict(p_dom), probability=round(p, 4), calibration=cal, claim_mode=claims, suspicious_ranges=[dict(t0=a, t1=b, detail=d, evidence_id=i) for a, b, d, i in susp],
                 claims=kept, dropped_claims=dropped, n_claims_raw=len(raw), unsupported_rate_before_guardrail=(len(dropped) / len(raw) if raw else None),
                 evidence={k: v["text"] for k, v in ev.items()}, trace=res["trace"], tool_calls=res["calls"], wall_s=round(res.get("wall_s", 0.0), 1))
 
 
 def to_markdown(rep: dict) -> str:
-    L_ = [f"# Analysis report", "", f"**Verdict:** {rep['verdict']}  ", f"**Calibrated probability of full AI generation:** {rep['probability']:.3f}  "]
+    L_ = [f"# Analysis report", "", f"**Full-generation verdict:** {rep['verdict']}  ", f"**Calibrated probability of full AI generation:** {rep['probability']:.3f}  "]
     if rep.get("calibration"):
         c = rep["calibration"]
         L_ += [f"**Domain-adjusted probability ({c['name']}, calibrated on {c['n_real']} real clips, target false-positive rate {c['alpha']:.0%}):** "
                f"{c['domain_adjusted_probability']:.3f}  "]
+        if "expected_recall" in c:
+            L_ += [f"**Expected share of fakes caught in this domain:** {c['expected_recall']:.0%} (generators the model never saw)  "]
+        if "recall_warning" in c: L_ += [f"**Warning:** {c['recall_warning']}  "]
+    if rep.get("face"): L_ += [f"**Face-manipulation check:** {face_line(rep['face'])}  "]
+    if "flagged" in rep:
+        L_ += ["**Overall:** " + ("flagged by the " + " and the ".join(f"{b} check" for b in rep["flagged_by"]) if rep["flagged"] else "not flagged by either check") + "  "]
     L_ += ["_The verdict and probability come from the calibrated fusion model, not from the language model._", "", "## Findings"]
     L_ += [f"- {c['text']} [{', '.join(c['evidence_ids'])}]" for c in rep["claims"]] or ["- (no claim passed the citation guardrail)"]
     if rep["suspicious_ranges"]:
         L_ += ["", "## Most suspicious frames"] + [f"- {r['t0']:.2f}-{r['t1']:.2f} s: {r['detail']} [{r['evidence_id']}]" for r in rep["suspicious_ranges"]]
     L_ += ["", "## Evidence", *[f"- `{k}`: {v[:300]}" for k, v in rep["evidence"].items()], "", "## Agent trace", *[f"{i + 1}. {t}" for i, t in enumerate(rep["trace"])],
-           "", f"_{rep['tool_calls']} tool calls, {rep['wall_s']} s. A low probability is not proof of authenticity; the system does not detect face swaps or partial edits._"]
+           "", f"_{rep['tool_calls']} tool calls, {rep['wall_s']} s. A low probability is not proof of authenticity. Face swaps and re-enactment are checked by a separate face model trained on "
+           "FaceForensics++ (not adjusted by per-domain calibration); other partial edits are not detected._"]
     return "\n".join(L_)

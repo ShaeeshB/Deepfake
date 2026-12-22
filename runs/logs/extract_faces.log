@@ -1,0 +1,107 @@
+ffpp: 6979 videos to extract
+[ WARN:0@0.021] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.021] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.021] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.021] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.030] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+200/6979  0.95 videos/s  no face: 0
+400/6979  0.96 videos/s  no face: 0
+600/6979  0.93 videos/s  no face: 0
+800/6979  0.92 videos/s  no face: 0
+1000/6979  0.94 videos/s  no face: 0
+1200/6979  0.95 videos/s  no face: 0
+1400/6979  0.96 videos/s  no face: 0
+1600/6979  0.96 videos/s  no face: 0
+1800/6979  0.96 videos/s  no face: 0
+2000/6979  0.95 videos/s  no face: 0
+2200/6979  0.95 videos/s  no face: 0
+2400/6979  0.94 videos/s  no face: 0
+2600/6979  0.94 videos/s  no face: 0
+2800/6979  0.94 videos/s  no face: 0
+3000/6979  0.94 videos/s  no face: 0
+3200/6979  0.94 videos/s  no face: 0
+3400/6979  0.93 videos/s  no face: 0
+3600/6979  0.93 videos/s  no face: 0
+3800/6979  0.91 videos/s  no face: 0
+4000/6979  0.90 videos/s  no face: 0
+ffpp: 2873 videos to extract
+[ WARN:0@0.062] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.062] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.062] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.062] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.063] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+200/2873  1.99 videos/s  no face: 0
+400/2873  1.94 videos/s  no face: 0
+600/2873  1.78 videos/s  no face: 0
+800/2873  1.70 videos/s  no face: 0
+1000/2873  1.63 videos/s  no face: 0
+1200/2873  1.60 videos/s  no face: 0
+1400/2873  1.57 videos/s  no face: 0
+1600/2873  1.54 videos/s  no face: 0
+1800/2873  1.51 videos/s  no face: 0
+2000/2873  1.49 videos/s  no face: 0
+2200/2873  1.48 videos/s  no face: 0
+2400/2873  1.46 videos/s  no face: 0
+2600/2873  1.44 videos/s  no face: 0
+2800/2873  1.42 videos/s  no face: 0
+done 2873 videos in 33.7 min, no face: 0
+df: 1540 videos to extract
+[ WARN:0@0.027] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.027] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.029] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.030] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.033] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+200/1540  1.55 videos/s  no face: 0
+400/1540  1.51 videos/s  no face: 0
+600/1540  1.51 videos/s  no face: 0
+800/1540  1.54 videos/s  no face: 8
+1000/1540  1.53 videos/s  no face: 22
+1200/1540  1.51 videos/s  no face: 40
+1400/1540  1.54 videos/s  no face: 52
+done 1540 videos in 16.4 min, no face: 52
+ffpp_sbi: 720 videos to extract
+[ WARN:0@0.015] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.016] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.016] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.015] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.015] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+200/720  0.87 videos/s  no face: 0
+400/720  0.86 videos/s  no face: 0
+600/720  0.87 videos/s  no face: 0
+done 720 videos in 13.9 min, no face: 0
+ffpp_aug: 4300 videos to extract
+[ WARN:0@0.019] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.031] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.031] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.033] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.034] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+200/4300  1.60 videos/s  no face: 0
+400/4300  1.52 videos/s  no face: 0
+600/4300  1.51 videos/s  no face: 0
+800/4300  1.49 videos/s  no face: 0
+1000/4300  1.50 videos/s  no face: 0
+1200/4300  1.51 videos/s  no face: 0
+1400/4300  1.51 videos/s  no face: 0
+1600/4300  1.50 videos/s  no face: 0
+1800/4300  1.50 videos/s  no face: 0
+2000/4300  1.46 videos/s  no face: 0
+2200/4300  1.41 videos/s  no face: 0
+2400/4300  1.37 videos/s  no face: 0
+2600/4300  1.33 videos/s  no face: 0
+2800/4300  1.32 videos/s  no face: 0
+3000/4300  1.26 videos/s  no face: 0
+3200/4300  1.21 videos/s  no face: 0
+3400/4300  1.18 videos/s  no face: 0
+3600/4300  1.17 videos/s  no face: 0
+3800/4300  1.17 videos/s  no face: 0
+4000/4300  1.17 videos/s  no face: 0
+4200/4300  1.17 videos/s  no face: 0
+done 4300 videos in 61.0 min, no face: 0

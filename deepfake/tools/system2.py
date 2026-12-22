@@ -143,6 +143,14 @@ def _n_rows(d, b, tr, use_aug=True):
     return n + (int((d.augpos[tr] >= 0).sum()) if use_aug and d.aug and b in d.augX else 0)
 
 
+def disk_tensor(shape, dtype=np.float16):
+    """A CPU tensor backed by an unlinked temporary file: its pages live in the page cache, which the kernel can drop under memory
+    pressure (pinned RAM, ~5 GB here, cannot be reclaimed and got the run OOM-killed next to a browser and an editor)."""
+    import tempfile
+    with tempfile.TemporaryFile(dir="runs") as f:          # the mapping keeps the data alive after the file object closes
+        return torch.from_numpy(np.memmap(f, dtype=dtype, mode="w+", shape=shape))
+
+
 class Fitted:
     def __init__(self, d, name, tr, seed, use_aug=True):
         self.d, self.name = d, name
@@ -151,11 +159,11 @@ class Fitted:
             Xh = d.hand[kind][tr]
             self.m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000, class_weight="balanced")).fit(Xh, d.y[tr])
         else:
-            if kind == "head":                    # rows stay in pinned host RAM; train() copies each batch to the GPU (fits beside other GPU users)
+            if kind == "head":                    # rows stay on the host; train() copies each batch to the GPU (fits beside other GPU users)
                 ys, o, Xg = [], 0, None
                 for x, yc in _row_chunks(d, b, tr, use_aug):
                     if Xg is None:                # preallocate once (a torch.cat would briefly need 2x VRAM)
-                        n = _n_rows(d, b, tr, use_aug); Xg = torch.empty((n,) + x.shape[1:], dtype=torch.float16, pin_memory=True)
+                        n = _n_rows(d, b, tr, use_aug); Xg = disk_tensor((n,) + x.shape[1:])
                     Xg[o:o + len(x)] = torch.from_numpy(x); o += len(x); ys.append(yc)
                 y = np.concatenate(ys)
                 self.m = temporal_head.train(Xg, torch.from_numpy(y).cuda(), seed); del Xg; torch.cuda.empty_cache()

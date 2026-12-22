@@ -1,0 +1,224 @@
+{
+ "face_model": "faceswap_probe_aug+sbi0+reals.joblib",
+ "face_threshold": 0.5,
+ "real_fpr": {
+  "charades": {
+   "n": 221,
+   "n_with_system": 221,
+   "face_found": 0.7873303167420814,
+   "face": 0.0,
+   "system": 0.004524886877828055,
+   "either": 0.004524886877828055
+  },
+  "dashcam": {
+   "n": 66,
+   "n_with_system": 66,
+   "face_found": 0.045454545454545456,
+   "face": 0.0,
+   "system": 0.0,
+   "either": 0.0
+  },
+  "davis": {
+   "n": 38,
+   "n_with_system": 38,
+   "face_found": 0.3684210526315789,
+   "face": 0.0,
+   "system": 0.15789473684210525,
+   "either": 0.15789473684210525
+  },
+  "epic": {
+   "n": 307,
+   "n_with_system": 307,
+   "face_found": 0.36807817589576547,
+   "face": 0.0,
+   "system": 0.0,
+   "either": 0.0
+  },
+  "genvideo": {
+   "n": 1159,
+   "n_with_system": 1159,
+   "face_found": 0.6798964624676446,
+   "face": 0.0,
+   "system": 0.009490940465918895,
+   "either": 0.009490940465918895
+  },
+  "hmdb51": {
+   "n": 502,
+   "n_with_system": 502,
+   "face_found": 0.37250996015936255,
+   "face": 0.0,
+   "system": 0.00398406374501992,
+   "either": 0.00398406374501992
+  },
+  "mixkit": {
+   "n": 946,
+   "n_with_system": 310,
+   "face_found": 0.4714587737843552,
+   "face": 0.003171247357293869,
+   "system": 0.23870967741935484,
+   "either": 0.23870967741935484
+  },
+  "pexels": {
+   "n": 328,
+   "n_with_system": 258,
+   "face_found": 0.4634146341463415,
+   "face": 0.003048780487804878,
+   "system": 0.2054263565891473,
+   "either": 0.2054263565891473
+  },
+  "ssv2": {
+   "n": 494,
+   "n_with_system": 494,
+   "face_found": 0.22874493927125505,
+   "face": 0.0,
+   "system": 0.020242914979757085,
+   "either": 0.020242914979757085
+  },
+  "all sources": {
+   "n": 4061,
+   "n_with_system": 3355,
+   "face_found": 0.49002708692440283,
+   "face": 0.0009849790691947797,
+   "system": 0.046795827123695975,
+   "either": 0.046795827123695975
+  },
+  "ffpp test originals": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.07142857142857142,
+   "system": 0.22857142857142856,
+   "either": 0.2785714285714286
+  }
+ },
+ "fake_recall": {
+  "ffpp/Deepfakes": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.9714285714285714,
+   "system": 0.4642857142857143,
+   "either": 0.9714285714285714
+  },
+  "ffpp/Face2Face": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.9,
+   "system": 0.25,
+   "either": 0.9142857142857143
+  },
+  "ffpp/FaceSwap": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.9857142857142858,
+   "system": 0.35,
+   "either": 0.9857142857142858
+  },
+  "ffpp/NeuralTextures": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.8571428571428571,
+   "system": 0.25,
+   "either": 0.8714285714285714
+  },
+  "ffpp/FaceShifter": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.5142857142857142,
+   "system": 0.3142857142857143,
+   "either": 0.6214285714285714
+  },
+  "deeperforensics/end_to_end": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.4142857142857143,
+   "system": 0.20714285714285716,
+   "either": 0.4714285714285714
+  },
+  "deeperforensics/end_to_end_level_1": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.2785714285714286,
+   "system": 0.2571428571428571,
+   "either": 0.4142857142857143
+  },
+  "deeperforensics/end_to_end_level_2": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.2857142857142857,
+   "system": 0.3,
+   "either": 0.4357142857142857
+  },
+  "deeperforensics/end_to_end_level_3": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.2857142857142857,
+   "system": 0.29285714285714287,
+   "either": 0.42857142857142855
+  },
+  "deeperforensics/end_to_end_level_4": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 0.9928571428571429,
+   "face": 0.24285714285714285,
+   "system": 0.34285714285714286,
+   "either": 0.4642857142857143
+  },
+  "deeperforensics/end_to_end_level_5": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 0.9071428571428571,
+   "face": 0.21428571428571427,
+   "system": 0.37142857142857144,
+   "either": 0.4714285714285714
+  },
+  "deeperforensics/end_to_end_mix_2_distortions": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 0.95,
+   "face": 0.22857142857142856,
+   "system": 0.32857142857142857,
+   "either": 0.4357142857142857
+  },
+  "deeperforensics/end_to_end_mix_3_distortions": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 0.9285714285714286,
+   "face": 0.1357142857142857,
+   "system": 0.37142857142857144,
+   "either": 0.42142857142857143
+  },
+  "deeperforensics/end_to_end_mix_4_distortions": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 0.8928571428571429,
+   "face": 0.12142857142857143,
+   "system": 0.2571428571428571,
+   "either": 0.3357142857142857
+  },
+  "deeperforensics/end_to_end_random_level": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 0.9571428571428572,
+   "face": 0.2857142857142857,
+   "system": 0.34285714285714286,
+   "either": 0.5071428571428571
+  },
+  "deeperforensics/reenact_postprocess": {
+   "n": 140,
+   "n_with_system": 140,
+   "face_found": 1.0,
+   "face": 0.6,
+   "system": 0.32142857142857145,
+   "either": 0.6285714285714286
+  }
+ }
+}

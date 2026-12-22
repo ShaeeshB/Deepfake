@@ -1,0 +1,52 @@
+ffpp: 0 videos to extract
+done 0 videos in 0.0 min, no face: 0
+Traceback (most recent call last):
+  File "/home/nigesh/Deepfake/scripts/extract_faces.py", line 155, in <module>
+    for v, f in videos(ds):
+                ~~~~~~^^^^
+  File "/home/nigesh/Deepfake/scripts/extract_faces.py", line 51, in videos
+    return [(v.name, f) for v in sorted(root.iterdir()) if v.is_dir() for f in sorted(v.glob("*.mp4")) if f.name[:3] in test]
+                                        ~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 836, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/run/media/nigesh/New Volume/DeeperForensics-1.0/manipulated_videos'
+ffpp: 0 videos to extract
+done 0 videos in 0.0 min, no face: 0
+skip df: the DeeperForensics drive is not mounted; using the features already extracted
+ffpp_aug: 0 videos to extract
+done 0 videos in 0.0 min, no face: 0
+ffpp_sbi: 0 videos to extract
+done 0 videos in 0.0 min, no face: 0
+ffpp_sbi_clean: 720 videos to extract
+[ WARN:0@0.054] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.054] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.055] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.055] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.054] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+200/720  0.90 videos/s  no face: 0
+400/720  0.81 videos/s  no face: 0
+600/720  0.78 videos/s  no face: 0
+done 720 videos in 15.5 min, no face: 0
+ffpp_testaug: 840 videos to extract
+[ WARN:0@0.053] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.053] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.060] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.062] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.065] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+200/840  1.19 videos/s  no face: 0
+400/840  1.15 videos/s  no face: 0
+600/840  1.15 videos/s  no face: 0
+800/840  1.16 videos/s  no face: 0
+done 840 videos in 12.1 min, no face: 0
+22:34 train clean
+22:41 train aug
+23:02 train sbi
+23:09 train aug+sbi
+23:30 train sbi0
+23:40 train aug+sbi0
+FACESWAP_DONE

@@ -1,0 +1,31 @@
+
+FALSE-POSITIVE RATE on real clips   (face check / full-generation check / either)
+  charades                                   n=  221  face found 79%   0.000 / 0.005 / 0.005
+  dashcam                                    n=   66  face found 5%   0.000 / 0.0 / 0.0
+  davis                                      n=   38  face found 37%   0.000 / 0.158 / 0.158
+  epic                                       n=  307  face found 37%   0.000 / 0.0 / 0.0
+  genvideo                                   n= 1159  face found 68%   0.000 / 0.009 / 0.009
+  hmdb51                                     n=  502  face found 37%   0.000 / 0.004 / 0.004
+  mixkit                                     n=  946  face found 47%   0.003 / 0.239 / 0.239
+  pexels                                     n=  328  face found 46%   0.003 / 0.205 / 0.205
+  ssv2                                       n=  494  face found 23%   0.000 / 0.02 / 0.02
+  all sources                                n= 4061  face found 49%   0.001 / 0.047 / 0.047
+  ffpp test originals                        n=  140  face found 100%   0.071 / 0.229 / 0.279
+
+RECALL on face-manipulated fakes   (face check / full-generation check / either)
+  ffpp/Deepfakes                             n=  140  face found 100%   0.971 / 0.464 / 0.971
+  ffpp/Face2Face                             n=  140  face found 100%   0.900 / 0.25 / 0.914
+  ffpp/FaceSwap                              n=  140  face found 100%   0.986 / 0.35 / 0.986
+  ffpp/NeuralTextures                        n=  140  face found 100%   0.857 / 0.25 / 0.871
+  ffpp/FaceShifter                           n=  140  face found 100%   0.514 / 0.314 / 0.621
+  deeperforensics/end_to_end                 n=  140  face found 100%   0.414 / 0.207 / 0.471
+  deeperforensics/end_to_end_level_1         n=  140  face found 100%   0.279 / 0.257 / 0.414
+  deeperforensics/end_to_end_level_2         n=  140  face found 100%   0.286 / 0.3 / 0.436
+  deeperforensics/end_to_end_level_3         n=  140  face found 100%   0.286 / 0.293 / 0.429
+  deeperforensics/end_to_end_level_4         n=  140  face found 99%   0.243 / 0.343 / 0.464
+  deeperforensics/end_to_end_level_5         n=  140  face found 91%   0.214 / 0.371 / 0.471
+  deeperforensics/end_to_end_mix_2_distortions n=  140  face found 95%   0.229 / 0.329 / 0.436
+  deeperforensics/end_to_end_mix_3_distortions n=  140  face found 93%   0.136 / 0.371 / 0.421
+  deeperforensics/end_to_end_mix_4_distortions n=  140  face found 89%   0.121 / 0.257 / 0.336
+  deeperforensics/end_to_end_random_level    n=  140  face found 96%   0.286 / 0.343 / 0.507
+  deeperforensics/reenact_postprocess        n=  140  face found 100%   0.600 / 0.321 / 0.629

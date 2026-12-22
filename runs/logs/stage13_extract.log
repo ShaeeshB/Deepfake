@@ -1,0 +1,30 @@
+reals: 7744 videos to extract
+[ WARN:0@0.070] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.070] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.071] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.113] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.103] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+800/7744  6.29 videos/s  no face: 280
+1000/7744  6.33 videos/s  no face: 334
+1400/7744  6.30 videos/s  no face: 477
+1600/7744  6.29 videos/s  no face: 538
+1800/7744  6.28 videos/s  no face: 598
+2200/7744  6.26 videos/s  no face: 741
+2400/7744  6.21 videos/s  no face: 806
+2800/7744  6.15 videos/s  no face: 950
+3000/7744  6.11 videos/s  no face: 1023
+3200/7744  6.07 videos/s  no face: 1093
+3400/7744  6.03 videos/s  no face: 1154
+3800/7744  5.95 videos/s  no face: 1279
+4000/7744  5.93 videos/s  no face: 1348
+4600/7744  5.89 videos/s  no face: 1576
+4800/7744  5.88 videos/s  no face: 1646
+5200/7744  5.85 videos/s  no face: 1889
+5400/7744  5.93 videos/s  no face: 2021
+6400/7744  5.36 videos/s  no face: 2689
+6600/7744  5.27 videos/s  no face: 2780
+6800/7744  5.09 videos/s  no face: 2832
+7600/7744  4.62 videos/s  no face: 3277
+done 7744 videos in 28.9 min, no face: 3372

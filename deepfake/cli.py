@@ -1,6 +1,6 @@
 """deepfake command-line interface.
 
-  deepfake analyze VIDEO [--model PATH] [--policy scripted|run_all|llm] [--scan] [--purify K] [--vlm] [--calibration NAME] [--no-llm-report] [--out runs/analyze]
+  deepfake analyze VIDEO [--model PATH] [--policy scripted|run_all|llm] [--scan] [--purify K] [--vlm] [--calibration NAME] [--no-face] [--no-llm-report] [--out runs/analyze]
   deepfake calibrate --name NAME [--model PATH] [--alpha 0.05] REAL_CLIP [REAL_CLIP ...]      per-domain threshold (deepfake.calibrate)
   deepfake serve [--host 127.0.0.1] [--port 8000]                              FastAPI service with a job queue (deepfake.api)
   deepfake demo                                                                Gradio demo
@@ -32,13 +32,21 @@ def scan_summary(ws, thr=0.5):
                      "persistent = at least two consecutive windows >= 0.5 (fewer false alarms than any single window)")
 
 
-def analyze(video, policy="scripted", vlm=False, out="runs/analyze", use_llm_report=True, calibration=None, agent=None, scan=False, purify=0):
-    from deepfake.calibrate import load
+def analyze(video, policy="scripted", vlm=False, out="runs/analyze", use_llm_report=True, calibration=None, agent=None, scan=False, purify=0, face=True):
+    from deepfake.calibrate import adjust, load, model_sha256
     from deepfake.report.generator import generate, to_markdown
+    cal = load(calibration) if isinstance(calibration, str) else calibration
+    if cal and cal.get("model_sha256") and cal["model_sha256"] != model_sha256(_model()):
+        raise ValueError(f"calibration '{cal['name']}' was fitted with {cal.get('model')}, not with {_model()}; recalibrate for this model")
     agent = agent or build(policy, vlm, purify=purify)
     res = agent.analyze(str(video))
-    rep = generate(res, use_llm=use_llm_report, calibration=load(calibration) if isinstance(calibration, str) else calibration)
+    rep = generate(res, use_llm=use_llm_report, calibration=cal)
     rep["model"] = {k: agent.suite.meta.get(k) for k in ("version", "held_out")}
+    if face:                                    # separate face-swap / re-enactment check; a video is flagged if either check flags it
+        from deepfake.tools.face import FaceCheck
+        rep["face"] = FaceCheck()(str(video))
+    by = (["full generation"] if adjust(res["p"], cal) >= 0.5 else []) + (["face manipulation"] if (rep.get("face") or {}).get("p") is not None and rep["face"]["p"] >= rep["face"]["threshold"] else [])
+    rep["flagged"], rep["flagged_by"] = bool(by), by
     md = to_markdown(rep)
     if scan:                                    # whole-video timeline: localises suspicious segments; does not change the verdict
         ws = agent.suite.scan(str(video)); rep["scan"] = scan_summary(ws); hits = [w for w in ws if w["p"] >= 0.5]; persistent = rep["scan"]["persistent"]
@@ -54,11 +62,21 @@ def analyze(video, policy="scripted", vlm=False, out="runs/analyze", use_llm_rep
 
 
 def calibrate(clips, name, alpha=0.05, policy="run_all"):
-    """Score known-real clips from the deployment domain with the agent (no LLM) and store the conformal threshold."""
-    from deepfake.calibrate import fit, save
+    """Score known-real clips from the deployment domain with the agent (no LLM) and store the conformal threshold, with the
+    recall expected at that threshold on the model's held-out generators (when a reference exists for this model)."""
+    from deepfake.calibrate import fit, model_sha256, reference_fakes, save
     agent = build(policy, False, rag=False)
     probs = [agent.analyze(str(c))["p"] for c in clips]
-    cal = fit(probs, alpha, name); return cal, save(cal)
+    ref = reference_fakes(_model())
+    cal = fit(probs, alpha, name, fake_probs=ref["probs"] if ref else None)
+    cal.update(model=_model(), model_sha256=model_sha256(_model()))
+    if ref: cal["recall_reference"] = ref["description"]
+    else: cal["recall_note"] = "no held-out reference for this model, so recall at the new threshold is unknown"
+    return cal, save(cal)
+
+
+def _model():
+    return os.environ.get("DEEPFAKE_MODEL", str(MODEL))             # the model Suite2 loads
 
 
 def fetch_model(tag="v1.0.0", repo=REPO):
@@ -81,6 +99,7 @@ def main(argv=None):
     a.add_argument("--purify", type=int, default=0, metavar="K", help="average over K randomly purified copies (partial defence against "
                                                                        "adversarial noise; K times slower; see README 6.12)")
     a.add_argument("--vlm", action="store_true"); a.add_argument("--out", default="runs/analyze"); a.add_argument("--no-llm-report", action="store_true")
+    a.add_argument("--no-face", action="store_true", help="skip the face-manipulation check (face swaps, re-enactment)")
     a.add_argument("--calibration", help="name (models/calibration/NAME.json) or path of a per-domain calibration")
     model_help = ("model file (default models/system2.joblib, the evaluated v1.0 model; models/system2_full.joblib is trained on all "
                   "generators, README 6.16). A calibration is only valid for the model it was fitted with")
@@ -97,10 +116,13 @@ def main(argv=None):
         os.environ["DEEPFAKE_MODEL"] = args.model                # read by deepfake.tools.suite2.Suite2
     if args.cmd == "analyze":
         if not Path(args.video).is_file(): raise SystemExit(f"no such file: {args.video}")
-        try: rep, d = analyze(args.video, args.policy, args.vlm, args.out, not args.no_llm_report, args.calibration, scan=args.scan, purify=args.purify)
+        try: rep, d = analyze(args.video, args.policy, args.vlm, args.out, not args.no_llm_report, args.calibration, scan=args.scan, purify=args.purify, face=not args.no_face)
         except ValueError as e: raise SystemExit(f"cannot analyse {args.video}: {e}")
         print(f"{rep['verdict']}  p={rep['probability']:.3f}" + (f"  domain-adjusted p={rep['calibration']['domain_adjusted_probability']:.3f}" if rep.get("calibration") else "")
-              + f"  ({rep['tool_calls']} tool calls, {rep['wall_s']} s)\nreport: {d}/report.md")
+              + f"  ({rep['tool_calls']} tool calls, {rep['wall_s']} s)")
+        from deepfake.report.generator import face_line
+        if rep.get("face"): print(f"face check: {face_line(rep['face'])}")
+        print(("FLAGGED by " + " and ".join(rep["flagged_by"]) if rep["flagged"] else "not flagged by either check") + f"\nreport: {d}/report.md")
         if rep.get("scan"):
             sc = rep["scan"]; print(f"scan: {sc['windows_flagged']} of {len(sc['windows'])} windows >= 0.5, max p={sc['max_probability']:.3f}"
                                     + (f", first at {sc['first_flagged_s']:.0f} s" if sc["first_flagged_s"] is not None else "")
@@ -108,6 +130,8 @@ def main(argv=None):
     elif args.cmd == "calibrate":
         cal, p = calibrate(args.clips, args.name, args.alpha)
         print(json.dumps(cal, indent=1)); print("saved", p)
+        for k in ("warning", "recall_warning"):
+            if k in cal: print("WARNING:", cal[k])
     elif args.cmd == "serve":
         import uvicorn
         from deepfake.api import create_app

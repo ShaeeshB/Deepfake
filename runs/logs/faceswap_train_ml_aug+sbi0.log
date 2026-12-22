@@ -1,0 +1,81 @@
+split                                         dfd  test  train  val
+ds             variant                                             
+df             end_to_end                       0   140      0    0
+               end_to_end_level_1               0   140      0    0
+               end_to_end_level_2               0   140      0    0
+               end_to_end_level_3               0   140      0    0
+               end_to_end_level_4               0   140      0    0
+               end_to_end_level_5               0   140      0    0
+               end_to_end_mix_2_distortions     0   140      0    0
+               end_to_end_mix_3_distortions     0   140      0    0
+               end_to_end_mix_4_distortions     0   140      0    0
+               end_to_end_random_level          0   140      0    0
+               reenact_postprocess              0   140      0    0
+ffpp           DeepFakeDetection             1000     0      0    0
+               Deepfakes                        0   140    720  140
+               Face2Face                        0   140    720  140
+               FaceShifter                      0   140    720  140
+               FaceSwap                         0   140    720  140
+               NeuralTextures                   0   140    720  140
+               original                         0   140    720  140
+ffpp_aug       Deepfakes                        0     0    720  140
+               Face2Face                        0     0    720  140
+               FaceSwap                         0     0    720  140
+               NeuralTextures                   0     0    720  140
+               original                         0     0    720  140
+ffpp_sbi       sbi                              0     0    720    0
+ffpp_sbi_clean sbi                              0     0    720    0
+ffpp_testaug   Deepfakes                        0   140      0    0
+               Face2Face                        0   140      0    0
+               FaceShifter                      0   140      0    0
+               FaceSwap                         0   140      0    0
+               NeuralTextures                   0   140      0    0
+               original                         0   140      0    0 
+no face: 52 videos
+recipe aug+sbi0: 7920 training videos, 1400 validation videos
+C=0.0003: val AUC 0.9384  (2.0 min)
+C=0.001: val AUC 0.9394  (4.2 min)
+C=0.003: val AUC 0.9377  (6.9 min)
+C=0.01: val AUC 0.9339  (10.1 min)
+C=0.03: val AUC 0.9294  (13.7 min)
+ffpp/Deepfakes                         n= 140  AUC 0.994 [0.988, 0.999]  recall 0.964  bal.acc 0.961  (deployed system AUC 0.625)
+ffpp/Face2Face                         n= 140  AUC 0.979 [0.966, 0.989]  recall 0.871  bal.acc 0.914  (deployed system AUC 0.535)
+ffpp/FaceSwap                          n= 140  AUC 0.989 [0.979, 0.998]  recall 0.957  bal.acc 0.957  (deployed system AUC 0.595)
+ffpp/NeuralTextures                    n= 140  AUC 0.958 [0.938, 0.975]  recall 0.786  bal.acc 0.871  (deployed system AUC 0.525)
+ffpp/FaceShifter (unseen method)       n= 140  AUC 0.854 [0.810, 0.895]  recall 0.450  bal.acc 0.704  (deployed system AUC 0.567)
+ffpp/seen methods pooled               n= 560  AUC 0.980 [0.971, 0.987]  recall 0.895  bal.acc 0.926
+deeperforensics/end_to_end             n= 140  AUC 0.970 [0.948, 0.985]  recall 0.864  bal.acc 0.911  (deployed system AUC 0.517)
+deeperforensics/end_to_end_level_1     n= 140  AUC 0.941 [0.912, 0.965]  recall 0.771  bal.acc 0.864  (deployed system AUC 0.550)
+deeperforensics/end_to_end_level_2     n= 140  AUC 0.930 [0.898, 0.961]  recall 0.771  bal.acc 0.864  (deployed system AUC 0.560)
+deeperforensics/end_to_end_level_3     n= 140  AUC 0.918 [0.888, 0.947]  recall 0.679  bal.acc 0.818  (deployed system AUC 0.550)
+deeperforensics/end_to_end_level_4     n= 140  AUC 0.905 [0.866, 0.939]  recall 0.679  bal.acc 0.818  (deployed system AUC 0.592)
+deeperforensics/end_to_end_level_5     n= 140  AUC 0.868 [0.825, 0.909]  recall 0.614  bal.acc 0.786  (deployed system AUC 0.609)
+deeperforensics/end_to_end_mix_2_distortions n= 140  AUC 0.904 [0.866, 0.939]  recall 0.636  bal.acc 0.796  (deployed system AUC 0.595)
+deeperforensics/end_to_end_mix_3_distortions n= 140  AUC 0.856 [0.813, 0.899]  recall 0.536  bal.acc 0.746  (deployed system AUC 0.624)
+deeperforensics/end_to_end_mix_4_distortions n= 140  AUC 0.843 [0.790, 0.888]  recall 0.464  bal.acc 0.711  (deployed system AUC 0.569)
+deeperforensics/end_to_end_random_level n= 140  AUC 0.926 [0.890, 0.957]  recall 0.679  bal.acc 0.818  (deployed system AUC 0.579)
+deeperforensics/reenact_postprocess    n= 140  AUC 0.985 [0.969, 0.997]  recall 0.929  bal.acc 0.943  (deployed system AUC 0.573)
+DeepFakeDetection recall (n=1000): 0.900
+degraded real videos flagged: 0.136
+degraded/ffpp/Deepfakes                n= 140  AUC 0.962 [0.942, 0.979]  recall 0.907  bal.acc 0.886
+degraded/ffpp/Face2Face                n= 140  AUC 0.874 [0.831, 0.912]  recall 0.743  bal.acc 0.804
+degraded/ffpp/FaceSwap                 n= 140  AUC 0.951 [0.924, 0.972]  recall 0.886  bal.acc 0.875
+degraded/ffpp/NeuralTextures           n= 140  AUC 0.807 [0.754, 0.857]  recall 0.550  bal.acc 0.707
+degraded/ffpp/FaceShifter              n= 140  AUC 0.736 [0.682, 0.792]  recall 0.443  bal.acc 0.654
+vs degraded reals/deeperforensics/end_to_end n= 140  AUC 0.932 [0.899, 0.959]  recall 0.864  bal.acc 0.864
+vs degraded reals/deeperforensics/end_to_end_level_1 n= 140  AUC 0.884 [0.843, 0.921]  recall 0.771  bal.acc 0.818
+vs degraded reals/deeperforensics/end_to_end_level_2 n= 140  AUC 0.873 [0.828, 0.913]  recall 0.771  bal.acc 0.818
+vs degraded reals/deeperforensics/end_to_end_level_3 n= 140  AUC 0.841 [0.794, 0.886]  recall 0.679  bal.acc 0.771
+vs degraded reals/deeperforensics/end_to_end_level_4 n= 140  AUC 0.828 [0.778, 0.875]  recall 0.679  bal.acc 0.771
+vs degraded reals/deeperforensics/end_to_end_level_5 n= 140  AUC 0.784 [0.731, 0.840]  recall 0.614  bal.acc 0.739
+vs degraded reals/deeperforensics/end_to_end_mix_2_distortions n= 140  AUC 0.832 [0.780, 0.878]  recall 0.636  bal.acc 0.750
+vs degraded reals/deeperforensics/end_to_end_mix_3_distortions n= 140  AUC 0.755 [0.702, 0.817]  recall 0.536  bal.acc 0.700
+vs degraded reals/deeperforensics/end_to_end_mix_4_distortions n= 140  AUC 0.731 [0.665, 0.787]  recall 0.464  bal.acc 0.664
+vs degraded reals/deeperforensics/end_to_end_random_level n= 140  AUC 0.859 [0.813, 0.901]  recall 0.679  bal.acc 0.771
+vs degraded reals/deeperforensics/reenact_postprocess n= 140  AUC 0.970 [0.948, 0.987]  recall 0.929  bal.acc 0.896
+LOMO without Deepfakes       AUC on Deepfakes: 0.987   on DF end_to_end: 0.953
+LOMO without Face2Face       AUC on Face2Face: 0.909   on DF end_to_end: 0.942
+LOMO without FaceSwap        AUC on FaceSwap: 0.958   on DF end_to_end: 0.944
+LOMO without NeuralTextures  AUC on NeuralTextures: 0.799   on DF end_to_end: 0.980
+LOMO without FaceShifter     AUC on FaceShifter: 0.854   on DF end_to_end: 0.970
+done in 23.7 min

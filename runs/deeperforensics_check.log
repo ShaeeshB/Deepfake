@@ -1,0 +1,58 @@
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/nigesh/Deepfake/.venv/lib/python3.14/site-packages/open_clip/factory.py:450: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/nigesh/Deepfake/.venv/lib/python3.14/site-packages/open_clip/factory.py:450: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+end_to_end done
+end_to_end_level_1 done
+end_to_end_level_2 done
+end_to_end_level_3 done
+end_to_end_level_4 done
+end_to_end_level_5 done
+end_to_end_mix_2_distortions done
+end_to_end_mix_3_distortions done
+end_to_end_mix_4_distortions done
+end_to_end_random_level done
+reenact_postprocess done
+end_to_end                     n=1000  flagged fake  21.9%  median p 0.141
+end_to_end_level_1             n=1000  flagged fake  23.6%  median p 0.156
+end_to_end_level_2             n=1000  flagged fake  27.6%  median p 0.167
+end_to_end_level_3             n=1000  flagged fake  29.1%  median p 0.192
+end_to_end_level_4             n=1000  flagged fake  30.3%  median p 0.197
+end_to_end_level_5             n=1000  flagged fake  32.7%  median p 0.221
+end_to_end_mix_2_distortions   n=1000  flagged fake  31.0%  median p 0.197
+end_to_end_mix_3_distortions   n=1000  flagged fake  30.0%  median p 0.210
+end_to_end_mix_4_distortions   n=1000  flagged fake  28.0%  median p 0.179
+end_to_end_random_level        n=1000  flagged fake  31.4%  median p 0.183
+reenact_postprocess            n=1000  flagged fake  31.8%  median p 0.194
+/home/nigesh/Deepfake/deepfake/tools/temporal_head.py:12: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.2, batch_first=True, norm_first=True), 1)
+end_to_end done
+end_to_end_level_1 done
+end_to_end_level_2 done
+end_to_end_level_3 done
+end_to_end_level_4 done
+end_to_end_level_5 done
+end_to_end_mix_2_distortions done
+end_to_end_mix_3_distortions done
+end_to_end_mix_4_distortions done
+end_to_end_random_level done
+reenact_postprocess done
+end_to_end                     fake n=1000  flagged fake  21.9%  median p 0.141
+end_to_end_level_1             fake n=1000  flagged fake  23.6%  median p 0.156
+end_to_end_level_2             fake n=1000  flagged fake  27.6%  median p 0.167
+end_to_end_level_3             fake n=1000  flagged fake  29.1%  median p 0.192
+end_to_end_level_4             fake n=1000  flagged fake  30.3%  median p 0.197
+end_to_end_level_5             fake n=1000  flagged fake  32.7%  median p 0.221
+end_to_end_mix_2_distortions   fake n=1000  flagged fake  31.0%  median p 0.197
+end_to_end_mix_3_distortions   fake n=1000  flagged fake  30.0%  median p 0.210
+end_to_end_mix_4_distortions   fake n=1000  flagged fake  28.0%  median p 0.179
+end_to_end_random_level        fake n=1000  flagged fake  31.4%  median p 0.183
+reenact_postprocess            fake n=1000  flagged fake  31.8%  median p 0.194

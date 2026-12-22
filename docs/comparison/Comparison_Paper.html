@@ -1,0 +1,511 @@
+<html><head><meta charset=utf-8><style>body{font-family:serif;font-size:10pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #666;padding:2px 4px;font-size:8.5pt}th{background:#ddd}h1{font-size:16pt;text-align:center}h2{font-size:12pt}</style></head><body><h1>A Comparative Evaluation of a Frozen-Backbone Fusion Detector Against Published AI-Generated Video Detectors</h1>
+<p><em>Draft. Companion to <code>docs/paper.md</code>. Figures for other methods are copied from the cited papers' own tables and were not re-run. Our figures come from <code>docs/paper.md</code>.</em></p>
+<h2>Abstract</h2>
+<p>We place our detector (calibrated fusion of frozen CLIP ViT-L/14 tools, evaluated under generator and real-source shift) next to four published lines of work: DeMamba on GenVideo, the GenVidBench baselines, AIGVDet and DIVID. Their numbers use different training sets, test sets and metrics, so we group them by protocol and do not rank across groups. Our fusion reaches 0.996 AUC and 96.5 % balanced accuracy under leave-one-generator-out (LOGO), and 0.981 AUC / 86.4 % with four generators held out together. Published detectors score roughly 55-94 % accuracy on unseen generators in their own protocols, and DeMamba reaches F1 0.90 in a many-to-many setting. The main difference is what is measured: we also report false-positive rates on unseen real sources (6.6 % pooled, 57 % for one unseen stock source), which none of the compared papers report.</p>
+<h2>1. Compared work</h2>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Core idea</th>
+<th>Train data</th>
+<th>Test protocol</th>
+<th>Metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeMamba (GenVideo)</td>
+<td>Mamba spatio-temporal module on CLIP / X-CLIP</td>
+<td>1.21 M real + 1.05 M fake, 10 generators</td>
+<td>many-to-many; one-to-many; OOD set</td>
+<td>Recall, F1, AP</td>
+</tr>
+<tr>
+<td>GenVidBench</td>
+<td>6.78 M clips, 11 generators</td>
+<td>Pair 1: Pika, VideoCrafter2, ModelScope, T2V-Zero</td>
+<td>Pair 2: MuseV, SVD, CogVideo, Mora, Sora, Kling, HD</td>
+<td>Top-1 accuracy</td>
+</tr>
+<tr>
+<td>AIGVDet</td>
+<td>RGB + optical-flow streams</td>
+<td>550 Moonvalley fakes + 550 real</td>
+<td>8 T2V, 3 I2V generators</td>
+<td>Accuracy, AUC</td>
+</tr>
+<tr>
+<td>DIVID</td>
+<td>diffusion reconstruction error + RGB</td>
+<td>SVD videos</td>
+<td>SVD; OOD Gen-2, Pika, Sora</td>
+<td>Accuracy, AP</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>7 tools, frozen CLIP, logistic fusion</td>
+<td>16-17 generators, 9 real sources</td>
+<td>LOGO; 4 held out; external; leave-one-real-source-out</td>
+<td>AUC, bal. acc, FPR, ECE</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Reported performance of published detectors</h2>
+<p><strong>Table 1. DeMamba paper, many-to-many (train on all 10 GenVideo generators; averages).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Detector</th>
+<th>Recall</th>
+<th>F1</th>
+<th>AP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F3Net</td>
+<td>0.8188</td>
+<td>0.8024</td>
+<td>0.8873</td>
+</tr>
+<tr>
+<td>NPR</td>
+<td>0.8408</td>
+<td>0.7164</td>
+<td>0.8245</td>
+</tr>
+<tr>
+<td>STIL</td>
+<td>0.8222</td>
+<td>0.7823</td>
+<td>0.8712</td>
+</tr>
+<tr>
+<td>VideoMAE-B</td>
+<td>0.8750</td>
+<td>0.8955</td>
+<td>0.9454</td>
+</tr>
+<tr>
+<td>MINTIME-CLIP-B</td>
+<td>0.8762</td>
+<td>0.8231</td>
+<td>0.9155</td>
+</tr>
+<tr>
+<td>FTCN-CLIP-B</td>
+<td>0.8618</td>
+<td>0.8755</td>
+<td>0.9221</td>
+</tr>
+<tr>
+<td>TALL</td>
+<td>0.8852</td>
+<td>0.7419</td>
+<td>0.8791</td>
+</tr>
+<tr>
+<td>CLIP-B, frozen</td>
+<td>0.8174</td>
+<td>0.2157</td>
+<td>0.4483</td>
+</tr>
+<tr>
+<td>CLIP-B, fine-tuned</td>
+<td>0.9057</td>
+<td>0.7631</td>
+<td>0.9152</td>
+</tr>
+<tr>
+<td>DeMamba-CLIP-B, fine-tuned</td>
+<td>0.9158</td>
+<td>0.8919</td>
+<td>0.9345</td>
+</tr>
+<tr>
+<td>XCLIP-B, fine-tuned</td>
+<td>0.8441</td>
+<td>0.7662</td>
+<td>0.8677</td>
+</tr>
+<tr>
+<td>DeMamba-XCLIP, frozen</td>
+<td>0.8359</td>
+<td>0.6477</td>
+<td>0.7638</td>
+</tr>
+<tr>
+<td><strong>DeMamba-XCLIP, fine-tuned</strong></td>
+<td><strong>0.9392</strong></td>
+<td><strong>0.9020</strong></td>
+<td><strong>0.9710</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 2. DeMamba paper, one-to-many (train on one generator, test on the rest; averages).</strong> DeMamba-XCLIP-FT, recall / F1 / AP: 0.7572 / 0.7263 / 0.8166 (first block; its training generator was illegible in our source), 0.8098 / 0.7873 / 0.8943 (trained on SEINE), 0.7382 / 0.6713 / 0.7382 (trained on OpenSora). Best baselines in the same blocks: XCLIP-B-FT 0.6096 / 0.6579 / 0.7831 and 0.7201 / 0.7898 / 0.8880; MINTIME-CLIP-B 0.6889 / 0.7269 / 0.8286. Per-generator columns were not read.</p>
+<p><strong>Table 3. GenVidBench, train on Pair 1, test on Pair 2 (accuracy %).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>MuseV</th>
+<th>SVD</th>
+<th>CogV</th>
+<th>Mora</th>
+<th>Sora</th>
+<th>Kling</th>
+<th>HD</th>
+<th>Top-1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I3D</td>
+<td>32.72</td>
+<td>12.04</td>
+<td>76.44</td>
+<td>72.30</td>
+<td>41.18</td>
+<td>46.22</td>
+<td>95.04</td>
+<td>60.21</td>
+</tr>
+<tr>
+<td>SlowFast</td>
+<td>87.14</td>
+<td>29.80</td>
+<td>93.07</td>
+<td>55.23</td>
+<td>23.53</td>
+<td>58.33</td>
+<td>96.61</td>
+<td>70.06</td>
+</tr>
+<tr>
+<td>TSM</td>
+<td>95.94</td>
+<td>73.16</td>
+<td>36.44</td>
+<td>91.72</td>
+<td>33.34</td>
+<td>71.60</td>
+<td>96.30</td>
+<td>73.88</td>
+</tr>
+<tr>
+<td>TimeSformer</td>
+<td>69.94</td>
+<td>29.13</td>
+<td>67.82</td>
+<td>98.47</td>
+<td>64.71</td>
+<td>65.91</td>
+<td>72.47</td>
+<td>71.53</td>
+</tr>
+<tr>
+<td>VideoSwin</td>
+<td>90.24</td>
+<td>27.72</td>
+<td>91.64</td>
+<td>88.14</td>
+<td>19.60</td>
+<td>50.76</td>
+<td>99.10</td>
+<td>80.39</td>
+</tr>
+<tr>
+<td>MViTv2-S</td>
+<td>77.08</td>
+<td>44.89</td>
+<td>99.91</td>
+<td>76.77</td>
+<td>61.36</td>
+<td>31.37</td>
+<td>86.98</td>
+<td>80.45</td>
+</tr>
+<tr>
+<td>DeMamba</td>
+<td>85.04</td>
+<td>48.81</td>
+<td>98.66</td>
+<td>90.23</td>
+<td>1.96</td>
+<td>33.71</td>
+<td>99.86</td>
+<td>85.47</td>
+</tr>
+</tbody>
+</table>
+<p>The Top-1 column is as reported; it is not the plain mean of the seven columns. In the same paper VideoSwin-Tiny scores 97-99.96 % on a generator it was trained on and 41-87 % on others.</p>
+<p><strong>Table 4. AIGVDet vs a retrained image baseline (Wang et al.); accuracy % / AUC %; trained on Moonvalley only.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Test generator</th>
+<th>Wang</th>
+<th>AIGVDet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moonvalley</td>
+<td>99.3 / 100</td>
+<td>95.1 / 100</td>
+</tr>
+<tr>
+<td>VideoCraft</td>
+<td>75.7 / 92.3</td>
+<td>91.3 / 97.0</td>
+</tr>
+<tr>
+<td>Pika</td>
+<td>68.9 / 89.5</td>
+<td>89.5 / 95.5</td>
+</tr>
+<tr>
+<td>NeverEnds</td>
+<td>81.7 / 95.5</td>
+<td>89.5 / 95.7</td>
+</tr>
+<tr>
+<td>Emu</td>
+<td>97.3 / 99.7</td>
+<td>94.1 / 99.3</td>
+</tr>
+<tr>
+<td>VideoPoet</td>
+<td>76.7 / 95.6</td>
+<td>93.8 / 97.7</td>
+</tr>
+<tr>
+<td>Hotshot</td>
+<td>56.0 / 81.5</td>
+<td>93.3 / 98.0</td>
+</tr>
+<tr>
+<td>Sora</td>
+<td>55.2 / 89.0</td>
+<td>82.3 / 92.1</td>
+</tr>
+<tr>
+<td><strong>T2V average</strong></td>
+<td>76.4 / 92.9</td>
+<td><strong>91.1 / 96.9</strong></td>
+</tr>
+<tr>
+<td><strong>I2V average (3 generators)</strong></td>
+<td>79.8 / 93.5</td>
+<td><strong>89.7 / 96.1</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 5. DIVID, accuracy %.</strong> In-domain (SVD): RGB CNN 90.16; DIRE 92.74; DIVID (DIRE only) 93.68; DIVID (DIRE + RGB) 91.33 (AP 98.20). Out-of-domain, Gen-2 / Pika / Sora / last column: RGB CNN+LSTM 67.76 / 84.11 / 60.80 / 70.89; DIRE 50.93 / 60.75 / 54.77 / 55.48; DIVID (DIRE + RGB) 66.82 / 86.92 / 61.01 / 71.58. The source's last column is ambiguous (total or average).</p>
+<h2>3. Our results, same format</h2>
+<p><strong>Table 6. Ours (from <code>docs/paper.md</code>).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>AUC</th>
+<th>Balanced acc</th>
+<th>Other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOGO, 16 generators, 3 seeds, fusion</td>
+<td>0.996</td>
+<td>96.5 ± 0.1 %</td>
+<td>ECE 0.037; 14 of 16 generators 96.9-99.3 %; Latte 69.9 %</td>
+</tr>
+<tr>
+<td>LOGO, best single tool (ml_head)</td>
+<td>0.979</td>
+<td>95.2 %</td>
+<td>ECE 0.034</td>
+</tr>
+<tr>
+<td>Sora 2, Veo 3, Latte, Wan 2 held out together</td>
+<td>0.981</td>
+<td>86.4 ± 0.5 %</td>
+<td>FPR on 8 new real sources 6.6 %</td>
+</tr>
+<tr>
+<td>Same split, recall per generator</td>
+<td></td>
+<td></td>
+<td>Veo 3 99.7, Wan 2 94.1, Sora 2 91.4, Latte 41.3 %</td>
+</tr>
+<tr>
+<td>External GenVidBench fakes, never trained on</td>
+<td></td>
+<td></td>
+<td>ModelScope 99.8, Mora 98.4, Sora (2024) 90.2, Kling 86.5 % recall</td>
+</tr>
+<tr>
+<td>12 benign perturbations</td>
+<td>0.985-0.995</td>
+<td></td>
+<td>mean fake / real recall 87.5 / 97.9 %</td>
+</tr>
+<tr>
+<td>White-box PGD, 2/255, direct input</td>
+<td></td>
+<td></td>
+<td>0 % of fakes flagged</td>
+</tr>
+<tr>
+<td>Unseen real source, FPR</td>
+<td></td>
+<td></td>
+<td>Pexels 53.1, Mixkit 56.5, DAVIS 28.9, SSv2 16.0, others ≤ 6.1 %</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Side-by-side, closest protocols</h2>
+<p><strong>Table 7. Unseen-generator performance. Read with Section 5: protocols and metrics differ.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Protocol</th>
+<th>Unseen-generator result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeMamba-XCLIP-FT</td>
+<td>many-to-many, GenVideo</td>
+<td>recall 0.939, F1 0.902, AP 0.971</td>
+</tr>
+<tr>
+<td>AIGVDet</td>
+<td>train Moonvalley, 8 T2V generators</td>
+<td>acc 91.1 %, AUC 0.969 (Sora 82.3 %)</td>
+</tr>
+<tr>
+<td>DIVID</td>
+<td>train SVD, 3 OOD generators</td>
+<td>acc 71.6 % (Sora 61.0 %)</td>
+</tr>
+<tr>
+<td>DeMamba</td>
+<td>GenVidBench Pair 1 to Pair 2</td>
+<td>acc 85.5 % (Sora 2.0 %, Kling 33.7 %)</td>
+</tr>
+<tr>
+<td>MViTv2-S</td>
+<td>same</td>
+<td>acc 80.5 %</td>
+</tr>
+<tr>
+<td><strong>Ours, fusion</strong></td>
+<td>LOGO, 16 folds</td>
+<td>AUC 0.996, bal. acc 96.5 %</td>
+</tr>
+<tr>
+<td><strong>Ours, fusion</strong></td>
+<td>4 generators held out</td>
+<td>AUC 0.981, bal. acc 86.4 %</td>
+</tr>
+<tr>
+<td><strong>Ours, fusion</strong></td>
+<td>GenVidBench fakes, unseen</td>
+<td>recall 86.5-99.8 % (Sora 90.2, Kling 86.5)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 8. What each paper reports.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>DeMamba</th>
+<th>GenVidBench</th>
+<th>AIGVDet</th>
+<th>DIVID</th>
+<th>Ours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per-generator unseen results</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes, with CIs</td>
+</tr>
+<tr>
+<td>Seeds / intervals</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>3 seeds, bootstrap</td>
+</tr>
+<tr>
+<td>FPR on unseen real sources</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Shortcut baselines</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Calibration (ECE)</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Adversarial test</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Why the numbers are not directly comparable</h2>
+<ol>
+<li><strong>Training data.</strong> DeMamba trains on 2.3 M clips; AIGVDet on 1,100; DIVID on SVD only; GenVidBench baselines on four generators; we train on 16-17 generators plus nine real sources.</li>
+<li><strong>Metric.</strong> Recall, F1, AP, accuracy, AUC and balanced accuracy answer different questions. Only AUC is shared (AIGVDet 0.969 T2V average; ours 0.981-0.996).</li>
+<li><strong>Test set.</strong> Real clips differ: AIGVDet tests on GOT, DIVID on YouTube, ours on GenVideo reals plus eight other sources. Our 96.5 % is LOGO, not a single held-out set.</li>
+<li><strong>Class balance.</strong> Our held-out sets are unbalanced, so we use balanced accuracy; GenVidBench Top-1 and AIGVDet accuracy are plain accuracy.</li>
+<li><strong>Backbone use.</strong> Our tools use frozen CLIP features; DeMamba's best rows fine-tune the backbone, and its frozen variants score lower (F1 0.65 for DeMamba-XCLIP frozen; 0.22 for frozen CLIP-B).</li>
+<li><strong>External check.</strong> Our recall on GenVidBench fakes (86.5-99.8 %) is not GenVidBench's Top-1: it has no real clips, and our training differs from Pair 1.</li>
+</ol>
+<p>A fair head-to-head needs the same train and test lists. <code>docs/comparison/</code> should be extended with re-runs of the public baselines on our splits (<code>lists/</code>) before any ranking is claimed.</p>
+<h2>6. Discussion</h2>
+<p><strong>Generator shift.</strong> Across papers the pattern is the same: accuracy on a seen generator is near 99 %, and on unseen ones it drops by 10-60 points (VideoSwin 99.96 to 41-87 % on GenVidBench; DIVID 93.7 in-domain, 71.6 out-of-domain). Sora is the hardest unseen generator for AIGVDet (82.3 %), DIVID (61.0 %) and several GenVidBench baselines (1.96-64.7 %). Ours is 91.4 % (Sora 2) and 90.2 % (Sora 2024) on separate protocols, so frozen CLIP features with fusion hold up there. Our weak spot is Latte (41.3 % recall when held out with three others; 69.9 % under LOGO).</p>
+<p><strong>Frozen versus fine-tuned.</strong> DeMamba's own ablation shows frozen CLIP-B at F1 0.22 and fine-tuned at 0.76, which at first sight contradicts our use of frozen features. The difference is the head: UnivFD-style linear probes, multi-layer CLS features and fusion recover most of the gap without fine-tuning, and our own last-4-blocks fine-tune gave no balanced-accuracy gain (82.6 % against 83.9 % frozen).</p>
+<p><strong>The real class.</strong> None of the compared papers measure false alarms on real footage from sources outside training. In our data this is the dominant failure: one unseen stock source is flagged 53-57 % of the time at the fixed threshold, and per-domain conformal calibration with 20 known-real clips brings every unseen source to 4.2-5.2 %, at a recall cost of up to 54 points. Published accuracy figures may hide the same effect.</p>
+<p><strong>Robustness.</strong> Only our paper tests a white-box attacker: 2/255 PGD flips every verdict on direct input. We do not claim an advantage over the other methods here; they have not been tested the same way.</p>
+<h2>7. Limitations of this comparison</h2>
+<ul>
+<li>Other methods' numbers were read from arXiv renderings of DeMamba (2405.19707), GenVidBench (2501.11340), DIVID (2406.09601) and AIGVDet (2403.16638). One DeMamba block lacked its training-generator label and two tables had ambiguous last columns (flagged above). Check every number against the PDFs before submission.</li>
+<li>DeMamba's per-generator columns and OOD-set results were not read; only averages are quoted.</li>
+<li>The papers were not re-run, so preprocessing and thresholds are uncontrolled.</li>
+<li>UnivFD (2302.10174) reports only gains (+15.07 mAP, +25.90 % accuracy over prior art on unseen generators), so it is cited but not tabulated.</li>
+<li>2026 work (DF26, CCDF, in-the-wild studies) reports large drops on real-world content; not read in detail, not tabulated.</li>
+<li>Our results come from <code>docs/paper.md</code>; several are single runs on small samples, as stated there.</li>
+</ul>
+<h2>8. Conclusion</h2>
+<p>On unseen generators, our fusion of frozen CLIP tools is in the same range as or above the published detectors in each paper's own protocol (AUC 0.981-0.996 against AIGVDet's 0.969; balanced accuracy 86.4-96.5 % against 71.6-91.1 % for DIVID, AIGVDet and the GenVidBench baselines), with no backbone fine-tuning. This is suggestive, not a ranking. The clearer contribution is the evaluation: false-positive rates on held-out real sources, calibration, shortcut baselines and an adversarial test, none of which the compared papers report.</p>
+<h2>References</h2>
+<p>Chen et al. 2024, DeMamba, arXiv:2405.19707. Ni et al., GenVidBench, arXiv:2501.11340. Liu et al. 2024, Turns Out I'm Not Real (DIVID), arXiv:2406.09601. Bai et al. 2024, AI-Generated Video Detection via Spatio-Temporal Anomaly Learning (AIGVDet), arXiv:2403.16638. Ojha et al. 2023, Universal Fake Image Detectors, arXiv:2302.10174. Ours: <code>docs/paper.md</code>.</p></body></html>

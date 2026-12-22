@@ -1,0 +1,22 @@
+windows ['w0', 'w2'] aug True train reals by source {'charades': np.int64(179), 'dashcam': np.int64(62), 'davis': np.int64(52), 'epic': np.int64(293), 'genvideo': np.int64(4229), 'hmdb51': np.int64(498), 'pexels': np.int64(390), 'ssv2': np.int64(506)} excluded ['mixkit']
+external test fakes: {'GVB-Kling': np.int64(269), 'GVB-Mora': np.int64(500), 'GVB-Sora': np.int64(51), 'ModelScope': np.int64(486)} | excluded generators: []
+  external fakes recall (fusion): GVB-Kling 85.1%  GVB-Mora 99.4%  GVB-Sora 84.3%  ModelScope 99.8%
+  new-source test reals FPR (deployed fusion): charades 0.5%  dashcam 0.0%  davis 21.1%  epic 0.0%  hmdb51 0.4%  mixkit 54.9%  pexels 26.8%  ssv2 2.0%  all 21.6%
+seed 1 (571s): fusion_all AUC 0.981 bal 0.880 tpr 0.772  fusion_v1tools AUC 0.979 bal 0.878 tpr 0.778  fusion_clip_ml AUC 0.981 bal 0.880 tpr 0.772  fusion_deployed AUC 0.981 bal 0.880 tpr 0.772  fusion_selected AUC 0.977 bal 0.873 tpr 0.761  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head
+  external fakes recall (fusion): GVB-Kling 85.5%  GVB-Mora 98.4%  GVB-Sora 82.4%  ModelScope 100.0%
+  new-source test reals FPR (deployed fusion): charades 0.5%  dashcam 1.5%  davis 23.7%  epic 0.0%  hmdb51 0.6%  mixkit 51.1%  pexels 22.0%  ssv2 2.0%  all 20.0%
+seed 2 (1171s): fusion_all AUC 0.982 bal 0.881 tpr 0.772  fusion_v1tools AUC 0.981 bal 0.882 tpr 0.789  fusion_clip_ml AUC 0.982 bal 0.881 tpr 0.772  fusion_deployed AUC 0.982 bal 0.881 tpr 0.772  fusion_selected AUC 0.981 bal 0.880 tpr 0.770  selected=clip_univfd+synth_video+ml_univfd+temporal_head+ml_head+temporal
+
+mean ± std over 3 seeds
+  clip_univfd     AUC 0.966±0.000  bal.acc 0.848±0.000
+  synth_video     AUC 0.971±0.001  bal.acc 0.830±0.002
+  temporal_head   AUC 0.920±0.002  bal.acc 0.871±0.000
+  ml_univfd       AUC 0.931±0.000  bal.acc 0.845±0.000
+  ml_head         AUC 0.912±0.003  bal.acc 0.844±0.002
+  temporal        AUC 0.741±0.000  bal.acc 0.680±0.000
+  frequency       AUC 0.596±0.000  bal.acc 0.569±0.000
+  fusion_all      AUC 0.982±0.000  bal.acc 0.880±0.000
+  fusion_v1tools  AUC 0.980±0.001  bal.acc 0.880±0.002
+  fusion_clip_ml  AUC 0.982±0.000  bal.acc 0.880±0.000
+  fusion_deployed AUC 0.982±0.000  bal.acc 0.880±0.000
+  fusion_selected AUC 0.979±0.002  bal.acc 0.877±0.003

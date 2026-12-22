@@ -1,0 +1,51 @@
+reals: 4061 videos to extract
+[ WARN:0@0.085] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.086] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.087] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.088] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+[ WARN:0@0.089] global net_impl_backend.cpp:345 setPreferableTarget Targets are not supported by the new graph engine for now
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+400/4061  5.43 videos/s  no face: 141
+600/4061  5.66 videos/s  no face: 196
+800/4061  5.73 videos/s  no face: 253
+1000/4061  5.67 videos/s  no face: 315
+1800/4061  6.27 videos/s  no face: 789
+2400/4061  5.04 videos/s  no face: 1189
+2600/4061  5.10 videos/s  no face: 1327
+2800/4061  4.97 videos/s  no face: 1409
+3400/4061  4.26 videos/s  no face: 1724
+3600/4061  4.07 videos/s  no face: 1784
+done 4061 videos in 18.3 min, no face: 2071
+
+FALSE-POSITIVE RATE on real clips   (face check / full-generation check / either)
+  charades                                   n=  221  face found 79%   0.172 / 0.005 / 0.176
+  dashcam                                    n=   66  face found 5%   0.015 / 0.0 / 0.015
+  davis                                      n=   38  face found 37%   0.053 / 0.158 / 0.184
+  epic                                       n=  307  face found 37%   0.215 / 0.0 / 0.215
+  genvideo                                   n= 1159  face found 68%   0.148 / 0.009 / 0.158
+  hmdb51                                     n=  502  face found 37%   0.062 / 0.004 / 0.064
+  mixkit                                     n=  946  face found 47%   0.134 / 0.239 / 0.335
+  pexels                                     n=  328  face found 46%   0.140 / 0.205 / 0.318
+  ssv2                                       n=  494  face found 23%   0.121 / 0.02 / 0.142
+  all sources                                n= 4061  face found 49%   0.134 / 0.047 / 0.174
+  ffpp test originals                        n=  140  face found 100%   0.043 / 0.229 / 0.25
+
+RECALL on face-manipulated fakes   (face check / full-generation check / either)
+  ffpp/Deepfakes                             n=  140  face found 100%   0.964 / 0.464 / 0.971
+  ffpp/Face2Face                             n=  140  face found 100%   0.871 / 0.25 / 0.886
+  ffpp/FaceSwap                              n=  140  face found 100%   0.957 / 0.35 / 0.964
+  ffpp/NeuralTextures                        n=  140  face found 100%   0.786 / 0.25 / 0.8
+  ffpp/FaceShifter                           n=  140  face found 100%   0.450 / 0.314 / 0.571
+  deeperforensics/end_to_end                 n=  140  face found 100%   0.864 / 0.207 / 0.886
+  deeperforensics/end_to_end_level_1         n=  140  face found 100%   0.771 / 0.257 / 0.821
+  deeperforensics/end_to_end_level_2         n=  140  face found 100%   0.771 / 0.3 / 0.821
+  deeperforensics/end_to_end_level_3         n=  140  face found 100%   0.679 / 0.293 / 0.764
+  deeperforensics/end_to_end_level_4         n=  140  face found 99%   0.679 / 0.343 / 0.764
+  deeperforensics/end_to_end_level_5         n=  140  face found 91%   0.614 / 0.371 / 0.75
+  deeperforensics/end_to_end_mix_2_distortions n=  140  face found 95%   0.636 / 0.329 / 0.757
+  deeperforensics/end_to_end_mix_3_distortions n=  140  face found 93%   0.536 / 0.371 / 0.693
+  deeperforensics/end_to_end_mix_4_distortions n=  140  face found 89%   0.464 / 0.257 / 0.593
+  deeperforensics/end_to_end_random_level    n=  140  face found 96%   0.679 / 0.343 / 0.793
+  deeperforensics/reenact_postprocess        n=  140  face found 100%   0.929 / 0.321 / 0.936
+STAGE12_DONE

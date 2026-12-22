@@ -1,0 +1,118 @@
+{
+ "dataset": "ffpp",
+ "variants": {
+  "DeepFakeDetection": {
+   "label": "fake",
+   "n": 1000,
+   "flagged_fake": 0.36,
+   "median_p": 0.32869180447214785,
+   "tool_mean": {
+    "clip_univfd": 0.3996909237951859,
+    "synth_video": 0.634793587336949,
+    "ml_univfd": 0.2520765754876236,
+    "temporal_head": 0.3293325568590484,
+    "ml_head": 0.173928130214894,
+    "temporal": 0.567311403946951,
+    "frequency": 0.4267002952098846
+   },
+   "auc_vs_original": 0.714955
+  },
+  "Deepfakes": {
+   "label": "fake",
+   "n": 1000,
+   "flagged_fake": 0.45,
+   "median_p": 0.34680312141686476,
+   "tool_mean": {
+    "clip_univfd": 0.477164994828768,
+    "synth_video": 0.3401058240038348,
+    "ml_univfd": 0.28608102206222363,
+    "temporal_head": 0.4549457081966357,
+    "ml_head": 0.39253901449588774,
+    "temporal": 0.624030487542972,
+    "frequency": 0.4166591621320695
+   },
+   "auc_vs_original": 0.6413679999999999
+  },
+  "Face2Face": {
+   "label": "fake",
+   "n": 1000,
+   "flagged_fake": 0.253,
+   "median_p": 0.14191097479025244,
+   "tool_mean": {
+    "clip_univfd": 0.37104324384061443,
+    "synth_video": 0.2722430311655212,
+    "ml_univfd": 0.1678776379352613,
+    "temporal_head": 0.30093910467761015,
+    "ml_head": 0.2287210311498315,
+    "temporal": 0.6212225031312555,
+    "frequency": 0.41365436275769024
+   },
+   "auc_vs_original": 0.532088
+  },
+  "FaceShifter": {
+   "label": "fake",
+   "n": 1000,
+   "flagged_fake": 0.31,
+   "median_p": 0.1930334771161967,
+   "tool_mean": {
+    "clip_univfd": 0.3970830766419152,
+    "synth_video": 0.2828055422830702,
+    "ml_univfd": 0.20706722059625793,
+    "temporal_head": 0.3140741987887412,
+    "ml_head": 0.2915933193088385,
+    "temporal": 0.6221861728653312,
+    "frequency": 0.4208705029711127
+   },
+   "auc_vs_original": 0.569161
+  },
+  "FaceSwap": {
+   "label": "fake",
+   "n": 1000,
+   "flagged_fake": 0.366,
+   "median_p": 0.20985718753328336,
+   "tool_mean": {
+    "clip_univfd": 0.46473823016526217,
+    "synth_video": 0.3033286603705063,
+    "ml_univfd": 0.2558543961409981,
+    "temporal_head": 0.39676892663089297,
+    "ml_head": 0.3387890954908823,
+    "temporal": 0.6228127477765083,
+    "frequency": 0.41464427147991956
+   },
+   "auc_vs_original": 0.589278
+  },
+  "NeuralTextures": {
+   "label": "fake",
+   "n": 1000,
+   "flagged_fake": 0.25,
+   "median_p": 0.143663695123813,
+   "tool_mean": {
+    "clip_univfd": 0.35620176674997506,
+    "synth_video": 0.26127431613955016,
+    "ml_univfd": 0.17082527810287157,
+    "temporal_head": 0.2743716585278687,
+    "ml_head": 0.23376267132996392,
+    "temporal": 0.6208107326906175,
+    "frequency": 0.41467416774109006
+   },
+   "auc_vs_original": 0.521552
+  },
+  "original": {
+   "label": "real",
+   "n": 1000,
+   "flagged_fake": 0.225,
+   "median_p": 0.12385724942979459,
+   "tool_mean": {
+    "clip_univfd": 0.3554231713161813,
+    "synth_video": 0.25900215620605543,
+    "ml_univfd": 0.1433642190968891,
+    "temporal_head": 0.2718093694080485,
+    "ml_head": 0.19205674104428114,
+    "temporal": 0.6220032546911388,
+    "frequency": 0.4128916447032243
+   }
+  }
+ },
+ "threshold": 0.5,
+ "note": "face manipulation is out of scope; flagged_fake is the false-alarm rate for 'original' and recall otherwise"
+}

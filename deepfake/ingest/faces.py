@@ -114,3 +114,11 @@ def crop_face(frame: np.ndarray, det: np.ndarray, margin: float, size: int) -> t
     if side != size:
         img = img.resize((size, size), Image.Resampling.LANCZOS if side > size else Image.Resampling.BICUBIC)
     return img, (x0, y0, side)
+
+
+def primary_face_crops(frames, idx, detector, min_size=40, margin=1.3, size=224):
+    """The face-manipulation check's preprocessing (training: scripts/extract_faces.py; inference: deepfake.tools.face):
+    the primary face tracked through the frames, square crops at `size`. -> (kept frame indices, (n, size, size, 3) uint8 or None)."""
+    chosen = track_primary_face([detector.detect(x) for x in frames], min_size=min_size)
+    keep = [(i, np.asarray(crop_face(x, d, margin, size)[0])) for i, x, d in zip(idx, frames, chosen) if d is not None]
+    return [i for i, _ in keep], (np.stack([c for _, c in keep]) if keep else None)

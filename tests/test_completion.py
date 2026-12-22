@@ -37,7 +37,30 @@ def test_adjust_maps_threshold_to_half_and_is_monotone():
 def test_calibration_round_trip(tmp_path):
     cal = C.fit(np.linspace(0.01, 0.6, 40), 0.05, "phones", fake_probs=[0.99, 0.97, 0.3])
     p = C.save(cal, tmp_path); assert C.load(str(p)) == cal and C.load("phones", tmp_path) == cal
-    assert 0.0 <= cal["calibration_tpr"] <= 1.0
+    assert cal["expected_recall"] == 2 / 3 and cal["recall_at_0.5"] == 2 / 3 and "recall_warning" not in cal
+
+
+def test_recall_warning_when_domain_looks_fake():
+    reals = np.linspace(0.6, 0.97, 40)                                          # a domain whose reals score high
+    cal = C.fit(reals, 0.05, "stock", fake_probs=np.r_[np.full(8, 0.9), np.full(2, 0.99)])
+    assert cal["expected_recall"] == 0.2 and cal["recall_at_0.5"] == 1.0 and "20%" in cal["recall_warning"]
+    rep = G.generate(dict(p=0.9, results=[], trace=[], calls=1, wall_s=0.1), use_llm=False, calibration=cal)
+    assert rep["calibration"]["expected_recall"] == 0.2 and "Warning:" in G.to_markdown(rep)
+
+
+def test_reference_fakes_only_for_the_model_they_were_made_with(tmp_path):
+    m = tmp_path / "m.joblib"; m.write_bytes(b"model a")
+    (tmp_path / "reference_m.json").write_text(json.dumps({"model_sha256": C.model_sha256(m), "probs": [0.9], "description": "d"}))
+    assert C.reference_fakes(m, tmp_path)["probs"] == [0.9]
+    m.write_bytes(b"model b"); assert C.reference_fakes(m, tmp_path) is None
+    assert C.reference_fakes(tmp_path / "other.joblib", tmp_path) is None
+
+
+def test_analyze_refuses_calibration_from_another_model(tmp_path, monkeypatch):
+    from deepfake import cli
+    m = tmp_path / "m.joblib"; m.write_bytes(b"model a"); monkeypatch.setenv("DEEPFAKE_MODEL", str(m))
+    cal = dict(C.fit(np.linspace(0.01, 0.6, 40), 0.05, "phones"), model="other.joblib", model_sha256="0" * 64)
+    with pytest.raises(ValueError, match="recalibrate"): cli.analyze("v.mp4", calibration=cal, agent=object())
 
 
 # ---------------------------------------------------------------- guardrail rules 5 and 6
